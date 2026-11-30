@@ -168,6 +168,7 @@ input.tekst{width:100%;border:1.5px solid var(--kant);border-radius:10px;padding
 .rpe button{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--kant);background:var(--kort);color:var(--tx2);font-weight:800;cursor:pointer;font-size:0.8125rem}
 .rpe button.on{background:var(--ag);border-color:var(--ag);color:#fff}
 /* timer */
+body.tast .tab,body.tast .timer{display:none!important}
 .timer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:55;background:var(--tx);color:var(--bg);padding:10px 14px;display:none;align-items:center;gap:10px}
 .timer.on{display:flex}
 .timer .tid{font-size:1.875rem;font-weight:900;font-variant-numeric:tabular-nums;min-width:90px}
@@ -452,7 +453,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.44.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.44.1'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1623,6 +1624,13 @@ function hentBilder(){
 fetch('data/program.json?v='+Math.floor(Date.now()/3600000)).then(function(r){return r.json()}).then(function(p){PROG=p;lesLokalt();$('personpill').textContent=PROG.personer[PERSON].navn;$('personpill').className='pill p '+PERSON;tegnAlt();kobleDb();hentAktiv();hashRute();hentBilder();varselSjekk();tegnVarsel()}).catch(function(e){console.error('Livskraft feil:',e);if(PROG){throw e}document.querySelector('.wrap').innerHTML='<div class="kort"><h2>Fikk ikke lastet programmet</h2><p class="lead">Sjekk nettet og last siden på nytt. Er du på gymmet uten dekning, må siden ha vært åpnet én gang med nett først.</p></div>'});
 $('dbpill').onclick=function(){if(KODE&&KODE.length>=12)return;vis('mer');setTimeout(function(){var e=$('in-kode');if(e){e.focus();e.scrollIntoView({block:'center'})}},60)};
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+/* v1.44.1: iOS lar fast meny/timer bli hengende midt i skjermen etter at tastaturet lukkes. Skjul dem mens tastaturet er oppe, og tving ny plassering når det lukkes. */
+(function(){var vv=window.visualViewport;function tast(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
+function fiks(){document.body.classList.toggle('tast',tast());if(!tast())window.scrollTo(window.scrollX,window.scrollY);}
+document.addEventListener('focusin',function(){setTimeout(fiks,0)});
+document.addEventListener('focusout',function(){setTimeout(fiks,80)});
+if(vv){vv.addEventListener('resize',function(){setTimeout(fiks,50)});}
+window.addEventListener('pageshow',fiks);})();
 </script>
 </body>
 </html>
