@@ -858,7 +858,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.91.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.91.1';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1068,7 +1068,7 @@ var FRI_DAGER=[4,5];
 function fridagSjekk(dato,fn){ fridagSjekk0(dato,function(d){ soneSjekk(d,fn) }); }
 function fridagSjekk0(dato,fn){ var dt=new Date(dato+'T12:00:00'), di=(dt.getDay()+6)%7;
   if(!erVoksen()||FRI_DAGER.indexOf(di)<0){fn(dato);return}
-  var son=ymd(addDays(dt,6-di)), el=document.getElementById('fri-sp');
+  var son=ymd(addDays(dt,6-di)), el=iToppen(document.getElementById('fri-sp'));
   el.innerHTML='<div class="fri-t">'+DAGER[di]+' er fri \u2014 heller s\u00f8ndag '+datoNorsk(new Date(son+'T12:00:00'))+'?</div><div class="fri-k"><button type="button" class="ja">S\u00f8ndag</button><button type="button" class="nei">Behold '+DAGER[di].toLowerCase()+'</button></div>';
   el.classList.add('show');
   el.querySelector('.ja').onclick=function(e){e.stopPropagation();el.classList.remove('show');fn(son)};
@@ -1079,7 +1079,7 @@ function dagLast(p,dato){ var dag=new Date(dato+'T00:00:00'), m=mandag(dag), di=
 function soneSjekk(dato,fn){ var p=valgt||'thor'; if(!erVoksen()||(p!=='thor'&&p!=='anniken')){fn(dato);return}
   var t=0,Z; try{ t=dagLast(p,dato); Z=soner(dato); }catch(e){ fn(dato); return }
   if(t<=Z.g){fn(dato);return}
-  var dt=new Date(dato+'T12:00:00'), di=(dt.getDay()+6)%7, rod=t>Z.o, el=document.getElementById('fri-sp');
+  var dt=new Date(dato+'T12:00:00'), di=(dt.getDay()+6)%7, rod=t>Z.o, el=iToppen(document.getElementById('fri-sp'));
   el.innerHTML='<div class="fri-t">'+(rod?'\uD83D\uDD34':'\uD83D\uDFE0')+' '+DAGER[di]+' '+datoNorsk(dt)+' er alt '+(rod?'r\u00f8d':'oransje')+' ('+minTxt(t)+')</div><div class="fri-k"><button type="button" class="ja">Flytt hit likevel</button><button type="button" class="nei">Velg en annen dag</button></div>';
   el.classList.add('show');
   el.querySelector('.ja').onclick=function(e){e.stopPropagation();el.classList.remove('show');fn(dato)};
@@ -1228,10 +1228,16 @@ function aapneArk(id,knapp){
 }
 /* v1.53.3: lås siden bak et åpent ark (iOS ruller ellers bakgrunnen) */
 var LAAS_Y=0;
+var DLG_STAKK=[];
 function laasSide(paa){var b=document.body; if(paa){ if(b.classList.contains('side-laast')) return; LAAS_Y=window.scrollY||0; b.style.top=(-LAAS_Y)+'px'; b.classList.add('side-laast'); }
   else{ if(!b.classList.contains('side-laast')) return; if(document.querySelector('dialog[open]')) return; b.classList.remove('side-laast'); b.style.top=''; window.scrollTo(0,LAAS_Y); }}
 (function(){ if(!window.HTMLDialogElement) return; var orig=HTMLDialogElement.prototype.showModal;
-  HTMLDialogElement.prototype.showModal=function(){ laasSide(true); var r=orig.apply(this,arguments); if(!this.__laasBundet){ this.__laasBundet=true; this.addEventListener('close',function(){ setTimeout(function(){laasSide(false)},0) }); } return r; }; })();
+  HTMLDialogElement.prototype.showModal=function(){ laasSide(true); var r=orig.apply(this,arguments); var me=this; DLG_STAKK=DLG_STAKK.filter(function(x){return x!==me}); DLG_STAKK.push(me); if(!this.__laasBundet){ this.__laasBundet=true; this.addEventListener('close',function(){ DLG_STAKK=DLG_STAKK.filter(function(x){return x!==me}); setTimeout(function(){laasSide(false)},0) }); } return r; }; })();
+/* v1.91.1 (Thor 04.12.2026): et åpent ark (ny huskelapp, detaljarket, søket, borte) ligger i nettleserens «øverste lag» — over alt annet uansett z-index.
+   Spørsmålet om fri dag / full dag, toasten og «Angre» lå i <body> og havnet BAK arket, uten å kunne trykkes. Nå flyttes de inn i det øverste åpne arket
+   hver gang de vises (og tilbake til body når ingen ark er åpne). Alt nytt som skal vises over et ark, skal gå gjennom iToppen(). */
+function iToppen(el){ if(!el) return el; var d=null; for(var i=DLG_STAKK.length-1;i>=0;i--){ if(DLG_STAKK[i].open){ d=DLG_STAKK[i]; break; } }
+  if(!d){ var aa=document.querySelectorAll('dialog[open]'); if(aa.length) d=aa[aa.length-1]; } var h=d||document.body; if(el.parentNode!==h) h.appendChild(el); return el; }
 function arkTb(knapp){return knapp&&knapp.parentNode?knapp.parentNode.querySelector('.tb'):null}
 function nesteAv(pred,etter){ /* v1.15: neste planlagte dato (strengt etter «etter») for en aktiv oppgave som oppfyller pred */
   var man=mandag(NAA), best=null;
@@ -1324,7 +1330,7 @@ function settDagFor(o,ds,dato){
 }
 /* v1.43 (Thor 19.10.2026): Angre i 10 sekunder, sletting og varsel i arket */
 var ANGRE_T=null, ANGRE_FN=null;
-function angreVis(tekst,fn,ms){var el=document.getElementById('angre'); if(!el) return; document.getElementById('angre-tx').textContent=tekst; ANGRE_FN=fn; el.hidden=false;
+function angreVis(tekst,fn,ms){var el=iToppen(document.getElementById('angre')); if(!el) return; document.getElementById('angre-tx').textContent=tekst; ANGRE_FN=fn; el.hidden=false;
   clearTimeout(ANGRE_T); ANGRE_T=setTimeout(angreSkjul,ms||10000);
   document.getElementById('angre-btn').onclick=function(){var f=ANGRE_FN; angreSkjul(); if(f) f()}}
 function angreSkjul(){var el=document.getElementById('angre'); if(el) el.hidden=true; ANGRE_FN=null; clearTimeout(ANGRE_T)}
@@ -1763,8 +1769,8 @@ function taInnUke(id,gjortServer){
   var gammel=UKER[id]||{};
   UKER[id]={gjort:g,bytt:gammel.bytt||{},flytt:gammel.flytt||{},utsett:gammel.utsett||{},hopp:gammel.hopp||{}}; /* v1.79.1 (Thor 13.11): hopp må med, ellers kommer «Slett bare denne gangen» tilbake ved neste synk */
 }
-function feir(){var f=['#2560a8','#b03a6e','#c9820c','#6a4fc4','#1a9463','#e0a33a'];for(var i=0;i<60;i++){var d=document.createElement('div');d.className='konf';d.style.left=Math.random()*100+'vw';d.style.background=f[i%f.length];d.style.animationDelay=(Math.random()*.6)+'s';d.style.animationDuration=(1.4+Math.random())+'s';document.body.appendChild(d);setTimeout(function(x){return function(){x.remove()}}(d),3000)}toast('🎉 Alt gjort!')}
-var toastT;function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},1400)}
+function feir(){var f=['#2560a8','#b03a6e','#c9820c','#6a4fc4','#1a9463','#e0a33a'];for(var i=0;i<60;i++){var d=document.createElement('div');d.className='konf';d.style.left=Math.random()*100+'vw';d.style.background=f[i%f.length];d.style.animationDelay=(Math.random()*.6)+'s';d.style.animationDuration=(1.4+Math.random())+'s';iToppen(d);setTimeout(function(x){return function(){x.remove()}}(d),3000)}toast('🎉 Alt gjort!')}
+var toastT;function toast(t){var el=iToppen(document.getElementById('toast'));el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},1400)}
 function status(t){document.getElementById('dbstat').textContent=t}
 
 /* ---------- v1.16: «Ferdig for i dag» og varsler ---------- */
