@@ -453,7 +453,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.44.1'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.44.2'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -978,7 +978,21 @@ function nesteVariant(fs){if(!fs||fs.bytt!=='okt'||!fs.varianter||fs.varianter.l
   var l=okterSortert().filter(function(o){return o.fyll&&o.fyll[fs.id]});if(!l.length)return fs.varianter[0];
   var sist=l[l.length-1].fyll[fs.id].variant||fs.varianter[0];var i=fs.varianter.indexOf(sist);return fs.varianter[(i+1)%fs.varianter.length]}
 function sisteVariant(fid){var hv=S.innst&&S.innst.varianter&&S.innst.varianter[fid];if(hv)return hv;var l=okterSortert().filter(function(o){return o.fyll&&o.fyll[fid]&&o.fyll[fid].variant});return l.length?l[l.length-1].fyll[fid].variant:null}
+/* v1.44.2 (Thor 04.12.2026): siden hoppet til en annen øvelse når man hakte av. Hver hake tegner hele lista på nytt; da lukket/åpnet
+   «Slik gjør du den» seg tilbake og bildene ble lagt inn på nytt, så alt over øvelsen endret høyde. iPhone (Safari) holder ikke plassen selv.
+   Nå huskes åpne/lukkede felt, og skjermen låses til knappen du trykket på (eller øvelsen øverst) — også mens bildene lastes, til du selv tar i skjermen. */
+var OKT_TRYKK=null,OKT_LAAS=0;
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#okt-liste button');if(!b){return}
+  var sel='button';Array.prototype.forEach.call(b.attributes,function(a){if(a.name.indexOf('data-')===0)sel+='['+a.name+'="'+a.value.replace(/"/g,'\\"')+'"]'});OKT_TRYKK={sel:sel,t:Date.now()}},true);
+['touchstart','wheel'].forEach(function(ev){window.addEventListener(ev,function(){OKT_LAAS++},{passive:true})});
+function oktAnker(){var l=$('okt-liste');if(!l||!$('v-okt').classList.contains('on')||!l.children.length)return null;
+  if(OKT_TRYKK&&Date.now()-OKT_TRYKK.t<1500){var e=l.querySelector(OKT_TRYKK.sel);if(e)return {sel:OKT_TRYKK.sel,top:e.getBoundingClientRect().top}}
+  var o=l.querySelectorAll('.ov');for(var i=0;i<o.length;i++){var r=o[i].getBoundingClientRect();if(r.bottom>60)return {sel:'#'+o[i].id,top:r.top}}return null}
+function oktHold(a){if(!a)return;var laas=OKT_LAAS;var fiks=function(){if(OKT_LAAS!==laas)return;var e=$('okt-liste').querySelector(a.sel);if(!e)return;var d=e.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)window.scrollBy(0,d)};
+  fiks();Array.prototype.forEach.call($('okt-liste').querySelectorAll('img'),function(im){if(!im.complete)im.addEventListener('load',fiks,{once:true})});
+  requestAnimationFrame(fiks);setTimeout(fiks,120);setTimeout(fiks,600)}
 function tegnOkt(){
+  var _ank=oktAnker(),_det=Array.prototype.map.call(document.querySelectorAll('#okt-liste details'),function(d){return d.open});
   var okt=PP().okter[AKTIV.type];
   $('okt-hode').innerHTML=(AKTIV._rediger?'<div class="varsel" style="margin:0 0 10px"><b>Retter økta fra '+esc(dato(AKTIV.dato))+'</b> Endre det som er feil eller mangler, og trykk «Avslutt og lagre» — den lagres på samme dag, ikke som en ny økt.</div>':'')+hensiktBlokk(okt,AKTIV.type)+'<div class="plan"><div class="bokstav" style="background:'+okt.farge+'">'+AKTIV.type+'</div><div><b>'+esc(okt.navn)+(AKTIV.kort?' — kort':'')+'</b><div class="lit" id="okt-klokke">0 min</div><div class="tidest">Anslag ~'+estMin(okt,AKTIV.kort)+' min med pausene dine — pauseøvelsene ligger inni pausene og koster ikke tid</div></div></div>'+(AKTIV.kort?'<div class="varsel" style="margin-top:10px">Kort økt: ett arbeidssett per hovedløft, fyllstoffet i pausene, ca. '+estMin(PP().okter[AKTIV.type],true)+' minutter. Tilbehøret hopper vi over i dag. Dette teller som gjort.</div>':'')+'<div class="ok" style="margin-top:10px"><b>Oppvarming:</b> '+esc(okt.oppvarming)+'</div>';
   var h='';
@@ -986,7 +1000,7 @@ function tegnOkt(){
     var maal=ov.maaling==='gjort'?'gjort':(ov.settmal?ov.settmal.join(' + '):ov.sett+' × '+(ov.reps[0]===ov.reps[1]?ov.reps[0]:ov.reps[0]+'–'+ov.reps[1]))+(ov.perSide?' /side':'');
     h+='<div class="ov '+esc(ov.type||'')+'" id="ov-'+ov.id+'">'+typeLabel(ov.type)+rolleLabel(ov.rolle)+'<div class="h"><b>'+(oi+1)+' · '+esc(ov.navn)+'</b><span class="maal">'+esc(maal)+(f.kg!==null&&f.kg!==undefined&&ov.vekt?' @ '+f.kg+(ov.vekt.enhet?' '+ov.vekt.enhet:' kg'):'')+'</span></div>';
     h+=taktLinje(ov.takt);
-    if(ov.bilde)h+='<img class="bilde ovbilde" src="'+esc(ov.bilde)+'" alt="'+esc(ov.navn)+'" loading="lazy">';
+    if(ov.bilde)h+='<img class="bilde ovbilde" src="'+esc(ov.bilde)+'" alt="'+esc(ov.navn)+'">';
     if(ov.hint)h+='<div class="hint">'+esc(ov.hint)+'</div>';
     if(ov.slik)h+='<details'+(sisteFor(ov.id).some(function(x){return x&&x!=='—'})?'':' open')+'><summary class="lit">Slik gjør du den</summary><ol class="slik">'+ov.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></details>'; /* v1.36.0: åpen første gang, så lukket — taktlinja bærer resten */
     if(f.tekst)h+='<div class="'+(f.hold?'varsel':'ok')+'" style="margin:0 0 8px;font-size:0.7812rem">'+esc(f.tekst)+'</div>';
@@ -1010,6 +1024,8 @@ function tegnOkt(){
     h+='</div>'});
   if(okt.tilslutt&&!AKTIV._rediger)h+='<div class="ok" style="margin:10px 0;font-size:0.8125rem"><b>Valgfritt til slutt</b> — '+esc(okt.tilslutt)+'</div>'; /* v1.44.0 */
   $('okt-liste').innerHTML=h;
+  var _nd=document.querySelectorAll('#okt-liste details');if(_det.length&&_det.length===_nd.length)Array.prototype.forEach.call(_nd,function(d,i){d.open=_det[i]});
+  oktHold(_ank);
   /* hendelser */
   Array.prototype.forEach.call(document.querySelectorAll('#okt-liste input[data-ov]'),function(inp){
     var h=function(){var id=inp.getAttribute('data-ov'),si=+inp.getAttribute('data-s'),felt=inp.getAttribute('data-f');
