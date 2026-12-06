@@ -859,7 +859,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.93.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.94.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1505,10 +1505,11 @@ function lappGjett(n){ n=' '+String(n||'').toLowerCase()+' ';
   if(/montere|monter |bygg|rydd|vask|garasje|fest |pakke om|pynt|skap|sortere|male |maling|planlegg|analyse|gå igjennom/.test(n)) return 30;
   if(/hent|lever|retur|kjøp|handle|apotek|europris|jernia|netonnet|biltema|zalando|posten|pakke|gave|tur |kort/.test(n)) return 20;
   return 10; }
-function lastMin(o){ if(!o||o.kat==='Trening'||o.kat==='Måltider'||o.kat==='Morgen'||o.tur||o.kos) return 0; if(erLapp(o)) return o.by==='liv'?0:((o.min||0)>1?o.min:lappGjett(o.navn)); /* v1.92.0: lappens egen tid styrer; mangler den, gjettes den ut fra ordene */ return (o.min||0)>=5?o.min:0; }
+function lastMin(o){ if(!o||o.kat==='Trening'||o.kat==='Måltider'||o.kat==='Morgen'||o.tur||o.kos) return 0; if(typeof o.last==='number') return Math.max(0,o.last); /* v1.94.0 (Thor 6.12): «last» = det som faktisk tar fritid hjemme (frisør på vei fra jobb = 0, snekkerjobb = bare Thors del) — min er fortsatt hele tida */
+  if(erLapp(o)) return o.by==='liv'?0:((o.min||0)>1?o.min:(/\b(på jobb|kontoret|jobbpause)\b/i.test(o.navn||'')?0:lappGjett(o.navn))); /* v1.92.0: lappens egen tid styrer; mangler den, gjettes den ut fra ordene */ return (o.min||0)>=5?o.min:0; }
 function lastTeller(o){ return lastMin(o)>0; }
 /* v1.92.0 (Thor 6.12): tidsmerke på huskelappene — nærmeste trinn vises, det nøyaktige tallet (o.min) styrer belastningen */
-function tidMerke(o){ if(!erLapp(o)) return ''; var m=lastMin(o); if(!m) return ''; var t=m<=20?'¼ t':m<=45?'½ t':m<=90?'1 t':Math.round(m/60)+' t'; return '<span class="tid num" title="ca. '+minTxt(m)+'">'+t+'</span>'; }
+function tidMerke(o){ if(!erLapp(o)||(o.by==='liv'&&!o.last)) return ''; var m=(o.min||0)>1?o.min:lastMin(o); if(!m) return ''; var t=m<=20?'¼ t':m<=45?'½ t':m<=90?'1 t':Math.round(m/60)+' t'; return '<span class="tid num" title="ca. '+minTxt(m)+'">'+t+'</span>'; }
 function minTxt(m){ var h=Math.floor(m/60), r=m%60; return h?(h+' t'+(r?' '+r:'')):(r+' min'); }
 function lukeValg(o,dato,id,tid){ var L=dato?lukerFor(dato):lukerForOppg(o), fins=!tid||L.some(function(l){return l.tid===tid});
   return '<select id="'+id+'"><option value="">Ingen varsel</option>'+L.map(function(l){return '<option value="'+l.tid+'"'+(l.tid===tid?' selected':'')+'>'+esc(l.navn)+'</option>'}).join('')+'<option value="__kl"'+(fins?'':' selected')+'>Klokkeslett …</option></select><input type="time" id="'+id+'-kl" aria-label="Klokkeslett"'+(fins?' hidden':' value="'+esc(tid)+'"')+'>'; }
