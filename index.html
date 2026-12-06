@@ -859,7 +859,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.92.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.93.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -2402,6 +2402,7 @@ function forfalte(){
     planUke(m).forEach(function(s){
       if(erRutine(s.o)) return;
       if(s.o.bonus) return; /* v1.16: bonus er frivillig — maser aldri */
+      if(erDagsvarsel(s.o)) return; /* v1.93.0: dagsvarsel — ikke gjort i dag, så er den borte */
       if(s.o.samarbeid&&BARN_FERDIG.concat(['oscar']).indexOf(s.person)>=0) return; /* v1.26: samarbeid henger bare hos de voksne */
       if(s.o.int==='uke'&&w>0) return; /* ukentlige kommer igjen neste uke uansett */
       if(s.o.int==='uke'&&w===0){ /* husøkta torsdag: henger IKKE daglig — lander på SØNDAG én gang (v1.57, var lørdag), ellers faller den */
@@ -2655,7 +2656,10 @@ function tegnIdag(){
 var MAAL_BARN=['erik','vaarin','oscar'];
 /* v1.62 (Thor 31.10.2026): dugnad, engangsjobber og sesongjobber er alltid bonus — de skal aldri heve ukemålet, uansett hvem som legger dem inn */
 var IKKE_BONUS_KAT={'Huskelapper':1,'Dagen':1,'Måltider':1,'Morgen':1,'Etter skolen':1,'Kveld':1,'Trening':1}; /* v1.72 (Thor 7.11): ærend (kjøp kyllingfilet), tining og matbestilling er ikke bonus — de er dagens jobb */
-function laasBonus(){OPPG.forEach(function(o){if(!o||o.bonus||o.bonus===false)return;
+/* v1.93.0 (Thor 6.12): dagsvarsler (start middagen, ta opp fra fryseren) gjelder bare sin dag — de henger aldri igjen, og én voksens hake gjelder for begge */
+function erDagsvarsel(o){ return !!o&&(o.dagsvarsel===true||/^x-(middag|tine)-/.test(o.id||'')); }
+function dagsvarselFiks(){ OPPG.forEach(function(o){ if(!erDagsvarsel(o)) return; o.dagsvarsel=true; if(o.hvem&&o.hvem.filter(function(p){return p==='thor'||p==='anniken'}).length>1) o.samarbeid=true; }); }
+function laasBonus(){dagsvarselFiks();OPPG.forEach(function(o){if(!o||o.bonus||o.bonus===false)return;
   if((o.int==='dato'&&!IKKE_BONUS_KAT[o.kat])||((o.kat==='Sesong'||o.kat==='Hytta')&&o.int==='uker'&&(o.hver||0)>=13))o.bonus=true})}
 function ukeTall(man){
   var key=ukeKey(man), slots=planUke(man), sum=0, gjort=0, per={};
