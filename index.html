@@ -21,21 +21,21 @@
   --bg:#f1efe8;--card:#ffffff;--card2:#faf9f5;--line:#dcd9cf;--line2:#ece9e0;
   --ink:#141311;--ink2:#33322e;--muted:#5a5852;
   --erik:#2560a8;--vaarin:#b03a6e;--oscar:#c9820c;--thor:#6a4fc4;--anniken:#1a9463;
-  --ok:#1a7f4b;--okbg:#dff3e6;--warn:#b7791f;--warnbg:#fbf0d5;--bad:#b42318;--badbg:#fdeceb;
+  --ok:#1a7f4b;--okbg:#dff3e6;--warn:#b7791f;--warnbg:#fbf0d5;--bad:#b42318;--badbg:#fdeceb;--pro:#2560a8;--probg:#e3edfa;
   --accent:#1a9463;--accentbg:#e4f3ea;--shadow:0 1px 3px rgba(20,19,17,.08);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#17181a;--card:#222327;--card2:#1c1d20;--line:#3a3b40;--line2:#2e2f34;
   --ink:#f2f1ec;--ink2:#d5d3cb;--muted:#a09e95;
   --erik:#5b93de;--vaarin:#cd5b87;--oscar:#c08415;--thor:#8a72dd;--anniken:#2ba578;
-  --ok:#4fc27e;--okbg:#1d3527;--warn:#e0a33a;--warnbg:#3a2f18;--bad:#f07167;--badbg:#3a1f1c;
+  --ok:#4fc27e;--okbg:#1d3527;--warn:#e0a33a;--warnbg:#3a2f18;--bad:#f07167;--badbg:#3a1f1c;--pro:#6ea3ea;--probg:#1b2a3f;
   --accent:#2ba578;--accentbg:#1d3527;--shadow:0 1px 3px rgba(0,0,0,.4);
 }}
 :root[data-theme="dark"]{
   --bg:#17181a;--card:#222327;--card2:#1c1d20;--line:#3a3b40;--line2:#2e2f34;
   --ink:#f2f1ec;--ink2:#d5d3cb;--muted:#a09e95;
   --erik:#5b93de;--vaarin:#cd5b87;--oscar:#c08415;--thor:#8a72dd;--anniken:#2ba578;
-  --ok:#4fc27e;--okbg:#1d3527;--warn:#e0a33a;--warnbg:#3a2f18;--bad:#f07167;--badbg:#3a1f1c;
+  --ok:#4fc27e;--okbg:#1d3527;--warn:#e0a33a;--warnbg:#3a2f18;--bad:#f07167;--badbg:#3a1f1c;--pro:#6ea3ea;--probg:#1b2a3f;
   --accent:#2ba578;--accentbg:#1d3527;--shadow:0 1px 3px rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
@@ -562,11 +562,11 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 .fd-uk{text-align:center;font-size:0.75rem;color:var(--muted);padding:2px 0}
 .fd-d{font:inherit;min-height:46px;border-radius:10px;border:2px solid transparent;background:var(--card2,var(--bg));color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;line-height:1.1}
 .fd-d span{font-size:0.9375rem;font-weight:700}.fd-d small{font-size:0.6875rem;color:var(--muted);min-height:0.75rem}
-.fd-d.zg{background:var(--okbg)}.fd-d.zo{background:var(--warnbg)}.fd-d.zr{background:var(--badbg)}
+.fd-d.zg{background:var(--okbg)}.fd-d.zo{background:var(--warnbg)}.fd-d.zr{background:var(--badbg)} .fd-d.zp{background:var(--probg);box-shadow:inset 0 0 0 2px var(--pro)} .fd-d.zp small{color:var(--pro)}
 .fd-d.zo small{color:var(--warn)}.fd-d.zr small{color:var(--bad)}
 .fd-d.idag span{text-decoration:underline}.fd-d.valgt{border-color:var(--ink)}.fd-d.av{opacity:.3;cursor:default;background:transparent}
 .fd-leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:0.75rem;color:var(--muted);margin-top:8px}
-.fd-leg i{display:inline-block;width:10px;height:10px;border-radius:3px}.fd-leg .zg{background:var(--ok)}.fd-leg .zo{background:var(--warn)}.fd-leg .zr{background:var(--bad)}
+.fd-leg i{display:inline-block;width:10px;height:10px;border-radius:3px}.fd-leg .zg{background:var(--ok)}.fd-leg .zo{background:var(--warn)}.fd-leg .zr{background:var(--bad)}.fd-leg .zp{background:var(--pro)} .prodag{background:var(--probg);border:1.5px solid var(--pro);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:0.9375rem;line-height:1.35} .prodag b{color:var(--pro)} .fri-sp .fri-u{font-size:0.9375rem;margin:-4px 0 10px;opacity:.9}
 .fd-info{font-size:0.875rem;margin:10px 0;min-height:2.5em}
 .fd-k{display:flex;gap:8px;justify-content:flex-end}.fd-k button{font:inherit;font-weight:800;font-size:0.9375rem;min-height:44px;padding:8px 16px;border-radius:10px;border:0;cursor:pointer}
 .fd-avb{background:transparent;color:var(--ink)}.fd-ok{background:#1a73e8;color:#fff}.fd-ok[disabled]{opacity:.4;cursor:default}
@@ -859,7 +859,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.94.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.95.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1076,12 +1076,28 @@ function fridagSjekk0(dato,fn){ var dt=new Date(dato+'T12:00:00'), di=(dt.getDay
   el.querySelector('.nei').onclick=function(e){e.stopPropagation();el.classList.remove('show');fn(dato)};
 }
 /* v1.84.3 (Thor 23.11.2026): flytter en voksen noe til en dag som alt er oransje eller rød, sier vi fra — samme form som fredag/lørdag-spørsmålet. Et varsel, ikke en sperre. */
-function dagLast(p,dato){ var dag=new Date(dato+'T00:00:00'), m=mandag(dag), di=Math.round((dag-m)/86400000), t=0; var key=ukeKey(m); planUke(m).forEach(function(s){ if(s.dag===di&&s.person===p&&!erGjort(key,s.key)) t+=lastMin(s.o); }); return t; } /* v1.91.2: avhuket teller ikke */
+function dagLast(p,dato){ var dag=new Date(dato+'T00:00:00'), m=mandag(dag), di=Math.round((dag-m)/86400000), t=0; var key=ukeKey(m); planUke(m).forEach(function(s){ if(s.dag===di&&s.person===p&&!erGjort(key,s.key)) t+=lastMin(s.o,dato); }); return t; } /* v1.91.2: avhuket teller ikke */
+/* v1.95.0 (Thor 7.12.2026): prosjektdager — en dag med et steg fra Livsprosjektene (o.lp) eller en prosjekthelg i Året er satt av til prosjektet.
+   Vises blå i fargekalenderen og øverst på dagen; flytter en voksen noe dit, spør vi først (fokus). Står begge voksne på prosjektet: ordne barnevakt. */
+var PRO_MIN=90; /* minst 1 t 30 med prosjektsteg samme dag */
+function prosjektDag(y,cache){ var d=new Date(y+'T00:00:00'), man=mandag(d), di=Math.round((d-man)/86400000), k='p'+ymd(man), U=cache&&cache[k];
+  if(!U){ U=[]; for(var i=0;i<7;i++) U.push({navn:[],hv:{},min:0}); try{ var key=ukeKey(man); planUke(man).forEach(function(s){ if(!s.o||!s.o.lp||s.dag<0||s.dag>6) return; var u=U[s.dag]; if(u.navn.indexOf(s.o.navn)<0){ u.navn.push(s.o.navn); u.min+=(s.o.min||0); } u.hv[s.person]=1; }); }catch(e){}
+    U.forEach(function(u){ if(u.min<PRO_MIN){ u.navn=[]; u.hv={}; } }); /* små steg (feste sprossene, bestemme kommoden) gjør ikke dagen til en prosjektdag */
+    try{ var H=window.AARET_HELG||{}; if(H[ukeKey(man)]==='prosjekt'){ [5,6].forEach(function(j){ if(!U[j].navn.length) U[j].navn.push('Prosjekthelg'); }); } }catch(e){}
+    if(cache) cache[k]=U; }
+  var u=U[di]; return u.navn.length?{navn:u.navn,begge:!!(u.hv.thor&&u.hv.anniken)}:null; }
+function prosjektTekst(pd){ return pd.navn.slice(0,2).join(' · ')+(pd.navn.length>2?' +'+(pd.navn.length-2):''); }
 function soneSjekk(dato,fn){ var p=valgt||'thor'; if(!erVoksen()||(p!=='thor'&&p!=='anniken')){fn(dato);return}
-  var t=0,Z; try{ t=dagLast(p,dato); Z=soner(dato); }catch(e){ fn(dato); return }
+  var t=0,Z,pd=null; try{ t=dagLast(p,dato); Z=soner(dato); pd=prosjektDag(dato); }catch(e){ fn(dato); return }
+  if(pd&&t<=Z.o){ var dP=new Date(dato+'T12:00:00'), elP=iToppen(document.getElementById('fri-sp'));
+    elP.innerHTML='<div class="fri-t">\uD83E\uDDF0 '+DAGER[(dP.getDay()+6)%7]+' '+datoNorsk(dP)+' er prosjektdag</div><div class="fri-u">'+esc(prosjektTekst(pd))+' — hold dagen fri, så prosjektet blir ferdig.</div><div class="fri-k"><button type="button" class="ja">Flytt hit likevel</button><button type="button" class="nei">Velg en annen dag</button></div>';
+    elP.classList.add('show');
+    elP.querySelector('.ja').onclick=function(e){e.stopPropagation();elP.classList.remove('show');fn(dato)};
+    elP.querySelector('.nei').onclick=function(e){e.stopPropagation();elP.classList.remove('show')};
+    return; }
   if(t<=Z.g){fn(dato);return}
   var dt=new Date(dato+'T12:00:00'), di=(dt.getDay()+6)%7, rod=t>Z.o, el=iToppen(document.getElementById('fri-sp'));
-  el.innerHTML='<div class="fri-t">'+(rod?'\uD83D\uDD34':'\uD83D\uDFE0')+' '+DAGER[di]+' '+datoNorsk(dt)+' er alt '+(rod?'r\u00f8d':'oransje')+' ('+minTxt(t)+')</div><div class="fri-k"><button type="button" class="ja">Flytt hit likevel</button><button type="button" class="nei">Velg en annen dag</button></div>';
+  el.innerHTML='<div class="fri-t">'+(rod?'\uD83D\uDD34':'\uD83D\uDFE0')+' '+DAGER[di]+' '+datoNorsk(dt)+' er alt '+(rod?'r\u00f8d':'oransje')+' ('+minTxt(t)+')'+(pd?' \u00b7 \uD83E\uDDF0 prosjektdag':'')+'</div><div class="fri-k"><button type="button" class="ja">Flytt hit likevel</button><button type="button" class="nei">Velg en annen dag</button></div>';
   el.classList.add('show');
   el.querySelector('.ja').onclick=function(e){e.stopPropagation();el.classList.remove('show');fn(dato)};
   el.querySelector('.nei').onclick=function(e){e.stopPropagation();el.classList.remove('show')};
@@ -1090,7 +1106,7 @@ function soneSjekk(dato,fn){ var p=valgt||'thor'; if(!erVoksen()||(p!=='thor'&&p
    Erstatter telefonens datovelger på flytt-/utsett-/ny-oppgave-feltene. Fargen er husarbeidet for den voksne (i oversikten: den travleste av Thor og Anniken). */
 function fdPers(p){ p=p||valgt; if(p==='thor'||p==='anniken') return [p]; if(p===null||p===undefined) return ['thor','anniken']; return []; }
 function fdUke(cache,man){ var k=ymd(man); if(cache[k]) return cache[k]; var L={thor:[0,0,0,0,0,0,0],anniken:[0,0,0,0,0,0,0]};
-  try{ var key=ukeKey(man); planUke(man).forEach(function(s){ if(L[s.person]&&s.dag>=0&&s.dag<7&&!erGjort(key,s.key)) L[s.person][s.dag]+=lastMin(s.o); }); }catch(e){} /* v1.91.2 (Thor 6.12): bare det som står igjen — avhuket teller ikke i fargen */
+  try{ var key=ukeKey(man); planUke(man).forEach(function(s){ if(L[s.person]&&s.dag>=0&&s.dag<7&&!erGjort(key,s.key)) L[s.person][s.dag]+=lastMin(s.o,ymd(addDays(man,s.dag))); }); }catch(e){} /* v1.91.2 (Thor 6.12): bare det som står igjen — avhuket teller ikke i fargen */
   return (cache[k]=L); }
 function fdDag(cache,y,ps){ var d=new Date(y+'T00:00:00'), man=mandag(d), di=Math.round((d-man)/86400000), U=fdUke(cache,man), Z=soner(y), best=null;
   var R={g:0,o:1,r:2}; ps.forEach(function(p){ var t=U[p][di], z=t>Z.o?'r':(t>Z.g?'o':'g'); if(!best||R[z]>R[best.z]||(R[z]===R[best.z]&&t>best.t)) best={p:p,t:t,z:z}; });
@@ -1115,17 +1131,18 @@ function fdAapne(inp,p){
   function info(y){ if(!y) return ps.length?'Trykk på en dag for å se belastningen.':'Velg en dag.';
     var d=new Date(y+'T12:00:00'), t=DAGER[(d.getDay()+6)%7]+' '+datoNorsk(d);
     if(!ps.length) return t; var r=fdDag(cache,y,ps), Z={g:'🟢 grønn',o:'🟠 oransje',r:'🔴 rød'};
-    return '<b>'+t+'</b> · '+Z[r.best.z]+'<br>'+r.per.map(function(x){return (PMAP[x.p]?PMAP[x.p].navn:x.p)+' '+(x.t?minTxt(x.t):'ingenting')}).join(' · '); }
+    var pd=prosjektDag(y,cache);
+    return '<b>'+t+'</b> · '+Z[r.best.z]+(pd?' · \uD83E\uDDF0 prosjektdag':'')+'<br>'+r.per.map(function(x){return (PMAP[x.p]?PMAP[x.p].navn:x.p)+' '+(x.t?minTxt(x.t):'ingenting')}).join(' · ')+(pd?'<br>\uD83E\uDDF0 '+esc(prosjektTekst(pd))+(pd.begge?' — dere er begge med: ordne barnevakt':''):''); }
   function tegn(){
     var h='<div class="fd-hode"><button type="button" class="fd-nav" data-n="-1" aria-label="Forrige måned">‹</button><b>'+MND[vis.getMonth()]+' '+vis.getFullYear()+'</b><button type="button" class="fd-nav" data-n="1" aria-label="Neste måned">›</button></div><div class="fd-grid">';
     DAGK.forEach(function(k){h+='<span class="fd-uk">'+k+'</span>'});
     var forste=new Date(vis.getFullYear(),vis.getMonth(),1), off=(forste.getDay()+6)%7, n=new Date(vis.getFullYear(),vis.getMonth()+1,0).getDate(), idag=ymd(NAA);
     for(var i=0;i<off;i++) h+='<span></span>';
     for(var dd=1;dd<=n;dd++){ var y=ymd(new Date(vis.getFullYear(),vis.getMonth(),dd)), av=min&&y<min, cls='fd-d', sub='';
-      if(!av&&ps.length){ var r=fdDag(cache,y,ps); cls+=' z'+r.best.z; if(r.best.t) sub=minTxt(r.best.t).replace(' min','m').replace(' t ','t').replace(' t','t'); }
+      if(!av&&ps.length){ var r=fdDag(cache,y,ps); cls+=' z'+r.best.z; if(prosjektDag(y,cache)) cls+=' zp'; if(r.best.t) sub=minTxt(r.best.t).replace(' min','m').replace(' t ','t').replace(' t','t'); }
       if(av) cls+=' av'; if(y===idag) cls+=' idag'; if(y===valgtY) cls+=' valgt';
       h+='<button type="button" class="'+cls+'" data-y="'+y+'"'+(av?' disabled':'')+'><span>'+dd+'</span><small>'+sub+'</small></button>'; }
-    h+='</div>'+(ps.length?'<div class="fd-leg"><i class="zg"></i>grønn <i class="zo"></i>oransje <i class="zr"></i>rød · husarbeid '+(ps.length>1?'(den travleste av dere)':'for '+(PMAP[ps[0]]?PMAP[ps[0]].navn:ps[0]))+'</div>':'')
+    h+='</div>'+(ps.length?'<div class="fd-leg"><i class="zg"></i>grønn <i class="zo"></i>oransje <i class="zr"></i>rød <i class="zp"></i>prosjekt · husarbeid '+(ps.length>1?'(den travleste av dere)':'for '+(PMAP[ps[0]]?PMAP[ps[0]].navn:ps[0]))+'</div>':'')
       +'<div class="fd-info">'+info(valgtY)+'</div><div class="fd-k"><button type="button" class="fd-avb">Avbryt</button><button type="button" class="fd-ok"'+(valgtY&&valgtY!==inp.value?'':' disabled')+'>'+(valgtY&&valgtY!==inp.value?'✓ Velg '+DAGK[(new Date(valgtY+'T12:00:00').getDay()+6)%7]+' '+datoNorsk(new Date(valgtY+'T12:00:00')):'Velg')+'</button></div>';
     ark.innerHTML=h;
     ark.querySelectorAll('.fd-nav').forEach(function(b){b.onclick=function(){vis=new Date(vis.getFullYear(),vis.getMonth()+(+b.dataset.n),1);tegn()}});
@@ -1505,11 +1522,14 @@ function lappGjett(n){ n=' '+String(n||'').toLowerCase()+' ';
   if(/montere|monter |bygg|rydd|vask|garasje|fest |pakke om|pynt|skap|sortere|male |maling|planlegg|analyse|gå igjennom/.test(n)) return 30;
   if(/hent|lever|retur|kjøp|handle|apotek|europris|jernia|netonnet|biltema|zalando|posten|pakke|gave|tur |kort/.test(n)) return 20;
   return 10; }
-function lastMin(o){ if(!o||o.kat==='Trening'||o.kat==='Måltider'||o.kat==='Morgen'||o.tur||o.kos) return 0; if(typeof o.last==='number') return Math.max(0,o.last); /* v1.94.0 (Thor 6.12): «last» = det som faktisk tar fritid hjemme (frisør på vei fra jobb = 0, snekkerjobb = bare Thors del) — min er fortsatt hele tida */
+/* v1.95.0 (Thor 7.12.2026): huskelapp med varsel morgen, lunsj eller på vei hjem på en arbeidsdag (ikke i ferieuke) tas på jobb — teller ikke i fritida hjemme. Tidsmerket står, med 💼.
+   Bare når datoen er oppgitt (måleren, fargekalenderen) — luke-varselet ser fortsatt lappen. */
+function jobbLapp(o,dato){ if(!dato||!erLapp(o)||!o.minn||!o.minn.tid||o.minn.tid>='16:00') return false; var d=new Date(dato+'T12:00:00'), wd=(d.getDay()+6)%7; if(wd>=5) return false; try{ if(erFerie(ukeKey(d))) return false }catch(e){} return true; }
+function lastMin(o,dato){ if(!o||o.kat==='Trening'||o.kat==='Måltider'||o.kat==='Morgen'||o.tur||o.kos) return 0; if(typeof o.last==='number') return Math.max(0,o.last); if(jobbLapp(o,dato)) return 0; /* v1.94.0 (Thor 6.12): «last» = det som faktisk tar fritid hjemme (frisør på vei fra jobb = 0, snekkerjobb = bare Thors del) — min er fortsatt hele tida */
   if(erLapp(o)) return o.by==='liv'?0:((o.min||0)>1?o.min:(/\b(på jobb|kontoret|jobbpause)\b/i.test(o.navn||'')?0:lappGjett(o.navn))); /* v1.92.0: lappens egen tid styrer; mangler den, gjettes den ut fra ordene */ return (o.min||0)>=5?o.min:0; }
-function lastTeller(o){ return lastMin(o)>0; }
+function lastTeller(o,dato){ return lastMin(o,dato)>0; }
 /* v1.92.0 (Thor 6.12): tidsmerke på huskelappene — nærmeste trinn vises, det nøyaktige tallet (o.min) styrer belastningen */
-function tidMerke(o){ if(!erLapp(o)||(o.by==='liv'&&!o.last)) return ''; var m=(o.min||0)>1?o.min:lastMin(o); if(!m) return ''; var t=m<=20?'¼ t':m<=45?'½ t':m<=90?'1 t':Math.round(m/60)+' t'; return '<span class="tid num" title="ca. '+minTxt(m)+'">'+t+'</span>'; }
+function tidMerke(o,dato){ if(!erLapp(o)||(o.by==='liv'&&!o.last)) return ''; var jb=jobbLapp(o,dato), m=(o.min||0)>1?o.min:lastMin(o); if(!m) return ''; var t=m<=20?'¼ t':m<=45?'½ t':m<=90?'1 t':Math.round(m/60)+' t'; return '<span class="tid num" title="ca. '+minTxt(m)+(jb?' — tas på jobb, teller ikke hjemme':'')+'">'+(jb?'💼 ':'')+t+'</span>'; }
 function minTxt(m){ var h=Math.floor(m/60), r=m%60; return h?(h+' t'+(r?' '+r:'')):(r+' min'); }
 function lukeValg(o,dato,id,tid){ var L=dato?lukerFor(dato):lukerForOppg(o), fins=!tid||L.some(function(l){return l.tid===tid});
   return '<select id="'+id+'"><option value="">Ingen varsel</option>'+L.map(function(l){return '<option value="'+l.tid+'"'+(l.tid===tid?' selected':'')+'>'+esc(l.navn)+'</option>'}).join('')+'<option value="__kl"'+(fins?'':' selected')+'>Klokkeslett …</option></select><input type="time" id="'+id+'-kl" aria-label="Klokkeslett"'+(fins?' hidden':' value="'+esc(tid)+'"')+'>'; }
@@ -2510,7 +2530,7 @@ function tegnIdag(){
         if(alleD) FERD.push(tF); else ghArr.push({h:tF,seg:segFor(s.o,g)});
         return;
       }
-      var done=erGjort(s.ukeKey||key,s.key), p=PMAP[s.person]; if(valgt&&!s.forfalt&&!done&&lastTeller(s.o)){ /* v1.92.0: avhuket teller ikke — måleren synker for hver hake */ SEGMIN[segFor(s.o,g)]+=lastMin(s.o); if(erLapp(s.o)){LAPP.n++;LAPP.min+=lastMin(s.o)} }
+      var done=erGjort(s.ukeKey||key,s.key), p=PMAP[s.person]; if(valgt&&!s.forfalt&&!done&&lastTeller(s.o,ydag)){ /* v1.92.0: avhuket teller ikke — måleren synker for hver hake · v1.95.0: jobb-lapper teller ikke */ SEGMIN[segFor(s.o,g)]+=lastMin(s.o,ydag); if(erLapp(s.o)&&lastMin(s.o,ydag)){LAPP.n++;LAPP.min+=lastMin(s.o,ydag)} }
       var rk=rytmeKort(s.o), meta=(s.o.minn&&s.o.minn.tid?'⏰ '+esc(lukeNavn(s.o.minn.tid,ydag))+' · ':'')+(rk?'↻ '+rk+' · ':'')+(s.o.min&&!erLapp(s.o)?s.o.min+' min':'')+(valgt?'':' · '+p.navn)+(slStatus(s.o)?' · 🛒 '+slStatus(s.o).n+' av '+slStatus(s.o).av+' kjøpt':(s.o.notat?' · '+esc(kortNotat(s.o.notat)):''));
       if(s.o.lenke) meta+=' · <a href="'+s.o.lenke+'" onclick="event.stopPropagation()">'+esc(s.o.lenkenavn||'åpne')+'</a>';
       if(s.byttet) meta='⇄ for '+PMAP[s.orig].navn+' · '+meta;
@@ -2519,7 +2539,7 @@ function tegnIdag(){
       if(s.forfalt){var dg=Math.round((new Date(NAA.getFullYear(),NAA.getMonth(),NAA.getDate())-new Date(s.dato.getFullYear(),s.dato.getMonth(),s.dato.getDate()))/86400000);
         meta='skulle vært '+DAGK[s.dag]+' '+datoNorsk(s.dato)+(dg>6?' · <b>'+dg+' dager forfalt</b>':'')+' · '+meta;}
       meta=meta.replace(/^(\s*·\s*)+/,'').replace(/(\s*·\s*)+$/,''); /* huskelapper uten minutter skal ikke ende på en ensom prikk */
-      if(!erBarn){var tm=tidMerke(s.o); if(tm) meta=tm+(meta?' ':'')+meta;} /* v1.92.0: tidsmerket først i linja under, så det aldri kuttes bort av lange navn */
+      if(!erBarn){var tm=tidMerke(s.o,ydag); if(tm) meta=tm+(meta?' ':'')+meta;} /* v1.92.0: tidsmerket først i linja under, så det aldri kuttes bort av lange navn */
       var tk=s.ukeKey||key;
       var navnVis=s.o.navn; if(done&&lkTyper(s.o.id)){var lt=lkType(s.key,tk); navnVis+=lt?' — logget i Livskraft ('+lt+') ✓':(s.o.kat==='Trening'?' — bonusøkt (ikke logget i Livskraft)':'');}
       var tS='<div class="tile'+(done?' done':'')+(s.forfalt?' hg':'')+(s.o.bonus?' bonus':'')+'" style="--pc:'+p.farge+'"><button class="tmain" data-k="'+esc(tk)+'" data-s="'+esc(s.key)+'" data-p="'+esc(s.person)+'" aria-pressed="'+done+'"><span class="chk">✓</span><span class="ik">'+s.o.ikon+'</span><span class="tx"><span class="nm">'+esc(navnVis)+mdTag(s.o,s.dato||NAA)+(s.o.bonus?'<span class="pt num bo">+'+s.o.poeng+' bonus</span>':'<span class="pt num">+'+s.o.poeng+'</span>')+'</span><span class="mt">'+meta+'</span></span></button><span class="side">'+arkKnapp(s.o)+'<button hidden class="tb" title="Bytt oppgaven til en annen" aria-label="Bytt til en annen" data-k="'+esc(tk)+'" data-o="'+esc(s.o.id)+'" data-d="'+s.dag+'" data-fra="'+esc(s.orig)+'" data-naa="'+esc(s.person)+'" data-dag0="'+(s.flyttet?s.fraDag:s.dag)+'"'+(s.forfalt?' data-forfalt="1"':'')+(s.utsatt?' data-uts="'+esc(s.fraUke)+'" data-utsk="'+esc(s.fraKey)+'"':'')+'>⇄</button></span></div>';
@@ -2553,6 +2573,7 @@ function tegnIdag(){
   if(antAlle){var pct=Math.round(antGjort/antAlle*100);
     frem+='<div class="dagrad"><div class="dagbar"><div class="dagfill" style="width:'+pct+'%"></div></div><p class="dagtxt">'+(antGjort===antAlle?'<b>Alt gjort!</b> 🎉':'<b>'+antGjort+' av '+antAlle+'</b> gjort · '+(antAlle-antGjort)+' igjen')+'</p></div>'+BELAST; BELAST='';
     if(!FRAM&&antGjort===antAlle&&!window.__feiret){window.__feiret=true;feir()}else if(antGjort<antAlle)window.__feiret=false;}
+  if(valgt&&!erBarn){ var pdI=null; try{ pdI=prosjektDag(ydag) }catch(e){} if(pdI) frem+='<div class="prodag">\uD83E\uDDF0 <b>Prosjektdag</b> \u2014 '+esc(prosjektTekst(pdI))+'. Hold resten av dagen lett'+(pdI.begge?' \u00b7 dere er begge med: ordne barnevakt':'')+'.</div>'; }
   frem+=BELAST;
   var gl=[]; /* v1.71 (Thor 7.11): «Ikke huket i går» er tatt bort — rutiner som gikk forbi tas ikke igjen; datolapper henger igjen av seg selv (forfalte) */
   if(gl.length){
