@@ -1,6 +1,6 @@
 {
- "versjon": "v1.47",
- "kilde": "Dale Livsstil & PT (programkortet) for øvelser og vekter · liv-treningsspesifikasjon.md v1.1 for mål, regler og progresjon · v1.6 12.10.2026: pauseøvelsene synlige, lette og med bilde · v1.7 14.10.2026: Annikens program (Liv) — to gymøkter, hjemmeøkt og månedssjekk · v1.8 16.10.2026: proteinkortet — lunsj og kvelds mot dagsmålet (Liv) · v1.9 17.10.2026: søndagsreserven H for Thor — kort hjemmeøkt bare på søndager uka mangler en styrkeøkt, turen går foran · v1.10 17.10.2026: reserveøkta H tilgjengelig torsdag–søndag (søndag uten gym-valg) · v1.11 4.11.2026: maks 15 reps per sett, prosjektuker (kort A + kort B, maks 4 i året), dypt knebøy-hold i 8-minutteren (nå 10-minutteren) og to bevegelighetstester · v1.12 7.11.2026: 10-minutteren (tirsdag kveld og søndag morgen) — hamstring og figur 4 ut, tillegget valgfritt; 90/90-hintet presisert · v1.13 8.11.2026: dypt knebøy-hold 2 min (aktivt hold, hæler på bok ved behov, stå over ved rygg 2+), katt–ku og tåklem 30 s så holdene er 8 min 30 s og økta fortsatt ca. 10 min; bilde på holdet (Liv/Thor) · v1.14 8.11.2026: steg 4 er den lange knelingen (bakre kne langt bak, bekkenet tippet under før hofta skyves fram) — Thor kjente at kort kneling var for mild; ankeldrillen (steg 5) holdes stram · v1.15 10.11.2026: 90/90 med aktive skift i 10-minutteren, valgfri hip thrust i maskinen etter A (Thor) · v1.15b 10.11.2026: to tapte økter gir ikke lettere økt (Thor) · v1.16 14.11.2026: framoverbøy (baksidelår) og lårstrekk (forsidelår) først i tillegget, med klokke · v1.17 14.11.2026: takt på hvert steg i 10-minutteren (dynamisk/hold, sekunder per ledd) · v1.18 14.11.2026: takt på alle øvelser i A, B og H for Thor og Anniken (dynamisk/hold, sekunder per ledd, én spenn-cue) · v1.19 14.11.2026: bird dog (Thor) — 8–10 s hold i stedet for flere reps · v1.20 14.11.2026: glute bridge i tillegget — 5 s hold med bekkenet tippet, ettbeins som progresjon · v1.21 14.11.2026: tillegget sortert viktigst først (sete, sideplanke, strekk, så albue/nakke/fot); sideplanke med klokke · v1.22 14.11.2026: tid på hvert steg i tillegget (est i sekunder) · v1.23 14.11.2026: 10-minutteren + tillegg for Anniken (valgfri tir/søn, magepust i stedet for tåklem; uten FlexBar og kort fot) · v1.24 15.11.2026: klokke på alle øvelser i tillegget (tidsramme + reps som mål); ankel, tåklem og pull-apart med hold ytterst i stedet for 2/2 (Thor: 2/2 ble masete) · v1.26 21.11.2026: halvpause-regelen for Anniken — pauseøvelsen tar maks halve pausen (bird dog 4 per side 2 s hold, sideplanke 20 s per side med tak 30 s, Pallof 6 per side), så det er minst ca. 60 s ekte hvile før neste hovedsett · v1.34 21.11.2026: pauseøvelsen tas i første del av hvilen (pauseSek, ca. 45–75 s), resten er ren hvile — timeren viser ① pauseøvelse → ② hvil, og et sett på en annen øvelse midt i hvilen starter ikke ny timer; «world's greatest stretch» (utfall med rotasjon) i Thors tillegg; feil sideplankebilde (viste vanlig planke) tatt ut (Thor) · v1.36 21.11.2026: hip thrust fast i B (ikke lenger valgfri, 2 sett), sittende tåhev som siste løft i A med 1 tung + 2 lette (3 sett, ikke 4) (Thor/Liv) · v1.43 23.11.2026: hantelcurl (vekst) i A, vekselvis med tåhev — Thor vil ha mer markerte armer · v1.46 27.11.2026: liggende vri med ett bein over erstatter brystryggrotasjonen i 10-minutteren (samme tid, mer strekk i setet — viktig for knebøydybden), og reverse tabletop («bordet») er først i tillegget — Thor og Anniken (Liv) · v1.47 5.12.2026: fotblokka først i tillegget i 10-minutteren — «kort fot», tå-yoga og håndkle-krøll (Thor: føttene er det svake leddet, alpint og hallux)",
+ "versjon": "v1.48",
+ "kilde": "Dale Livsstil & PT (programkortet) for øvelser og vekter · liv-treningsspesifikasjon.md v1.1 for mål, regler og progresjon · v1.6 12.10.2026: pauseøvelsene synlige, lette og med bilde · v1.7 14.10.2026: Annikens program (Liv) — to gymøkter, hjemmeøkt og månedssjekk · v1.8 16.10.2026: proteinkortet — lunsj og kvelds mot dagsmålet (Liv) · v1.9 17.10.2026: søndagsreserven H for Thor — kort hjemmeøkt bare på søndager uka mangler en styrkeøkt, turen går foran · v1.10 17.10.2026: reserveøkta H tilgjengelig torsdag–søndag (søndag uten gym-valg) · v1.11 4.11.2026: maks 15 reps per sett, prosjektuker (kort A + kort B, maks 4 i året), dypt knebøy-hold i 8-minutteren (nå 10-minutteren) og to bevegelighetstester · v1.12 7.11.2026: 10-minutteren (tirsdag kveld og søndag morgen) — hamstring og figur 4 ut, tillegget valgfritt; 90/90-hintet presisert · v1.13 8.11.2026: dypt knebøy-hold 2 min (aktivt hold, hæler på bok ved behov, stå over ved rygg 2+), katt–ku og tåklem 30 s så holdene er 8 min 30 s og økta fortsatt ca. 10 min; bilde på holdet (Liv/Thor) · v1.14 8.11.2026: steg 4 er den lange knelingen (bakre kne langt bak, bekkenet tippet under før hofta skyves fram) — Thor kjente at kort kneling var for mild; ankeldrillen (steg 5) holdes stram · v1.15 10.11.2026: 90/90 med aktive skift i 10-minutteren, valgfri hip thrust i maskinen etter A (Thor) · v1.15b 10.11.2026: to tapte økter gir ikke lettere økt (Thor) · v1.16 14.11.2026: framoverbøy (baksidelår) og lårstrekk (forsidelår) først i tillegget, med klokke · v1.17 14.11.2026: takt på hvert steg i 10-minutteren (dynamisk/hold, sekunder per ledd) · v1.18 14.11.2026: takt på alle øvelser i A, B og H for Thor og Anniken (dynamisk/hold, sekunder per ledd, én spenn-cue) · v1.19 14.11.2026: bird dog (Thor) — 8–10 s hold i stedet for flere reps · v1.20 14.11.2026: glute bridge i tillegget — 5 s hold med bekkenet tippet, ettbeins som progresjon · v1.21 14.11.2026: tillegget sortert viktigst først (sete, sideplanke, strekk, så albue/nakke/fot); sideplanke med klokke · v1.22 14.11.2026: tid på hvert steg i tillegget (est i sekunder) · v1.23 14.11.2026: 10-minutteren + tillegg for Anniken (valgfri tir/søn, magepust i stedet for tåklem; uten FlexBar og kort fot) · v1.24 15.11.2026: klokke på alle øvelser i tillegget (tidsramme + reps som mål); ankel, tåklem og pull-apart med hold ytterst i stedet for 2/2 (Thor: 2/2 ble masete) · v1.26 21.11.2026: halvpause-regelen for Anniken — pauseøvelsen tar maks halve pausen (bird dog 4 per side 2 s hold, sideplanke 20 s per side med tak 30 s, Pallof 6 per side), så det er minst ca. 60 s ekte hvile før neste hovedsett · v1.34 21.11.2026: pauseøvelsen tas i første del av hvilen (pauseSek, ca. 45–75 s), resten er ren hvile — timeren viser ① pauseøvelse → ② hvil, og et sett på en annen øvelse midt i hvilen starter ikke ny timer; «world's greatest stretch» (utfall med rotasjon) i Thors tillegg; feil sideplankebilde (viste vanlig planke) tatt ut (Thor) · v1.36 21.11.2026: hip thrust fast i B (ikke lenger valgfri, 2 sett), sittende tåhev som siste løft i A med 1 tung + 2 lette (3 sett, ikke 4) (Thor/Liv) · v1.43 23.11.2026: hantelcurl (vekst) i A, vekselvis med tåhev — Thor vil ha mer markerte armer · v1.46 27.11.2026: liggende vri med ett bein over erstatter brystryggrotasjonen i 10-minutteren (samme tid, mer strekk i setet — viktig for knebøydybden), og reverse tabletop («bordet») er først i tillegget — Thor og Anniken (Liv) · v1.47 5.12.2026: fotblokka først i tillegget i 10-minutteren — «kort fot», tå-yoga og håndkle-krøll (Thor: føttene er det svake leddet, alpint og hallux) · v1.48 8.12.2026: etter manuellterapeuten — knebøy og RDL ett arbeidssett (RDL 80 kg), push-ups i A, tåhev på ett bein i stedet for sittende, siste curlsett med overhåndsgrep, brystlent hantelroing med mountain climber i stedet for bent over-roing, og ny «Kjernen» annenhver kveld (man, ons, lør) ca. 5–6 min (Thor/Liv)",
  "personer": {
   "thor": {
    "navn": "Thor",
@@ -24,9 +24,8 @@
   },
   "regler": {
    "maks_styrkeokter_per_uke": 2,
-   "okt_minutter": "Morgenøkt (fra 23.11.2026): A maks 45 min og B maks 50 min, oppvarming inkludert (Thor 23.11.2026 — mer går ikke med kjøring om morgenen). Pausene er låst i programmet: 2,5 min knebøy, 3 min RDL, 3 min incline press (vekstsett), 90 s roing, 2 min nedtrekk, 90 s hip thrust, 1 min tåhev. Albuevernet er én runde uten pause sist i B. Blir B lengre enn 50 min: suitcase carry ryker først, aldri pausen på incline press.",
+   "okt_minutter": "Morgenøkt (fra 23.11.2026): A maks 45 min og B maks 50 min, oppvarming inkludert (Thor 23.11.2026 — mer går ikke med kjøring om morgenen). Pausene er låst i programmet: 2,5 min knebøy, 3 min RDL, 3 min incline press (vekstsett), 90 s roing (mountain climber i pausen), 2 min nedtrekk, 90 s hip thrust, 1 min tåhev (curl i pausen), 1 min push-ups. Albuevernet er én runde uten pause sist i B. Blir B lengre enn 50 min: suitcase carry ryker først, aldri pausen på incline press.",
    "aldri_to_like_paa_rad": true,
-   "maanedlig_tungt_sett": "Første mandag i måneden: ett tungt sett knebøy 5 × 115–120 kg etter oppvarming — påminnelsen som holder maksstyrken ved like.",
    "kroppsarbeid": "Tung kroppsarbeidsuke = én gym-økt, ingen progresjon den uka. Aldri RDL dagen etter spadedag.",
    "sovn": "Søvn under 6 timer tre netter på rad = behold vektene, kutt siste sett.",
    "rygg": "24-timersregelen: RDL-trappa går ett trinn opp per uke bare hvis morgenen etter er lik eller bedre. Verre = stå. Murring i en uke = hip thrust/ryggekstensjon i stedet for RDL.",
@@ -43,14 +42,15 @@
    "maks_reps": 15,
    "maks_reps_tekst": "Maks 15 reps per sett (Thor 4.11.2026). Klarer du mer, er vekta for lett — gå opp, ikke flere reps. Lange sett sliter ut ryggstrekkerne før beina, og det er der korsryggen runder seg.",
    "knebøy_dybde": "Mål for dybden: hofta så vidt under kneet med nøytral korsrygg. Begynner korsryggen å runde i bunnen, er det din bunn i dag — dybden bygges med ankel- og hoftearbeidet i 10-minutteren, ikke ved å presse.",
-   "morgenokt": "Morgenøkt mandag og torsdag 07:05–08:00 (Thor 21.11.2026). Banan + saft før økta — aldri fastende. 5 min oppvarming først — ryggen er stivere den første timen etter at du har stått opp. A: alltid romaskin (varmer hofte og rygg før knebøy og RDL). B: tredemølle eller trappemaskin etter lyst (Thor 26.11.2026). A: knebøy og RDL har ett rolig første sett 20 kg under dagens vekt × 5, så 10 kg på per side og de to harde settene — ingen sett med tom stang (Thor 26.11.2026). B: ingen oppvarmingssett (23.11.2026). Har du tid og lyst etterpå: 10–20 min rolig på mølla eller i trappemaskinen — bare ekstra.",
-   "vedlikehold": "Fra 21.11.2026: hovedløftene er vedlikehold — 2 harde sett ved taket holder styrken (Bickel 2011; Spiering 2021). Tiden som spares brukes ikke på mer volum. Brystet holder 3 sett fordi det er der Thor vil se mer form; mage og midje er fettprosent, ikke flere magesett.",
-   "halvpause": "Halvpause-regelen (21.11.2026, skjerpet 23.11.2026): tunge hovedsett får ekte hvile. Incline press (vekstsettet) og roing har INGEN pauseøvelse. Knebøy og sideutfall heller ikke. RDL har bird dog (maks 72 s, minst 105 s ekte hvile), nedtrekk har sideplanke (minst 60 s ekte hvile). Suitcase carry ligger i pausen på sideutfall (A) og hip thrust (B), der den ikke stjeler fra et tungt sett. Dead hang er tatt ut av B for å holde 50 min — den måles i sprek-testen. Pauseøvelsen tar aldri mer enn halve pausen.",
+   "morgenokt": "Morgenøkt mandag og torsdag 07:05–08:00 (Thor 21.11.2026). Banan + saft før økta — aldri fastende. 5 min oppvarming først — ryggen er stivere den første timen etter at du har stått opp. A: alltid romaskin (varmer hofte og rygg før knebøy og RDL). B: tredemølle eller trappemaskin etter lyst (Thor 26.11.2026). A: knebøy og RDL har ett rolig første sett 20 kg under dagens vekt × 5, så 10 kg på per side og det ene arbeidssettet — ingen sett med tom stang (Thor 26.11.2026). B: ingen oppvarmingssett (23.11.2026). Har du tid og lyst etterpå: 10–20 min rolig på mølla eller i trappemaskinen — bare ekstra.",
+   "vedlikehold": "Fra 8.12.2026 (manuellterapeuten + Thor): knebøy og RDL har ett rolig første sett og ÉTT arbeidssett — styrken holdes så lenge vekta er tung (Bickel 2011; Spiering 2021). RDL ned 10 kg til 80. Tida går til bryst (push-ups i A + incline press i B), funksjonell beinstyrke (tåhev og sideutfall på ett bein) og kjerne. Faller 3RM tydelig i januar, legges ett sett tilbake.",
+   "halvpause": "Halvpause-regelen (21.11.2026, skjerpet 23.11.2026): tunge hovedsett får ekte hvile. Incline press (vekstsettet) har INGEN pauseøvelse. Brystlent roing har mountain climber (fra 8.12.2026) — brystet ligger på benken, så korsryggen er uthvilt. Knebøy og sideutfall heller ikke. RDL har bird dog (maks 72 s, minst 105 s ekte hvile), nedtrekk har sideplanke (minst 60 s ekte hvile). Suitcase carry ligger i pausen på sideutfall (A) og hip thrust (B), der den ikke stjeler fra et tungt sett. Dead hang er tatt ut av B for å holde 50 min — den måles i sprek-testen. Pauseøvelsen tar aldri mer enn halve pausen.",
    "hipthrust_i_B": "Hip thrust flyttet fra A til B (21.11.2026): samme dag som RDL ble det to hengslingsøvelser på ryggen. På B-dagen får sete og korsrygg sin dose tre dager etter RDL, og øktene blir like lange.",
    "ferie": "Ferieuker (jul, vinterferie, påske, sommer, høstferie): A og B på de vanlige dagene, men kl. 08:30 i stedet for tidlig morgen. Faller en øktdag på en helligdag, julaften eller nyttårsaften, flyttes økta til nærmeste dag som passer. Hjemme: på gymmet. På tur: hotellgym eller nærmeste gym. Ingen gym: hjemmeøkta (H). Første økt etter ferien: samme vekt som sist. (Thor 21.11.2026)",
    "vekstsett": "Vekstsett (Thor 23.11.2026): incline press er der brystet skal vokse — 3 sett × 6–10 reps, ren hvile 3 min, tak 60 kg. Dobbel progresjon: alle tre sett på 10 → +2,5 kg. Faller sett 2–3 under 6 to økter på rad, går vekta ned 5 % — ikke ved én dårlig dag.",
    "pauseovelser_bytte": "Pauseøvelsene byttes ikke automatisk hver uke (Thor 23.11.2026): samme øvelse gir målbar fremgang. Unntak: sideplanke ↔ Copenhagen byttes av appen hver økt (samme jobb, ulik vinkel). Ellers byttes en pauseøvelse ved sesongstart (hver ~13. uke) eller når den har stått stille i 6 uker. Suitcase carry er prioritert og står fast i både A og B.",
-   "roller": "Hver øvelse har en merkelapp (Thor 23.11.2026): Vekst (incline press — vekta opp når alle sett når 10) · Vedlikehold (knebøy, roing, nedtrekk — hold vekta, 2 harde sett) · Opptrapping (RDL-trappa, hip thrust — ett steg om gangen) · Helse (albuevern, tåhev, tåklem — sener og ledd, aldri tungt) · Bevegelighet + styrke (sideutfall)."
+   "roller": "Hver øvelse har en merkelapp (Thor 23.11.2026): Vekst (incline press — vekta opp når alle sett når 10) · Vedlikehold (knebøy, roing, nedtrekk — hold vekta, 2 harde sett) · Opptrapping (RDL-trappa, hip thrust — ett steg om gangen) · Helse (albuevern, tåhev, tåklem — sener og ledd, aldri tungt) · Bevegelighet + styrke (sideutfall).",
+   "kjernen": "Kjernen annenhver kveld — mandag, onsdag og lørdag ca. 20:30, 5–6 min (Thor 8.12.2026): bekkenvipp, hælsenk, planke, sideplanke, tåhev på ett bein. Sammen med kjernearbeidet i A og B blir det fem økter for magen i uka. Dette er den ene nye vanen nå."
   },
   "okter": {
    "A": {
@@ -58,15 +58,15 @@
     "dag": "mandag",
     "varighet": "maks 45 min inkl. oppvarming",
     "farge": "#2563eb",
-    "oppvarming": "5 min romaskin. Så ett rolig første sett på knebøy og RDL: 20 kg under dagens vekt × 5 for å få inn teknikken — legg på 10 kg per side, og ta de to harde settene.",
+    "oppvarming": "5 min romaskin. Så ett rolig første sett på knebøy og RDL: 20 kg under dagens vekt × 5 for å få inn teknikken — legg på 10 kg per side, og ta det ene arbeidssettet.",
     "ovelser": [
      {
       "id": "kneboy",
       "navn": "Knebøy",
-      "hint": "vedlikeholdssett — vektene er tak · hælklosser eller box ved behov · 3 s ned, 1 s stopp i bunn · så dypt hofta tillater uten at halluxen sier nei · mål: hofta så vidt under kneet med nøytral korsrygg — runder korsryggen i bunnen, er det bunnen din i dag · aldri over 15 reps",
-      "sett": 2,
+      "hint": "vedlikehold: ett rolig første sett, så ÉTT arbeidssett (manuellterapeuten 8.12.2026 — du er sterk nok, tida går til kjerne og bevegelse) · tungt nok til at 2 reps til hadde vært mulig, ikke flere · hælklosser eller box ved behov · 3 s ned, 1 s stopp i bunn · hofta så vidt under kneet med nøytral korsrygg · bekkenet vippet og magen spent før hver rep",
+      "sett": 1,
       "reps": [
-       8,
+       6,
        8
       ],
       "vekt": {
@@ -92,7 +92,7 @@
          1
         ]
        ],
-       "spenn": "Pust inn, spenn magen"
+       "spenn": "Bekkenet vippet, magen spent"
       },
       "pauseFast": 150,
       "rolle": "vedlikehold",
@@ -174,29 +174,19 @@
      {
       "id": "rdl",
       "navn": "Rumensk markløft",
-      "hint": "stangen tett på leggen, nøytral rygg · helt ned til du kjenner bakside lår · video av 1 sett til Liv i trinn 1",
-      "sett": 2,
+      "hint": "10 kg lettere enn før (manuellterapeuten 8.12.2026): ett rolig første sett, så ÉTT arbeidssett på 80 kg · stangen tett på leggen, nøytral rygg, bekkenet vippet før du går ned · ned til du kjenner bakside lår — ikke lenger enn ryggen holder seg flat",
+      "sett": 1,
       "reps": [
-       8,
+       6,
        8
       ],
       "vekt": {
-       "start": 60,
-       "tak": 90,
-       "steg": 10
+       "start": 80,
+       "tak": 80,
+       "steg": 5
       },
       "pause": 180,
       "type": "hoved",
-      "trapp": {
-       "trinn": [
-        60,
-        70,
-        80,
-        90
-       ],
-       "start_uke": "2026-W37",
-       "tekst": "Ryggtrappa: 60 (uke 37–38) → 70 → 80 → 90 kg, ett trinn per uke, kun ved OK morgen etter."
-      },
       "fyllstoff": {
        "id": "birddog",
        "navn": "Bird dog",
@@ -246,7 +236,7 @@
        ],
        "spenn": "Flat rygg, stram mage"
       },
-      "rolle": "opptrapping",
+      "rolle": "vedlikehold",
       "oppvarmingssett": [
        {
         "under": 20,
@@ -256,25 +246,65 @@
       ]
      },
      {
-      "id": "taahev",
-      "navn": "Sittende tåhev — isolert",
-      "hint": "siste løft i økta, vekselvis med hantelcurl (tåklem tas sittende i samme maskin etterpå) · maskinen bak knebøystativet · 1 tungt sett (+20 kg) + 2 lette · 2 s pause på topp · hælen ned bare så langt det er smertefritt for stortåa",
-      "sett": 3,
+      "id": "pushup",
+      "navn": "Push-ups med vippet bekken",
+      "hint": "bryst to ganger i uka (Thor 8.12.2026) · kroppen rett som en planke — vipp bekkenet og klem setet, så korsryggen ikke svaier · for lett: føttene på en benk · for tungt: hendene på benken · stopp 1–2 reps før du ikke klarer mer",
+      "sett": 2,
       "reps": [
        8,
        15
       ],
-      "settmal": [
-       "1 × 8 tung",
-       "2 × 12–15"
+      "pause": 60,
+      "pauseFast": 60,
+      "type": "tilbehor",
+      "rolle": "vekst",
+      "slik": [
+       "Hendene litt bredere enn skuldrene, kroppen rett fra hode til hæl.",
+       "Vipp bekkenet (halebeinet inn) og klem setet — hold det hele settet.",
+       "2 s ned til brystet nesten treffer gulvet, press opp."
       ],
+      "hvorfor": "Bryst og kjerne samtidig: en push-up er en planke i bevegelse. Brystet får to økter i uka i stedet for én.",
+      "takt": {
+       "type": "dynamisk",
+       "ledd": [
+        [
+         "ned",
+         2
+        ],
+        [
+         "opp",
+         1
+        ]
+       ],
+       "spenn": "Bekkenet vippet, klem setet"
+      }
+     },
+     {
+      "id": "taahev1",
+      "navn": "Tåhev på ett bein — trinn eller skråbrett",
+      "hint": "erstatter sittende tåhev (Thor 8.12.2026): stående, ett bein om gangen — det er den styrken du bruker i slalåm, jogging og på tur · stå på kanten av et trinn eller et skråbrett, manual i den ene hånda, hold lett i noe med den andre · curl i pausen · hælen ned bare så langt stortåa tåler det",
+      "sett": 2,
+      "reps": [
+       8,
+       12
+      ],
+      "perSide": true,
       "vekt": {
-       "start": 50,
-       "tak": 80,
-       "steg": 5
+       "start": 10,
+       "tak": 24,
+       "steg": 2,
+       "enhet": "kg manual"
       },
       "pause": 60,
+      "pauseFast": 60,
       "type": "tilbehor",
+      "rolle": "helse",
+      "slik": [
+       "Fotballen på kanten av trinnet, hælen fri. Manual i hånda på samme side som foten.",
+       "Rolig opp på tå, hold 2 s på toppen.",
+       "2 s ned til hælen er litt under trinnet — bare så langt stortåa tåler det. Bytt fot."
+      ],
+      "hvorfor": "Legg og akillessene på ett bein: det er der kraften kommer fra i hvert steg, i hver sving i bakken og på joggeturen.",
       "takt": {
        "type": "dynamisk",
        "ledd": [
@@ -290,15 +320,14 @@
          "ned",
          2
         ]
-       ]
-      },
-      "pauseFast": 60,
-      "rolle": "helse"
+       ],
+       "spenn": "Stå rett, stram mage"
+      }
      },
      {
       "id": "curl",
       "navn": "Hantelcurl",
-      "hint": "vekselvis med tåhev — curl i tåhev-pausen, tåhev etter curlen, så økta ikke blir lengre · albuene inntil siden, ingen sving i ryggen · stopp 1–2 reps før du ikke klarer mer · murrer albuen: hammergrep (tommelen opp)",
+      "hint": "vekselvis med tåhev — curl i tåhev-pausen · siste sett med overhåndsgrep (håndflatene ned, ca. 2 kg lettere) for underarm og håndledd · albuene inntil siden, ingen sving i ryggen · stopp 1–2 reps før du ikke klarer mer · murrer albuen: hammergrep",
       "sett": 3,
       "reps": [
        8,
@@ -332,7 +361,12 @@
         ]
        ],
        "spenn": "Albuene inntil siden"
-      }
+      },
+      "settmal": [
+       "8–12 vanlig grep",
+       "8–12 vanlig grep",
+       "8–12 overhåndsgrep (lettere)"
+      ]
      },
      {
       "id": "taaklem",
@@ -358,27 +392,19 @@
      "linjer": [
       [
        "Målet med A",
-       "Ryggen skal tåle RDL 90 kg i programmets normalområde med morgenen etter uendret — og knebøyen skal holdes på 95–100 uten at den koster mer enn den gir."
+       "Knebøy og RDL holdes ved like med ett arbeidssett hver — du er sterk nok. Tida går til det som gir deg noe nå: beinstyrke på ett bein (sideutfall, tåhev), bryst og armer."
       ],
       [
-       "Sesongen",
-       "Høst 2026 «Ryggen tilbake, grepet på plass» — uke 37 til uke 1. 18 uker, 2 økter i uka: ~18 A-økter og ~18 B-økter."
+       "Hvorfor ett sett holder",
+       "Styrken holdes med en brøkdel av volumet så lenge vekta er tung (Bickel 2011; Spiering 2021). Ett tungt sett med god form gir mer enn to slitne."
       ],
       [
        "Slik måles det",
-       "Ryggtallet 0–3 morgenen etter hver A-økt. Det, ikke følelsen i timen etter økta, avgjør neste trinn."
+       "Ryggtallet morgenen etter, og 3RM knebøy + RDL i januar. Faller 3RM tydelig, legger vi til et sett igjen."
       ],
       [
-       "Hvor lang tid",
-       "Ryggtrappa: 4 trinn, ett per uke i beste fall = 4 A-økter. Målbar styrkeendring: 6–8 uker = 12–16 økter, derfor 3RM først i januar. Dead hang 60 s: 8–12 uker med +5 s i uka. 90 → 85 kg: ~10 uker på 0,5 kg i uka."
-      ],
-      [
-       "Hvorfor vektene er tak",
-       "Styrken vedlikeholdes med ~⅓ av volumet så lenge intensiteten holdes (Bickel 2011). Flere reps enn oppgitt gir ikke mer fremgang — det gir tretthet og dårligere form på det løftet som faktisk har skadet deg."
-      ],
-      [
-       "Vintervariasjonen (26.10)",
-       "Fra uke 45: sideutfall i stedet for step-up, og Copenhagen-planke som annenhver sideplanke i B. Sidelengs og innover — setet på siden, innside lår og hoftekontroll. Det er stabiliteten for ryggen, og det er ploging og slalåm. Step-up er tilbake til våren."
+       "Vintervariasjonen",
+       "Sideutfall i stedet for step-up til våren: sidelengs styrke i hofta — det er ploging og slalåm."
       ]
      ],
      "regel": "Reps stopper på toppen av spennet. Blir det for lett, går VEKTA opp neste gang — aldri repetisjonene.",
@@ -428,21 +454,30 @@
       "rolle": "vekst"
      },
      {
-      "id": "roing",
-      "navn": "Bent over-roing",
-      "hint": "rygg parallell, ingen rykk · skulderbladene ett sekund ned og sammen på toppen (nakken) · ren hvile 90 s — ingen pauseøvelse · vedlikeholdssett: på taket, så over 10 reps = stopp på 10 og ta 3 s ned",
+      "id": "roing_bryst",
+      "navn": "Brystlent hantelroing på skråbenk",
+      "hint": "erstatter bent over-roing (Thor 8.12.2026): brystet mot benken, så korsryggen slipper å holde deg — samme jobb for ryggen øverst, null for korsryggen · benken på 30–45° · skulderbladene ned og sammen på toppen · mountain climber i pausen",
       "sett": 2,
       "reps": [
        8,
-       10
+       12
       ],
       "vekt": {
-       "start": 60,
-       "tak": 65,
-       "steg": 2.5
+       "start": 22,
+       "tak": 32,
+       "steg": 2,
+       "enhet": "kg per manual"
       },
       "pause": 90,
+      "pauseFast": 90,
       "type": "hoved",
+      "rolle": "vedlikehold",
+      "slik": [
+       "Ligg med brystet mot skråbenken, en manual i hver hånd, armene rett ned.",
+       "Dra albuene bak og opp til manualene er ved ribbena. Klem skulderbladene sammen 1 s.",
+       "2 s rolig ned."
+      ],
+      "hvorfor": "Ryggen øverst og holdningen, uten at korsryggen må bære overkroppen i et foroverbøyd hold.",
       "takt": {
        "type": "dynamisk",
        "ledd": [
@@ -459,10 +494,37 @@
          2
         ]
        ],
-       "spenn": "Flat rygg, stram mage"
+       "spenn": "Brystet i benken"
       },
-      "pauseFast": 90,
-      "rolle": "vedlikehold"
+      "fyllstoff": {
+       "id": "climber",
+       "navn": "Mountain climber, rolig",
+       "maal": "1 runde · 8 per side — kneet rolig mot brystet uten at hofta hopper",
+       "maaling": "reps",
+       "perSide": true,
+       "sett": 1,
+       "slik": [
+        "Planke på strake armer, hendene under skuldrene.",
+        "Vipp bekkenet og hold hofta i ro.",
+        "Før ett kne rolig mot brystet og tilbake, så det andre. Rolig — dette er kjerne, ikke kondisjon."
+       ],
+       "hvorfor": "Magen holder bekkenet i ro mens beina beveger seg — samme jobb som i slalåm og løping. Fra manuellterapeuten 8.12.2026.",
+       "takt": {
+        "type": "dynamisk",
+        "ledd": [
+         [
+          "kneet fram",
+          1
+         ],
+         [
+          "tilbake",
+          1
+         ]
+        ],
+        "spenn": "Hofta i ro, bekkenet vippet"
+       },
+       "pauseSek": 30
+      }
      },
      {
       "id": "nedtrekk",
@@ -644,7 +706,7 @@
      "linjer": [
       [
        "Målet med B",
-       "Overkroppsstyrken holdes, og det som har vært utrent kommer opp: grep, underarm, kjerne og albuevern — lagt i pausene, aldri sist."
+       "Brystet vokser (incline press), ryggen holdes ved like uten å belaste korsryggen (brystlent roing, nedtrekk), og kjernen jobber i pausene: mountain climber, sideplanke og suitcase carry."
       ],
       [
        "Sesongen",
@@ -1402,6 +1464,134 @@
     ],
     "utenGym": [
      "son"
+    ]
+   },
+   "Q": {
+    "navn": "Kjernen",
+    "dag": "mandag, onsdag og lørdag kveld",
+    "varighet": "ca. 5–6 min",
+    "farge": "#db2777",
+    "tekst": "Fra manuellterapeuten (8.12.2026): lær å vippe bekkenet (halebeinet inn, korsryggen flatere) og hold det mens armer og bein jobber. Annenhver kveld — mandag, onsdag og lørdag. Rister du, er det riktig muskel som jobber; det blir bedre på et par uker.",
+    "dager": [
+     "man",
+     "ons",
+     "lor"
+    ],
+    "steg": [
+     [
+      "Bekkenvipp på ryggen",
+      "8 × 5 s"
+     ],
+     [
+      "Ryggliggende ettbens hælsenk",
+      "35 s per side"
+     ],
+     [
+      "Planke på albuer med vippet bekken",
+      "30 s"
+     ],
+     [
+      "Sideplanke",
+      "20 s per side"
+     ],
+     [
+      "Tåhev på ett bein med balanse",
+      "40 s per fot"
+     ]
+    ],
+    "guide": [
+     {
+      "id": "q-vipp",
+      "navn": "Bekkenvipp på ryggen",
+      "sek": 56,
+      "sider": 1,
+      "hint": "Ligg på ryggen med bøyde knær. Pust ut og vipp bekkenet så halebeinet går mot taket og korsryggen presses flatt i matta. Setet strammes, men rumpa løftes ikke. Rister magen: det er riktig muskel.",
+      "takt": {
+       "type": "dynamisk",
+       "ledd": [
+        [
+         "Vipp – korsryggen ned i matta",
+         5
+        ],
+        [
+         "Slipp rolig",
+         2
+        ]
+       ],
+       "spenn": "Pust ut, magen inn"
+      }
+     },
+     {
+      "id": "q-haelsenk",
+      "navn": "Ryggliggende ettbens hælsenk",
+      "sek": 35,
+      "sider": 2,
+      "hint": "Vipp bekkenet som i stad og løft begge bein til 90° i hofter og knær, hendene på hoftene. Senk én hæl rolig mot gulvet og løft tilbake. Korsryggen skal ikke slippe matta og bekkenet skal ikke vri seg — slipper den, senk kortere.",
+      "takt": {
+       "type": "dynamisk",
+       "ledd": [
+        [
+         "Senk hælen",
+         3
+        ],
+        [
+         "Løft tilbake",
+         2
+        ]
+       ],
+       "spenn": "Korsryggen i matta"
+      }
+     },
+     {
+      "id": "q-planke",
+      "navn": "Planke på albuer med vippet bekken",
+      "sek": 30,
+      "sider": 1,
+      "hint": "Albuene under skuldrene, kroppen rett. Vipp bekkenet (halebeinet inn) og klem setet — da kjennes det i magen, ikke i korsryggen. Heller kortere enn med svai. Lett i 30 s? Gjør mountain climber rolig i stedet, 8 per side.",
+      "takt": {
+       "type": "hold",
+       "hold": "Hold – halebeinet inn, klem setet",
+       "spenn": "Ingen svai"
+      }
+     },
+     {
+      "id": "q-sideplanke",
+      "navn": "Sideplanke",
+      "sek": 20,
+      "sider": 2,
+      "bilde": "img/sideplanke.webp",
+      "hint": "På underarmen, kroppen rett fra hode til føtter, hofta oppe. Tungt: nederste kne i gulvet.",
+      "takt": {
+       "type": "hold",
+       "hold": "Hold – hofta oppe",
+       "spenn": "Rett linje"
+      }
+     },
+     {
+      "id": "q-taahev",
+      "navn": "Tåhev på ett bein med balanse",
+      "sek": 40,
+      "sider": 2,
+      "hint": "Stå på ett bein på kjøkkengulvet med stanga (ca. 10 kg) i hendene. Rolig opp på tå, hold og balanser, rolig ned. Ikke hold deg fast hvis du klarer deg uten. Murrer stortåa: ikke helt opp.",
+      "takt": {
+       "type": "dynamisk",
+       "ledd": [
+        [
+         "Opp på tå",
+         1
+        ],
+        [
+         "Hold og balanser",
+         2
+        ],
+        [
+         "Rolig ned",
+         2
+        ]
+       ],
+       "spenn": "Stå rett, stram mage"
+      }
+     }
     ]
    }
   },
