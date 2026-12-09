@@ -830,7 +830,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <details class="om" id="om"><summary>Slik virker Familieteamet</summary><div class="in">
 <p><b>Hvem er du?</b> Velg navnet ditt øverst — iPaden husker det. «Alle» viser hele laget.</p>
-<p><b>I dag</b> viser bare det som skal gjøres i dag, gruppert etter når på dagen det passer: morgen, etter skolen, måltider, kveld, ryddejobb. Ingen klokkeslett — det viktigste er at det blir gjort i løpet av dagen. Trykk på ruta når du er ferdig. Trykk igjen hvis du bommet.</p>
+<p><b>I dag</b> viser bare det som skal gjøres i dag, delt i morgen (før du drar), etter lunsj og kveld — det tidlige står alltid først. Ingen klokkeslett — det viktigste er at det blir gjort i løpet av dagen. Trykk på ruta når du er ferdig. Trykk igjen hvis du bommet.</p>
 <p><b>Rytmen.</b> Morgen- og hjemkomstrutinene går hver hverdag. Måltidsjobbene går hver dag og bytter mellom Erik og Vårin annenhver uke. <b>Torsdag er ryddedagen</b> — da er huset klart til helga og uka etter. Oppgaver som går hver 3. uke og hver 3. måned dukker opp på lørdager når de er modne. Sesongbyttet i garderoben kobles til Brukskortene, og skapsjekken onsdag kobles til Ukeshandel — samme rytme, samme sted.</p>
 <p><b>Pakkelistene</b> &#xE9;n liste per turtype pluss &#xAB;Alltid med&#xBB;. Turene (fra kalenderen, eller lagt inn av dere) styrer alt: pakkeslagene havner p&#xE5; tavla til hver som reiser &#x2014; start tidlig i uka, pakk ferdig dagen f&#xF8;r, restene p&#xE5; avreisedagen &#x2014; med ett varsel per slag. N&#xE5;r en tur er n&#xE6;r, flytter Pakkelistene opp under I dag. Hak av mens dere pakker; grupper som er ferdige trekker seg sammen, og de to siste punktene (s&#xF8;ppel &#x2192; l&#xE5;s) st&#xE5;r for seg selv. Endre linjene selv med &#x270E; &#x2014; Bj&#xF8;rn g&#xE5;r gjennom dem hvert kvartal.</p>
 <p><b>Trykk p&#xE5; teksten</b> i en rute for &#xE5; &#xE5;pne detaljene; haken tas i venstre del (boksen og ikonet). Overskriftene trekker seksjonene sammen &#x2014; enheten husker hva du har &#xE5;pent. <b>Ajourhet</b> nederst viser tre tall: vedlikehold, vask og sesong.</p>
@@ -859,7 +859,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.95.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.96.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -2506,14 +2506,17 @@ function tegnIdag(){
   var erHelg=(dIdx===5||dIdx===6), ydag=ymd(NAA);
   var SEG={fm:'',em:'',kv:''}, SEGMIN={fm:0,em:0,kv:0}, LAPP={n:0,min:0}; /* v1.72: formiddag = det som må unna og ute-jobbene (dagslys) · ettermiddag = turen, så vedlikehold inne og huskelapper */
   /* v1.70.1: huskelapper og «I løpet av dagen» sorteres etter klokkeslettet på lappen (varsel/minn): før 12 = formiddag, 12–17 = ettermiddag, etter 17 = kveld; uten klokkeslett gjelder gruppas plass */
-  function segFor(o,g){ return segForG(o,g); }
+  /* v1.96.0 (Thor 9.12.2026): hverdag deles i Morgen (før du drar) · Etter lunsj · Kveld. Morgen = morgenbolken, treningen og det som har varsel før kl. 10.
+     Alt annet uten tidspunkt (vask, etterslep, vedlikehold, huskelapper) står etter lunsj, så det tidlige aldri drukner. Helga er som før. */
+  function segFor(o,g){ if(erHelg) return segForG(o,g); if(g==='Kveld') return 'kv'; if(g==='Henger igjen') return 'em';
+    var t=(o.minn&&o.minn.tid)||''; if(t) return t<'10:00'?'fm':t<'19:00'?'em':'kv'; return (g==='Morgen'||g==='Trening')?'fm':'em'; }
   var turer=turListe().filter(function(t){return t.fra<=ydag&&(t.til||t.fra)>=ydag&&(!valgt||!(t.hvem&&t.hvem.length)||t.hvem.indexOf(valgt)>=0)});
   /* v1.70.1 (Thor 7.11): turen er en vanlig rute i samme størrelse som de andre — trykk åpner turen (plan, pakkeliste) i Pakkelistene */
   var turK=turer.map(function(t){var L=PAKKL[t.type]||{}, med=((t.info||[]).filter(function(i){return i&&i.v&&/^med$/i.test(i.k||'')})[0]||{}).v||'';
     return '<div class="tile turtile" style="--pc:var(--accent)"><button class="tmain" type="button" data-tur="'+esc(t.id)+'" data-tt="'+esc(t.type||'')+'"><span class="ik">'+(t.ikon||L.ikon||'\uD83E\uDDF3')+'</span><span class="tx"><span class="nm">'+esc(t.navn)+'</span><span class="mt">'+esc(med?'Med: '+med:'Trykk for plan og pakkeliste')+'</span></span></button></div>'}).join('');
   if(turK) turK='<div class="tiles">'+turK+'</div>';
   rekke.forEach(function(g){
-    if(!grp[g].length){ if(erTorsdag&&g==='Grovvask') SEG['fm']+='<div class="grp hv">'+esc(navnG[g])+'</div><p class="small" style="margin:4px 0 10px">'+(harTrening&&valgt?'Din husvask tok du på onsdag — i dag er det økta. 💪':'Ingenting på deg denne torsdagen — hjelp den som trenger det. 🙌')+'</p>'; return; }
+    if(!grp[g].length){ if(erTorsdag&&g==='Grovvask') SEG[erHelg?'fm':'em']+='<div class="grp hv">'+esc(navnG[g])+'</div><p class="small" style="margin:4px 0 10px">'+(harTrening&&valgt?'Din husvask tok du på onsdag — i dag er det økta. 💪':'Ingenting på deg denne torsdagen — hjelp den som trenger det. 🙌')+'</p>'; return; }
     var gh='', ghArr=[];
     /* «Alle»-visning: samme oppgave for flere personer samme dag = én rute med avatarer */
     var liste=grp[g];
@@ -2547,11 +2550,11 @@ function tegnIdag(){
     });
     /* v1.70: huskelapper — de tre første vises, resten bak ett trykk, så de ikke skygger for det viktige (barna ser alle sine) */
     var MAKS_LAPP=5; gh=ghArr.length?'x':'';
-    if(!gh&&erTorsdag&&g==='Grovvask') SEG['fm']+='<div class="grp hv">'+esc(navnG[g])+'</div><p class="small" style="margin:4px 0 10px">✓ Din del av husvasken er gjort.</p>';
+    if(!gh&&erTorsdag&&g==='Grovvask') SEG[erHelg?'fm':'em']+='<div class="grp hv">'+esc(navnG[g])+'</div><p class="small" style="margin:4px 0 10px">✓ Din del av husvasken er gjort.</p>';
     ['fm','em','kv'].forEach(function(seg){ var arr=ghArr.filter(function(x){return x.seg===seg}).map(function(x){return x.h}); if(!arr.length) return;
       var inner=arr.join('');
       if(g==='Huskelapper'&&!erBarn&&arr.length>MAKS_LAPP) inner=arr.slice(0,MAKS_LAPP).join('')+'</div><details class="merlapper"><summary>+ '+(arr.length-MAKS_LAPP)+' huskelapp'+(arr.length-MAKS_LAPP===1?'':'er')+' til \u2014 trykk for \u00e5 se</summary><div class="tiles">'+arr.slice(MAKS_LAPP).join('')+'</div></details><div class="tiles" hidden>';
-      SEG[seg]+=(erHelg&&g==='Kveld'?'':'<div class="grp'+(g==='Henger igjen'?' hg':'')+(erTorsdag&&g==='Grovvask'?' hv':'')+'">'+esc(navnG[g]||g)+'</div>')+'<div class="tiles">'+inner+'</div>'; }); /* v1.71: i helga står «Kveld» alt som skille — gruppenavnet gjentas ikke */
+      SEG[seg]+=((erHelg&&g==='Kveld')||g==='Dagen'||(!erHelg&&g==='Morgen'&&seg==='fm')?'':'<div class="grp'+(g==='Henger igjen'?' hg':'')+(erTorsdag&&g==='Grovvask'?' hv':'')+'">'+esc(navnG[g]||g)+'</div>')+'<div class="tiles">'+inner+'</div>'; }); /* v1.71: i helga står «Kveld» alt som skille — gruppenavnet gjentas ikke */
   });
   /* v1.84: lukene som overskrifter — navn, ikke klokkeslett; voksne ser hvor mye luka rommer. Kvelden etter middag er familie og par, alle dager. */
   function kapTxt(seg){ if(!valgt||erBarn) return ''; var m=SEGMIN[seg]; if(seg==='kv') return '<span class="kap'+(m>30?' over':'')+'">'+(m?minTxt(m)+' / ':'')+'30 min</span>'; return m?'<span class="kap'+(m>120?' over':'')+'">'+minTxt(m)+'</span>':''; }
@@ -2562,7 +2565,7 @@ function tegnIdag(){
     BELAST='<div class="dagrad belast '+bS+'" title="Gr\u00f8nn til '+minTxt(Z.g)+' \u00b7 oransje til '+minTxt(Z.o)+' \u00b7 r\u00f8d over"><div class="bz"><i style="width:'+(Z.g/bMax*100)+'%"></i><i style="width:'+((Z.o-Z.g)/bMax*100)+'%"></i><i></i><b style="width:'+Math.min(100,bTot/bMax*100)+'%"></b></div><p class="dagtxt">\uD83E\uDDF9 <b>'+minTxt(bTot)+'</b>'+(LAPP.n?' <span class="blapp">\u00b7 \uD83D\uDCCC '+LAPP.n+'</span>':'')+'</p></div>'; }
   if(erHelg){
     html+=(SEG.fm?skille('\u2600\uFE0F','F\u00f8r lunsj','fm')+SEG.fm:'')+(SEG.em||turK?skille('\uD83E\uDDED','Etter lunsj','em')+turK+SEG.em:'')+kvSkille+SEG.kv;
-  } else html+=SEG.fm+turK+SEG.em+kvSkille+SEG.kv;
+  } else html+=(SEG.fm?skille('\uD83C\uDF05','Morgen \u2014 f\u00f8r du drar','fm'):'')+SEG.fm+(SEG.em||turK?skille('\u2600\uFE0F',erBarn?'Etter skolen':'Etter lunsj','em'):'')+turK+SEG.em+kvSkille+SEG.kv; /* v1.96.0 */
   if(FERD.length) html+='<details class="ferdigstripe"'+(FERD_OPEN?' open':'')+' id="ferdigstripe"><summary>✓ Fullført'+(FRAM?'':' i dag')+' <span class="num">('+FERD.length+')</span> <span class="small">— trykk på en for å angre</span></summary><div class="tiles kompakt">'+FERD.join('')+'</div></details>';
   /* dagsframdrift + feiring */
   var pl=slots.filter(function(s){return !s.o.bonus});
