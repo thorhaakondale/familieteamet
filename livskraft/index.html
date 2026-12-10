@@ -150,6 +150,7 @@ input.tekst{width:100%;border:1.5px solid var(--kant);border-radius:10px;padding
 .fyll .t{font-size:0.9375rem;font-weight:800;color:#5b21b6}
 .fyll .m{font-size:0.7812rem;color:#4c1d95;margin:1px 0 6px;line-height:1.45}
 .ov .ovbilde{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:8px;background:#fff;margin:4px 0 8px}
+.ovlenke{display:inline-block;margin:6px 0;padding:6px 12px;border-radius:999px;background:rgba(124,58,237,.1);color:#7c3aed;font-weight:700;font-size:0.875rem;text-decoration:none}
 .fyll .bilde{display:block;width:100%;max-height:170px;object-fit:contain;border-radius:8px;background:#fff;margin:6px 0}
 .fyll .slik{margin:4px 0 6px;padding-left:18px;font-size:0.8125rem;line-height:1.45;color:var(--ink,#1f2937)}
 .fyll .slik li{margin:2px 0}
@@ -453,7 +454,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.46.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.47.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -647,8 +648,10 @@ function typeLabel(t){return t==='hoved'?'<span class="typ">Hovedøvelse</span>'
 /* v1.36.0 (Thor 14.11.2026): takt på hver øvelse — dynamisk eller hold, sekunder per ledd, og én cue for hva som skal spennes. Én linje, lett å se. */
 function taktLinje(t){if(!t)return '';var a=t.type==='hold'?'<span class="tk hold">⏸ Hold '+esc(t.hold||'')+'</span>':'<span class="tk dyn">🔁 '+t.ledd.map(function(l){return l[1]+' s '+esc(l[0])}).join(' · ')+'</span>';
   return '<div class="takt">'+a+(t.spenn?'<span class="tk spenn">💪 '+esc(t.spenn)+'</span>':'')+'</div>'}
+/* v1.47.0 (Thor 10.12.2026): mangler bildet, vises en lenke til en video på nett til bildet er laget (fam/<kode>/livskraft/bilder/<person>/<id>.lenke). */
+function lenkeHtml(o){return (o&&!o.bilde&&o.lenke)?'<a class="ovlenke" href="'+esc(o.lenke)+'" target="_blank" rel="noopener">▶ Se øvelsen på video</a>':''}
 function fyllBlokk(fs,ekstra){var h='';
-  if(fs.bilde)h+='<img class="bilde" src="'+esc(fs.bilde)+'" alt="'+esc(fs.navn)+'" loading="lazy">';
+  if(fs.bilde)h+='<img class="bilde" src="'+esc(fs.bilde)+'" alt="'+esc(fs.navn)+'" loading="lazy">';else h+=lenkeHtml(fs);
   if(fs.slik)h+='<details'+(ekstra&&ekstra.aapen?' open':'')+'><summary>Slik gjør du den</summary><ol class="slik">'+fs.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+(fs.hvorfor?'<div class="hvorfor">'+esc(fs.hvorfor)+'</div>':'')+'</details>';
   return h}
 function pauseFor(ov){var p=S.innst.pauser;if(ov.pause===0)return 0;if(typeof ov.pauseFast==='number')return ov.pauseFast;if(ov.type==='hoved')return (ov.tung||ov.id==='kneboy'||ov.id==='rdl')?p.hoved:p.over;return p.til}
@@ -1009,7 +1012,7 @@ function tegnOkt(){
     var maal=ov.maaling==='gjort'?'gjort':(ov.settmal?ov.settmal.join(' + '):ov.sett+' × '+(ov.reps[0]===ov.reps[1]?ov.reps[0]:ov.reps[0]+'–'+ov.reps[1]))+(ov.perSide?' /side':'');
     h+='<div class="ov '+esc(ov.type||'')+'" id="ov-'+ov.id+'">'+typeLabel(ov.type)+rolleLabel(ov.rolle)+'<div class="h"><b>'+(oi+1)+' · '+esc(ov.navn)+'</b><span class="maal">'+esc(maal)+(f.kg!==null&&f.kg!==undefined&&ov.vekt?' @ '+f.kg+(ov.vekt.enhet?' '+ov.vekt.enhet:' kg'):'')+'</span></div>';
     h+=taktLinje(ov.takt);
-    if(ov.bilde)h+='<img class="bilde ovbilde" src="'+esc(ov.bilde)+'" alt="'+esc(ov.navn)+'">';
+    if(ov.bilde)h+='<img class="bilde ovbilde" src="'+esc(ov.bilde)+'" alt="'+esc(ov.navn)+'">';else h+=lenkeHtml(ov);
     if(ov.hint)h+='<div class="hint">'+esc(ov.hint)+'</div>';
     if(ov.slik)h+='<details'+(sisteFor(ov.id).some(function(x){return x&&x!=='—'})?'':' open')+'><summary class="lit">Slik gjør du den</summary><ol class="slik">'+ov.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></details>'; /* v1.36.0: åpen første gang, så lukket — taktlinja bærer resten */
     if(f.tekst)h+='<div class="'+(f.hold?'varsel':'ok')+'" style="margin:0 0 8px;font-size:0.7812rem">'+esc(f.tekst)+'</div>';
@@ -1310,7 +1313,7 @@ function mgTegn(){var el=$('mg');if(!el||!MG)return;var N=MG.steg.length;
     el.innerHTML='<div class="mg-top"><b>'+esc(MO.navn)+'</b><button class="knapp sek lit" id="mg-x">Lukk</button></div><div class="mg-bar"><i style="width:100%"></i></div><div class="mg-tid" style="font-size:3rem">Ferdig 🎉</div><p class="mg-hint" style="text-align:center">Godt jobbet — kroppen takker i morgen.</p><div class="mg-knapper"><button class="knapp" id="mg-logg">'+(mG?'Allerede logget i dag ✓ — lukk':'Logg '+esc(MO.navn.toLowerCase().replace(/^10/,'10'))+' og lukk')+'</button></div>'+(qVis?'<div class="mg-knapper"><button class="knapp" id="mg-q">Fortsett med Kjernen · '+esc(PP().okter.Q.varighet)+'</button></div>':'')+(MG.erTillegg||!(MO.guide_tillegg||[]).length?'':'<div class="mg-knapper"><button class="knapp sek" id="mg-tillegg">Valgfritt: tillegget · ca. '+mgMin(mgSumSek(mgTillegg()))+' — viktigst først, stopp når du vil</button></div>')+'<div class="mg-knapper"><button class="knapp sek lit" id="mg-igjen">Ta den en gang til</button></div>';
     $('mg-x').onclick=mgLukk;$('mg-logg').onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type===MGK}))loggEnkel(MGK,null);mgLukk()};var bq=$('mg-q');if(bq)bq.onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type==='M'}))loggEnkel('M',null);MGK='Q';MGTILLEGG=false;MG.steg=mgSteg();MG.erTillegg=false;MG.ferdig=false;mgGaaTil(0,false)};$('mg-igjen').onclick=function(){MG.ferdig=false;mgGaaTil(0,false)};var bt=$('mg-tillegg');if(bt)bt.onclick=function(){MG.steg=mgTillegg();MG.erTillegg=true;MG.ferdig=false;mgGaaTil(0,false)};return}
   var st=MG.steg[MG.i],g=st.g,neste=MG.steg[MG.i+1];
-  var bilde=g.bilde?'<img src="'+esc(g.bilde)+'" alt="'+esc(g.navn)+'">':'<div class="mg-ph">🧘<small>Bilde kommer — følg teksten</small></div>';
+  var bilde=g.bilde?'<img src="'+esc(g.bilde)+'" alt="'+esc(g.navn)+'">':(g.lenke?'<div class="mg-ph">🧘<small>Bilde kommer</small><a class="ovlenke" href="'+esc(g.lenke)+'" target="_blank" rel="noopener">▶ Se øvelsen på video</a></div>':'<div class="mg-ph">🧘<small>Bilde kommer — følg teksten</small></div>');
   var side=st.side?'<span class="mg-side">'+(st.side===1?'Høyre side':'Venstre side')+'</span>':(st.reps?'<span class="mg-side">Tillegg · '+esc(st.reps)+'</span>':'');
   var h='<div class="mg-top"><span>'+(MG.i+1)+' av '+N+' · ca. '+mgMin(mgSumSek(MG.steg,MG.i))+' igjen</span><button class="knapp sek lit" id="mg-x">Avslutt</button></div><div class="mg-bar"><i style="width:'+Math.round(MG.i/N*100)+'%"></i></div>'+'<h3>'+esc(g.navn)+'</h3>'+side+mgTaktMerke(g,st)+bilde+'<p class="mg-hint">'+esc(g.hint||'')+'</p>';
   /* v1.33.1 (Thor 14.11.2026): lang tekst dyttet klokka og knappene ut av skjermen — de ligger nå fast nederst */
@@ -1556,7 +1559,7 @@ function tegnMer(){
   Array.prototype.forEach.call(document.querySelectorAll('button[data-person]'),function(b){b.className='knapp lit '+(b.getAttribute('data-person')===PERSON?'':'sek');b.onclick=function(){var p=b.getAttribute('data-person');try{localStorage.setItem('lk-person',p)}catch(e){};location.search='?p='+p}});
   $('k-testskjema').hidden=!PROG.personer[PERSON].har_program||!erThor();$('program-tittel').textContent=PROG.personer[PERSON].har_program?'Programmet':'Thors program (ditt lages sammen med deg)';
   $('program-versjon').textContent=PROG.versjon+' · '+PROG.kilde+' · app v'+VERSJON;
-  var h='';styrkeTyper().forEach(function(t){var o=PP().okter[t];h+='<h3 style="color:'+o.farge+'">'+esc(o.navn)+' — '+esc(o.dag)+' · ~'+estMin(o,false)+' min</h3><p class="lit">'+esc(o.oppvarming)+'</p><p class="lit"><b style="color:var(--b)">Hovedøvelse</b> = settene du logger. <b style="color:#7c3aed">Pauseøvelse</b> = gjøres lett i pausen mellom settene, koster ikke tid. <b>Tilbehør</b> = kort, til slutt.</p><div class="tb"><table><tr><th>Øvelse</th><th>Sett × reps</th><th>Vekt</th></tr>';o.ovelser.forEach(function(ov){h+='<tr><td>'+typeLabel(ov.type)+rolleLabel(ov.rolle)+'<br><b>'+esc(ov.navn)+'</b>'+(ov.bilde?'<img class="bilde ovbilde" src="'+esc(ov.bilde)+'" alt="" loading="lazy">':'')+(ov.hint?'<br><span class="lit">'+esc(ov.hint)+'</span>':'')+(ov.slik?'<ol class="slik">'+ov.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>':'')+(ov.fyllstoff?'<div class="fyll" style="margin-top:6px"><span class="typ pau">Pauseøvelse — lett</span><div class="t">'+esc(ov.fyllstoff.navn)+'</div><div class="m">'+esc(ov.fyllstoff.maal)+'</div>'+fyllBlokk(ov.fyllstoff,{aapen:false})+'</div>':'')+'</td><td>'+(ov.settmal?ov.settmal.join(' + '):ov.sett+' × '+ov.reps[0]+(ov.reps[1]!==ov.reps[0]?'–'+ov.reps[1]:''))+(ov.perSide?' /side':'')+'</td><td>'+(ov.vekt?ov.vekt.start+'–'+ov.vekt.tak+(ov.vekt.enhet?' '+ov.vekt.enhet:' kg'):'')+'</td></tr>'});h+='</table></div>'});
+  var h='';styrkeTyper().forEach(function(t){var o=PP().okter[t];h+='<h3 style="color:'+o.farge+'">'+esc(o.navn)+' — '+esc(o.dag)+' · ~'+estMin(o,false)+' min</h3><p class="lit">'+esc(o.oppvarming)+'</p><p class="lit"><b style="color:var(--b)">Hovedøvelse</b> = settene du logger. <b style="color:#7c3aed">Pauseøvelse</b> = gjøres lett i pausen mellom settene, koster ikke tid. <b>Tilbehør</b> = kort, til slutt.</p><div class="tb"><table><tr><th>Øvelse</th><th>Sett × reps</th><th>Vekt</th></tr>';o.ovelser.forEach(function(ov){h+='<tr><td>'+typeLabel(ov.type)+rolleLabel(ov.rolle)+'<br><b>'+esc(ov.navn)+'</b>'+(ov.bilde?'<img class="bilde ovbilde" src="'+esc(ov.bilde)+'" alt="" loading="lazy">':lenkeHtml(ov))+(ov.hint?'<br><span class="lit">'+esc(ov.hint)+'</span>':'')+(ov.slik?'<ol class="slik">'+ov.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>':'')+(ov.fyllstoff?'<div class="fyll" style="margin-top:6px"><span class="typ pau">Pauseøvelse — lett</span><div class="t">'+esc(ov.fyllstoff.navn)+'</div><div class="m">'+esc(ov.fyllstoff.maal)+'</div>'+fyllBlokk(ov.fyllstoff,{aapen:false})+'</div>':'')+'</td><td>'+(ov.settmal?ov.settmal.join(' + '):ov.sett+' × '+ov.reps[0]+(ov.reps[1]!==ov.reps[0]?'–'+ov.reps[1]:''))+(ov.perSide?' /side':'')+'</td><td>'+(ov.vekt?ov.vekt.start+'–'+ov.vekt.tak+(ov.vekt.enhet?' '+ov.vekt.enhet:' kg'):'')+'</td></tr>'});h+='</table></div>'});
   var m=PP().okter.M;if(m)h+='<h3 style="color:'+m.farge+'">'+esc(m.navn)+' — '+esc(m.dag)+'</h3><ol class="steg">'+m.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol><p class="lit">+ '+m.tillegg.map(function(s){return esc(s[0])+' '+esc(s[1])}).join(' · ')+'</p>';
   var q=PP().okter.Q;if(q)h+='<h3 style="color:'+q.farge+'">'+esc(q.navn)+' — '+esc(q.dag)+' · '+esc(q.varighet)+'</h3><p class="lit">'+esc(q.tekst)+'</p><ol class="steg">'+q.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol>';
   h+='<p class="lit"><b>Pauseøvelsene:</b> '+esc(PP().regler.pauseovelse||'')+'</p>';if(erThor())h+='<p class="lit"><b>Regler:</b> '+esc(PROG.thor.regler.rygg)+' '+esc(PROG.thor.regler.kroppsarbeid)+' '+esc(PROG.thor.regler.sovn)+'</p>';
@@ -1629,7 +1632,7 @@ function leggInnBilder(kart){
   var n=0;
   (function walk(o){
     if(!o||typeof o!=='object')return;
-    if(typeof o.id==='string'&&kart[o.id]&&kart[o.id].d){o.bilde=kart[o.id].d;n++}
+    if(typeof o.id==='string'&&kart[o.id]){if(kart[o.id].d){o.bilde=kart[o.id].d;n++}else if(kart[o.id].lenke&&/^https:\/\//.test(kart[o.id].lenke)){o.lenke=kart[o.id].lenke;n++}}
     for(var k in o)if(Object.prototype.hasOwnProperty.call(o,k))walk(o[k]);
   })(tre);
   return n;
