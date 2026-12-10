@@ -453,7 +453,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.45.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.46.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -983,7 +983,7 @@ function hentAktiv(){ /* v1.5: en påbegynt økt overlever at appen lastes på n
     if(!a||a.dato!==idag()||!erStyrke(a.type)){localStorage.removeItem('lk-aktiv-'+PERSON);return}
     AKTIV=a;vis('okt');tegnOkt();gjenopprettVis()}catch(e){}}
 /* v1.41.0 (Thor 23.11.2026): pauseøvelser med bytt:"okt" i programmet bytter variant hver økt (f.eks. sideplanke ↔ Copenhagen). Andre beholder siste valg. */
-function nesteVariant(fs){if(!fs||fs.bytt!=='okt'||!fs.varianter||fs.varianter.length<2)return sisteVariant(fs&&fs.id);
+function nesteVariant(fs){if(!fs||fs.bytt!=='okt'||!fs.varianter||fs.varianter.length<2){var sv=sisteVariant(fs&&fs.id);return (fs&&fs.varianter&&fs.varianter.indexOf(sv)<0)?fs.varianter[0]:sv} /* v1.46.0 (Thor 10.12.2026): en variant som ikke lenger finnes i programmet (sideplanke etter at Copenhagen ble fast i B) gir programmets første variant */
   var l=okterSortert().filter(function(o){return o.fyll&&o.fyll[fs.id]});if(!l.length)return fs.varianter[0];
   var sist=l[l.length-1].fyll[fs.id].variant||fs.varianter[0];var i=fs.varianter.indexOf(sist);return fs.varianter[(i+1)%fs.varianter.length]}
 function sisteVariant(fid){var hv=S.innst&&S.innst.varianter&&S.innst.varianter[fid];if(hv)return hv;var l=okterSortert().filter(function(o){return o.fyll&&o.fyll[fid]&&o.fyll[fid].variant});return l.length?l[l.length-1].fyll[fid].variant:null}
