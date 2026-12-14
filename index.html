@@ -866,7 +866,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.98.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.98.1';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1558,7 +1558,8 @@ function klKoble(sel,inp){ if(!sel||!inp) return; sel.addEventListener('change',
 function klLes(sel,inp){ if(!sel) return {tid:'',kl:false,mangler:false}; if(sel.value!=='__kl') return {tid:sel.value||'',kl:false,mangler:false}; var v=(inp&&inp.value)||''; return {tid:v,kl:true,mangler:!/^\d\d:\d\d$/.test(v)}; }
 function klAntall(p,yd,utenId){ var n=0; OPPG.forEach(function(o){ if(!o||o.id===utenId||o.aktiv===false||!o.minn||!o.minn.kl||!o.minn.tid) return; if(minnTil(o).indexOf(p)<0) return;
   var paa=false; try{ paa=minnPaa(o,yd) }catch(e){ paa=(o.int==='dato'&&o.dato===yd) } if(paa) n++; }); return n; }
-function klFull(til,o){ var dager=[], i; if(o.int==='dato'&&o.dato) dager=[o.dato]; else for(i=0;i<14;i++) dager.push(ymd(addDays(NAA,i)));
+/* v1.98.1 (Thor 14.12.2026): taket på klokkeslett-varsler er skrudd av — ikke relevant, og det slo til feil (tirsdag 15.12 uten to varsler). klFull returnerer alltid tomt. */
+function klFull(til,o){ return ''; var dager=[], i; if(o.int==='dato'&&o.dato) dager=[o.dato]; else for(i=0;i<14;i++) dager.push(ymd(addDays(NAA,i)));
   for(var a=0;a<til.length;a++) for(var b=0;b<dager.length;b++) if(klAntall(til[a],dager[b],o.id)>=KL_MAKS) return til[a]; return ''; }
 function klFullTekst(p){ return 'Maks '+KL_MAKS+' klokkeslett-varsler per dag — '+((PMAP[p]&&PMAP[p].navn)||p)+' har '+KL_MAKS+'. Velg en luke.'; }
 var SEG_DELAV={'Huskelapper':'em','Vedlikehold':'em','Hytta':'em','Kveld':'kv'};
