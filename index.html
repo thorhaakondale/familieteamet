@@ -355,11 +355,12 @@ details.om .in{padding:8px 0 0;font-size:0.875rem;max-width:70ch}
 .tiles .tile.sw{overflow:hidden;touch-action:pan-y}
 .tile.sw>:not(.swipe-akt){transition:transform .18s ease}
 .tile.sw.sw-drag>:not(.swipe-akt){transition:none}
-.tile.sw.sw-open>:not(.swipe-akt){transform:translateX(-148px)}
+.tile.sw.sw-open>:not(.swipe-akt){transform:translateX(calc(-1*var(--sww,148px)))}
 .swipe-akt{position:absolute;top:0;right:0;bottom:0;display:flex;z-index:0}
 .swipe-akt{visibility:hidden}.tile.sw-drag .swipe-akt,.tile.sw-open .swipe-akt{visibility:visible}
 .swipe-akt button{width:74px;border:0;font:inherit;font-weight:800;font-size:0.8125rem;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .swipe-akt .sa-flytt{background:var(--warn)}
+.swipe-akt .sa-send{background:var(--sc,var(--accent))}
 .swipe-akt .sa-slett{background:var(--bad)}
 .tile.sw>:not(.swipe-akt){position:relative;z-index:1;background:inherit}
 .fri-sp{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:18px;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}.fri-sp.show{display:block}.fri-sp .fri-t{font-weight:900;font-size:1.125rem;margin-bottom:10px}.fri-sp .fri-k{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.fri-sp button{font:inherit;font-weight:800;font-size:1rem;padding:10px 16px;border-radius:999px;border:2px solid var(--bg);background:var(--bg);color:var(--ink);cursor:pointer}.fri-sp button.nei{background:transparent;color:var(--bg)}
@@ -866,7 +867,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.98.1';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.99.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1009,6 +1010,7 @@ function planUke(man){
   });
   /* byttet oppgave: dokumentet for uka kan si at «oppgave|dag|fra» er overtatt av en annen */
   var b=(UKER[key]&&UKER[key].bytt)||{}, f=(UKER[key]&&UKER[key].flytt)||{};
+  ut=ut.filter(function(s){return !byttDekket(UKER[key],s.o,idx,s.dag,s.orig)}); /* v1.99.0 */
   ut.forEach(function(s){var til=b[s.key];if(til&&PMAP[til]&&til!==s.person){s.person=til;s.byttet=true;s.key=s.o.id+'|'+s.dag+'|'+til}});
   ut.forEach(function(s){var nd=f[s.o.id+'|'+s.dag+'|'+s.orig];if(nd!==undefined&&nd!==null&&nd>=0&&nd<=6&&nd!==s.dag){s.fraDag=s.dag;s.dag=nd;s.flyttet=true;s.key=s.o.id+'|'+nd+'|'+s.person}});
   /* v1.17 fravær: den som er borte har ingen husoppgaver den dagen — de telles heller ikke i planlagt. Huskelapper beholdes. */
@@ -1021,20 +1023,37 @@ function planUke(man){
   Object.keys(UKER).forEach(function(uk){var u=UKER[uk];if(!u||!u.utsett)return;
     Object.keys(u.utsett).forEach(function(k){var dato=u.utsett[k];if(!dato||dato<manYmd||dato>sonYmd)return;
       var parts=k.split('|');var o=OPPG.filter(function(x){return x.id===parts[0]})[0];if(!o||o.aktiv===false)return;
-      var person=parts[2], d=Math.round((new Date(dato+'T00:00:00')-man)/86400000);
-      if(us[o.id+'|'+d+'|'+person])return; /* v1.15.1: utsatt videre fra landingsdagen (gamle kjeder) */
+      var orig=parts[2], person=orig, d=Math.round((new Date(dato+'T00:00:00')-man)/86400000);
+      if(byttDekket(u,o,ukeIndex(ukeFraKey(uk)),+parts[1],orig))return; var bt=(u.bytt||{})[k]; if(bt&&PMAP[bt])person=bt; /* v1.99.0: byttet følger med når oppgaven er utsatt */
+      if(us[o.id+'|'+d+'|'+orig])return; /* v1.15.1: utsatt videre fra landingsdagen (gamle kjeder) */
       if(!o.egen&&fravFor(dato,person))return; /* v1.28: utsatte oppgaver vises heller ikke på en fraværsdag — de henger videre til personen er hjemme */
       var fraMan=ukeFraKey(uk), fraDato=addDays(fraMan,+parts[1]);
       /* v1.52.2 (Thor 19.10): har en datooppgave fått ny dato etter at den ble utsatt, gjelder den nye datoen — den gamle utsettelsen er foreldet (ga duplikat av antisklimatta) */
       if(o.int==='dato'&&o.dato&&ymd(fraDato)!==o.dato) return;
       /* …og står oppgaven allerede vanlig på samme dag for samme person, vises den bare én gang */
       if(ut.some(function(x){return x.o.id===o.id&&x.dag===d&&x.person===person})) return;
-      ut.push({o:o,dag:d,person:person,orig:person,utsatt:true,fraUke:uk,fraKey:k,fraDato:fraDato,key:o.id+'|'+d+'|'+person+'|u'+uk+'-'+parts[1]});
+      ut.push({o:o,dag:d,person:person,orig:orig,byttet:person!==orig,utsatt:true,fraUke:uk,fraKey:k,fraDato:fraDato,key:o.id+'|'+d+'|'+person+'|u'+uk+'-'+parts[1]});
     });
   });
   var hp=(UKER[key]&&UKER[key].hopp)||{}; /* v1.43: «Slett bare denne gangen» — forekomsten hoppes over, teller ikke og henger ikke */
   ut=ut.filter(function(s){return !hp[s.key]});
   return ut;
+}
+/* v1.99.0 (Thor 15.12.2026): «➜ Anniken» / «➜ Thor» — én voksen tar hele oppgaven. Lagres som bytt på den opprinnelige forekomsten, så det følger med når oppgaven flyttes eller utsettes.
+   Står mottakeren alt på den samme oppgaven, vises den ikke to ganger: den andres del er dekket. */
+function byttDekket(u,o,idx,dag,orig){ var b=(u&&u.bytt)||{}, til=b[o.id+'|'+dag+'|'+orig]; if(!til||til===orig||!PMAP[til]) return false;
+  var bt=b[o.id+'|'+dag+'|'+til]; if(bt&&bt!==til) return false; /* mottakeren har selv gitt sin del videre */
+  var hv=hvemUke(o,idx)||[]; return hv.indexOf(til)>=0&&(!o.dagFor||((o.dagFor[til]===undefined?dag:o.dagFor[til])===dag)); }
+function voksenSlots(o,ukK,dag){ return planUke(ukeFraKey(ukK)).filter(function(s){return s.o.id===o.id&&s.dag===dag&&(s.person==='thor'||s.person==='anniken')}); }
+function slotRef(s,ukK){ if(s.utsatt) return {uke:s.fraUke,k:s.fraKey}; return {uke:ukK,k:s.o.id+'|'+(s.flyttet?s.fraDag:s.dag)+'|'+s.orig}; }
+function kanSendes(o){ return !!o&&!o.tur&&o.kat!=='Trening'; }
+function sendTil(o,ukK,dag,til){ /* til = 'thor' | 'anniken' | 'begge' */
+  var refs={}; voksenSlots(o,ukK,dag).forEach(function(s){var r=slotRef(s,ukK), pr=r.k.split('|'); ['thor','anniken'].forEach(function(p){ if(p===pr[2]||(hvemUke(o,ukeIndex(ukeFraKey(r.uke)))||[]).indexOf(p)>=0) refs[r.uke+'/'+pr[0]+'|'+pr[1]+'|'+p]={uke:r.uke,k:pr[0]+'|'+pr[1]+'|'+p,p:p}; })});
+  var endr=Object.keys(refs).map(function(x){var r=refs[x], foer=((UKER[r.uke]||{}).bytt||{})[r.k]||null; return {uke:r.uke,k:r.k,foer:foer,etter:(til==='begge'||til===r.p)?null:til}}).filter(function(e){return e.foer!==e.etter});
+  if(!endr.length) return;
+  function lagre(felt){ var upd={}; endr.forEach(function(e){var u=ukeDoc(e.uke); if(!u.bytt)u.bytt={}; if(e[felt])u.bytt[e.k]=e[felt]; else delete u.bytt[e.k]; upd['uker/'+e.uke+'/bytt/'+e.k]=e[felt]; upd['uker/'+e.uke+'/ts']=new Date().toISOString()});
+    lagreLokalt(); tegn(); if(db) db.update(upd).catch(function(){status('Kunne ikke lagre byttet delt.')}); }
+  lagre('etter'); angreVis((til==='begge'?'Begge tar: ':'➜ '+PMAP[til].navn+' tar: ')+o.navn,function(){lagre('foer')});
 }
 function utsett(fraUke,o,dag,person,dato){
   var u=ukeDoc(fraUke); if(!u.utsett)u.utsett={};
@@ -1319,9 +1338,14 @@ function byggDagrad(o,knapp,d){ /* v1.15: én dagvelger for alle typer — hurti
     var nd=new Date(di.value+'T12:00:00'); ok.textContent='✓ Flytt til '+DAGER[(nd.getDay()+6)%7].toLowerCase()+' '+datoNorsk(nd); ok.hidden=false};
   ok.onclick=function(e){e.stopPropagation(); var val=di.value; if(!val) return; d.close(); setTimeout(function(){gaaTil(val)},0)};
   drad.appendChild(di); drad.appendChild(ok); v.appendChild(drad); fdKal(di,function(){return ds.naa||ds.fra||valgt});
+  /* v1.99.0: hvem av de voksne tar den — virker også når oppgaven er utsatt eller henger igjen */
+  var vs=erVoksen()&&kanSendes(o)&&ds.k?voksenSlots(o,ds.k,+ds.d):[];
+  if(vs.length){ var sv=seksjon('Hvem tar den'), hvS=hvemUke(o,ukeIndex(ukeFraKey(slotRef(vs[0],ds.k).uke)))||[], delt=hvS.indexOf('thor')>=0&&hvS.indexOf('anniken')>=0;
+    var naaP=vs.length>1?'begge':vs[0].person;
+    ['thor','anniken'].concat(delt?['begge']:[]).forEach(function(q){ var k=knapp2(sv,q==='begge'?'Begge':(q===naaP?'✓ ':'➜ ')+PMAP[q].navn,q===naaP,function(){sendTil(o,ds.k,+ds.d,q)},'pers'); if(q==='begge'&&naaP==='begge')k.textContent='✓ Begge'; k.setAttribute('data-send',q); k.style.setProperty('--pc',q==='begge'?'var(--accent)':PMAP[q].farge); }); }
   /* bytt til en annen — rett i arket (ikke for utsatte/forfalte ruter: der finnes ingen ukenøkkel å bytte på) */
   if(!ds.uts&&!ds.forfalt&&ds.k&&ds.fra){ var bv=seksjon('Bytt til');
-    PERS.forEach(function(p){ if(p.id===(ds.naa||ds.fra)) return; var k=knapp2(bv,(p.id===ds.fra?'\u21A9 ':'')+p.dyr+' '+p.navn,false,function(){bytt(ds.k,o,+ds.dag0,ds.fra,p.id)},'pers'); k.style.setProperty('--pc',p.farge); }); }
+    PERS.forEach(function(p){ if(p.id===(ds.naa||ds.fra)||(vs.length&&(p.id==='thor'||p.id==='anniken'))) return; var k=knapp2(bv,(p.id===ds.fra?'\u21A9 ':'')+p.dyr+' '+p.navn,false,function(){bytt(ds.k,o,+ds.dag0,ds.fra,p.id)},'pers'); k.style.setProperty('--pc',p.farge); }); }
 }
 /* v1.26 SAMARBEID (Thor 17.10): oppgaver de voksne setter i gang og barna er med på (sykkelvask, sengeskift, sesongbytte).
    Flytter én den, flytter den seg for alle på den — og hos barna kan den aldri henge igjen. */
@@ -1641,16 +1665,19 @@ function sveipId(t){ var tm=t.querySelector('.tmain'); if(!tm) return null; var 
 function sveipBind(t){ var id=sveipId(t); if(!id||t.dataset.sw) return; var o=OPPG.filter(function(x){return x.id===id})[0]; if(!o||o.tur) return;
   t.dataset.sw='1'; t.classList.add('sw');
   var a=document.createElement('div'); a.className='swipe-akt';
-  a.innerHTML='<button type="button" class="sa-flytt" aria-label="Flytt">⏭<span>Flytt</span></button><button type="button" class="sa-slett" aria-label="Slett">🗑<span>Slett</span></button>';
+  var tbS=t.querySelector('.tb'), naaS=tbS&&tbS.dataset.naa, tilS=naaS==='thor'?'anniken':naaS==='anniken'?'thor':null; if(!kanSendes(o)) tilS=null; /* v1.99.0: pila til den andre voksne */
+  var SWW=tilS?222:148; t.style.setProperty('--sww',SWW+'px');
+  a.innerHTML=(tilS?'<button type="button" class="sa-send" style="--sc:'+PMAP[tilS].farge+'" aria-label="Gi til '+PMAP[tilS].navn+'">➜<span>'+PMAP[tilS].navn+'</span></button>':'')+'<button type="button" class="sa-flytt" aria-label="Flytt">⏭<span>Flytt</span></button><button type="button" class="sa-slett" aria-label="Slett">🗑<span>Slett</span></button>';
   t.insertBefore(a,t.firstChild);
   var knapp=function(){return t.querySelector('.ti')||t.querySelector('.tb')||t.querySelector('.tmain')};
+  if(tilS) a.querySelector('.sa-send').onclick=function(e){e.stopPropagation(); sveipLukk(); sendTil(o,tbS.dataset.k,+tbS.dataset.d,tilS)};
   a.querySelector('.sa-flytt').onclick=function(e){e.stopPropagation(); sveipLukk(); aapneArk(id,knapp()); setTimeout(function(){var r=document.getElementById('ark-dagrad'); if(r&&r.scrollIntoView) r.scrollIntoView({block:'center'})},60)};
   a.querySelector('.sa-slett').onclick=function(e){e.stopPropagation(); sveipLukk(); aapneArk(id,knapp()); setTimeout(function(){var b=document.getElementById('slett-start'); if(b) b.click()},60)};
   var x0=0,y0=0,dx=0,modus=null,start=0;
-  t.addEventListener('touchstart',function(e){ if(e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; dx=0; modus=null; start=t.classList.contains('sw-open')?-148:0; if(SW_AAPEN&&SW_AAPEN!==t) sveipLukk(); },{passive:true});
+  t.addEventListener('touchstart',function(e){ if(e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; dx=0; modus=null; start=t.classList.contains('sw-open')?-SWW:0; if(SW_AAPEN&&SW_AAPEN!==t) sveipLukk(); },{passive:true});
   t.addEventListener('touchmove',function(e){ var ddx=e.touches[0].clientX-x0, ddy=e.touches[0].clientY-y0;
     if(!modus){ if(Math.abs(ddx)>12&&Math.abs(ddx)>Math.abs(ddy)*1.5) modus='h'; else if(Math.abs(ddy)>10) modus='v'; else return; }
-    if(modus!=='h') return; e.preventDefault(); dx=ddx; var p=Math.max(-160,Math.min(0,start+dx)); t.classList.add('sw-drag');
+    if(modus!=='h') return; e.preventDefault(); dx=ddx; var p=Math.max(-SWW-12,Math.min(0,start+dx)); t.classList.add('sw-drag');
     [].forEach.call(t.children,function(c){if(!c.classList.contains('swipe-akt'))c.style.transform='translateX('+p+'px)'}); },{passive:false});
   t.addEventListener('touchend',function(){ if(modus!=='h') return; t.classList.remove('sw-drag'); [].forEach.call(t.children,function(c){if(!c.classList.contains('swipe-akt'))c.style.transform=''});
     var p=start+dx; if(p<-70){ t.classList.add('sw-open'); SW_AAPEN=t; } else { t.classList.remove('sw-open'); if(SW_AAPEN===t) SW_AAPEN=null; } modus=null; });
