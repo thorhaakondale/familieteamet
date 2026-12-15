@@ -867,7 +867,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.100.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.100.1';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1552,10 +1552,10 @@ function lukeForSeg(dato,seg){ var L=lukerFor(dato); for(var i=0;i<L.length;i++)
 function lukeNavn(tid,dato){ var L=lukerFor(dato); for(var i=0;i<L.length;i++){ if(L[i].tid===tid) return L[i].navn.split(' — ')[0]; } return 'kl. '+tid; }
 /* v1.84.2 (Thor 23.11.2026): tre soner. Helgedag: grønn til 2 t 30, oransje til 4 t 30 (2 t før og 2 t etter lunsj går om vi er smarte), rød over det — en hard økt.
    Hverdag: grønn til 1 t 30 (torsdag 2 t), oransje én time til, rød over. Huskelapper teller minst 10 min hver (hodet må med); har lappen egne minutter, gjelder de. */
-function soner(yd){ var d=new Date(yd+'T12:00:00'), wd=(d.getDay()+6)%7, S=(INNST&&INNST.soner)||{}; if(wd>=5) return {g:S.helgG||150,o:S.helgO||270}; var g=(S.hverdagG||90)+(wd===3?30:0); return {g:g,o:g+(S.hverdagPluss||60)}; }
+function soner(yd){ var d=new Date(yd+'T12:00:00'), wd=(d.getDay()+6)%7, S=(INNST&&INNST.soner)||{}; if(wd===6) return {g:S.sonG||180,o:S.helgO||270}; /* v1.100.1 (Thor 15.12.2026): søndag er bufferdag — gul fra 2 t, oransje fra 3 t, rød som før */ if(wd>=5) return {g:S.helgG||150,o:S.helgO||270}; var g=(S.hverdagG||90)+(wd===3?30:0); return {g:g,o:g+(S.hverdagPluss||60)}; }
 /* v1.98.0 (Thor 13.12.2026): fritid — fredag, lørdag og søndag er satt av til å lande, familie og par. Skravert grønn så lenge husarbeidet holder seg under fritidsgrensa
    (fredag 1 t, helg 1 t 30 — husøkta får plass), gul når fritida brukes, så oransje/rød som før. Grensene kan overstyres i innstillinger/fritid {dager,fre,helg}. */
-function fritid(yd){ var d=new Date(yd+'T12:00:00'), wd=(d.getDay()+6)%7, F=(INNST&&INNST.fritid)||{}, D=F.dager||[4,5,6]; if(D.indexOf(wd)<0) return null; return {g:wd===4?(typeof F.fre==='number'?F.fre:60):(typeof F.helg==='number'?F.helg:90)}; }
+function fritid(yd){ var d=new Date(yd+'T12:00:00'), wd=(d.getDay()+6)%7, F=(INNST&&INNST.fritid)||{}, D=F.dager||[4,5,6]; if(D.indexOf(wd)<0) return null; return {g:wd===4?(typeof F.fre==='number'?F.fre:60):wd===6?(typeof F.son==='number'?F.son:120):(typeof F.helg==='number'?F.helg:90)}; }
 function sone(t,yd){ var Z=soner(yd), F=fritid(yd); if(t>Z.o) return 'r'; if(t>Z.g) return 'o'; return F?(t>F.g?'y':'f'):'g'; }
 var SONE_R={f:0,g:0,y:1,o:2,r:3};
 function erLapp(o){ return !!o&&(o.kat==='Huskelapper'||!!o.egen); }
