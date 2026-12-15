@@ -128,7 +128,7 @@ dialog#sokdlg{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(1
 .dagnav button:disabled{opacity:.3;cursor:default}
 .dagnav button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .dagnav .dn-mid{flex:1;min-width:0;text-align:center;line-height:1.25}
-.dagnav .dn-dato{font-weight:800;font-size:1rem}
+.dagnav .dn-dato{font-weight:800;font-size:1rem;cursor:pointer;padding:6px 0}
 .dagnav .dn-ant{font-size:0.7812rem;color:var(--muted)}
 .dagnav .dn-idag{font-size:0.8125rem;height:32px;min-width:0;padding:0 10px;border-color:var(--accent);color:var(--accent)}
 .framdag{background:var(--accentbg);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:0.8438rem;color:var(--ink2)}
@@ -867,7 +867,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.99.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.100.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1154,7 +1154,7 @@ function fdKal(inp,pFn){
 }
 function fdAapne(inp,p){
   var host=(inp.closest&&inp.closest('dialog'))||document.body, ps=fdPers(p), cache={};
-  var min=inp.min||'', valgtY=inp.value||'', vis=new Date((valgtY||ymd(NAA))+'T12:00:00'); vis=new Date(vis.getFullYear(),vis.getMonth(),1);
+  var min=inp.min||'', maks=inp.max||'', valgtY=inp.value||'', vis=new Date((valgtY||ymd(NAA))+'T12:00:00'); vis=new Date(vis.getFullYear(),vis.getMonth(),1);
   var MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
   var bg=document.createElement('div'); bg.className='fd-bg'; var ark=document.createElement('div'); ark.className='fd-ark'; ark.setAttribute('role','dialog'); bg.appendChild(ark); host.appendChild(bg);
   function lukk(){ bg.remove(); }
@@ -1170,7 +1170,7 @@ function fdAapne(inp,p){
     DAGK.forEach(function(k){h+='<span class="fd-uk">'+k+'</span>'});
     var forste=new Date(vis.getFullYear(),vis.getMonth(),1), off=(forste.getDay()+6)%7, n=new Date(vis.getFullYear(),vis.getMonth()+1,0).getDate(), idag=ymd(NAA);
     for(var i=0;i<off;i++) h+='<span></span>';
-    for(var dd=1;dd<=n;dd++){ var y=ymd(new Date(vis.getFullYear(),vis.getMonth(),dd)), av=min&&y<min, cls='fd-d', sub='';
+    for(var dd=1;dd<=n;dd++){ var y=ymd(new Date(vis.getFullYear(),vis.getMonth(),dd)), av=(min&&y<min)||(maks&&y>maks), cls='fd-d', sub='';
       if(!av&&ps.length){ var r=fdDag(cache,y,ps); cls+=' z'+r.best.z; if(prosjektDag(y,cache)) cls+=' zp'; if(r.best.t) sub=minTxt(r.best.t).replace(' min','m').replace(' t ','t').replace(' t','t'); }
       if(av) cls+=' av'; if(y===idag) cls+=' idag'; if(y===valgtY) cls+=' valgt';
       h+='<button type="button" class="'+cls+'" data-y="'+y+'"'+(av?' disabled':'')+'><span>'+dd+'</span><small>'+sub+'</small></button>'; }
@@ -1729,8 +1729,8 @@ function arkInit(){ /* arket ligger nederst i dokumentet — bind knappene førs
 
 var valgt=null, FERD_OPEN=false;
 /* v1.42 (Thor 19.10.2026): bla framover dag for dag over oppgavene — aldri bakover forbi i dag, og appen åpner alltid på i dag.
-   Maks 6 dager fram; resten av planen ligger i ukeoversikten og Oppgavebanken. */
-var VIS_OFF=0, VIS_MAX=13, /* v1.84: to uker fram (Thor 23.11.2026) */ SKJULT_TS=0;
+   Trykk på datoen for å hoppe rett til en dag i fargekalenderen (v1.100.0). */
+var VIS_OFF=0, VIS_MAX=92, /* v1.100.0: tre måneder fram (Thor 15.12.2026), var to uker */ SKJULT_TS=0;
 function visDag(){var t=new Date();return addDays(new Date(t.getFullYear(),t.getMonth(),t.getDate(),12),VIS_OFF)}
 function antForDag(d){var m=mandag(d), k=ukeKey(m), di=(d.getDay()+6)%7;
   return planUke(m).filter(function(s){return s.dag===di&&!s.o.bonus&&(!valgt||s.person===valgt)&&!erGjort(k,s.key)}).length}
@@ -1738,11 +1738,14 @@ function tegnDagnav(){var el=document.getElementById('dagnav'); if(!el) return; 
   if(VIS_OFF===0&&!fravFor(d,valgt)){try{n+=forfalte().filter(function(s){return !valgt||s.person===valgt}).length}catch(e){}} /* i dag teller også det som henger igjen */
   var lbl=VIS_OFF===0?'I dag':(VIS_OFF===1?'I morgen':DAGER[(d.getDay()+6)%7]);
   el.innerHTML='<button type="button" id="dn-bak" aria-label="Dagen før"'+(VIS_OFF<=0?' disabled':'')+'>‹</button>'+
-    '<div class="dn-mid"><div class="dn-dato">'+esc(lbl)+' '+d.getDate()+'.'+(d.getMonth()+1)+'.</div><div class="dn-ant" id="dn-sub"></div>'+(VIS_OFF===0?'':'<button type="button" class="dn-idag" id="dn-idag">↩ I dag</button>')+'</div>'+
+    '<div class="dn-mid"><div class="dn-dato" id="dn-velg" role="button" tabindex="0" aria-label="Velg dag i kalenderen">'+esc(lbl)+' '+d.getDate()+'.'+(d.getMonth()+1)+'. <span aria-hidden="true">📅</span></div><div class="dn-ant" id="dn-sub"></div>'+(VIS_OFF===0?'':'<button type="button" class="dn-idag" id="dn-idag">↩ I dag</button>')+'</div>'+
     '<button type="button" id="dn-fram" aria-label="Neste dag"'+(VIS_OFF>=VIS_MAX?' disabled':'')+'>›</button>';
   document.getElementById('dn-bak').onclick=function(){if(VIS_OFF>0){VIS_OFF--;tegn()}};
   document.getElementById('dn-fram').onclick=function(){if(VIS_OFF<VIS_MAX){VIS_OFF++;tegn()}};
-  var ti=document.getElementById('dn-idag'); if(ti) ti.onclick=function(){VIS_OFF=0;tegn()};}
+  var ti=document.getElementById('dn-idag'); if(ti) ti.onclick=function(){VIS_OFF=0;tegn()};
+  var dv=document.getElementById('dn-velg'); dv.onclick=function(){ var t0=new Date(), i0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate(),12), inp=document.createElement('input'); inp.type='date'; inp.min=ymd(i0); inp.max=ymd(addDays(i0,VIS_MAX)); inp.value=ymd(visDag());
+    inp.addEventListener('change',function(){ VIS_OFF=Math.max(0,Math.min(VIS_MAX,Math.round((new Date(inp.value+'T12:00:00')-i0)/86400000))); tegn(); }); fdAapne(inp,valgt); };
+  dv.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();dv.onclick()} };}
 document.addEventListener('visibilitychange',function(){ if(document.hidden){SKJULT_TS=Date.now();return}
   if(VIS_OFF&&SKJULT_TS&&Date.now()-SKJULT_TS>5*60000){VIS_OFF=0;try{tegn()}catch(e){}} }); /* tilbake i appen etter en stund = i dag */
 /* v1.80.3 (Thor 16.11.2026): NAA ble bare satt da appen ble lastet. Sto appen åpen over natta (kjøkken-iPad, eller i bakgrunnen på telefonen),
