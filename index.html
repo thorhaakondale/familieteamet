@@ -867,7 +867,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.101.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.102.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1092,7 +1092,7 @@ var AAPNE_PAA_TRYKK=false; /* true = trykk på hele ruta åpner arket i stedet f
 function erVoksen(){return valgt===null||valgt==='thor'||valgt==='anniken'}
 /* v1.57 (Thor 22.10): fredag kveld og lørdag er fri. Flytter en voksen noe dit, spør vi én gang om søndag i stedet — et spørsmål, ikke en sperre. */
 var FRI_DAGER=[4,5];
-function fridagSjekk(dato,fn){ fridagSjekk0(dato,function(d){ soneSjekk(d,fn) }); }
+function fridagSjekk(dato,fn,o){ if(dagtid(o,dato)){fn(dato);return} fridagSjekk0(dato,function(d){ soneSjekk(d,fn) }); }
 function fridagSjekk0(dato,fn){ var dt=new Date(dato+'T12:00:00'), di=(dt.getDay()+6)%7;
   if(!erVoksen()||FRI_DAGER.indexOf(di)<0){fn(dato);return}
   var son=ymd(addDays(dt,6-di)), el=iToppen(document.getElementById('fri-sp'));
@@ -1303,7 +1303,7 @@ function byggDagrad(o,knapp,d){ /* v1.15: én dagvelger for alle typer — hurti
   var tb=arkTb(knapp); if(!tb){return}
   var ds=tb.dataset, i0=new Date(NAA.getFullYear(),NAA.getMonth(),NAA.getDate()), manNaa=mandag(NAA), keyNaa=ukeKey(manNaa), dIdx=(NAA.getDay()+6)%7;
   var naaDato = o.int==='dato' ? (o.dato||ymd(NAA)) : (ds.k===keyNaa ? ymd(addDays(manNaa,+ds.d)) : null);
-  function gaaTil(dato){fridagSjekk(dato,gaaTil0)} /* v1.57: fredag/lørdag → spør om søndag */
+  function gaaTil(dato){fridagSjekk(dato,gaaTil0,o)} /* v1.57: fredag/lørdag → spør om søndag */
   function gaaTil0(dato){ /* dato = ymd */
     if(o.int==='dato'){settDagFor(o,ds,dato);return}
     if(ds.uts){var p=ds.utsk.split('|');(o.samarbeid?samPers(o,null,null,p[2]):[p[2]]).forEach(function(pp){utsett(ds.uts,o,+p[1],pp,dato)});return}
@@ -1569,12 +1569,18 @@ function lappGjett(n){ n=' '+String(n||'').toLowerCase()+' ';
   return 10; }
 /* v1.95.0 (Thor 7.12.2026): huskelapp med varsel morgen, lunsj eller på vei hjem på en arbeidsdag (ikke i ferieuke) tas på jobb — teller ikke i fritida hjemme. Tidsmerket står, med 💼.
    Bare når datoen er oppgitt (måleren, fargekalenderen) — luke-varselet ser fortsatt lappen. */
-function jobbLapp(o,dato){ if(!dato||!erLapp(o)||!o.minn||!o.minn.tid||o.minn.tid>='16:00') return false; var d=new Date(dato+'T12:00:00'), wd=(d.getDay()+6)%7; if(wd>=5) return false; try{ if(erFerie(ukeKey(d))) return false }catch(e){} return true; }
-function lastMin(o,dato){ if(!o||erFritid(o)||o.kat==='Trening'||o.kat==='Måltider'||o.kat==='Morgen'||o.tur||o.kos) return 0; if(typeof o.last==='number') return Math.max(0,o.last); if(jobbLapp(o,dato)) return 0; /* v1.94.0 (Thor 6.12): «last» = det som faktisk tar fritid hjemme (frisør på vei fra jobb = 0, snekkerjobb = bare Thors del) — min er fortsatt hele tida */
+/* v1.102.0 (Thor 17.12.2026): gjelder nå ALT med tidspunkt før kl. 16 på en arbeidsdag (også vedlikehold og oppgaver med «last») — hjemmekontoret på fredag er ikke fritid.
+   Ikke i ferieuker, helg eller på røde dager. Flyttes noe slikt til fredag, spør appen ikke om fritid eller søndag. */
+function rodDag(d){ var y=d.getFullYear(), md=(d.getMonth()+1)*100+d.getDate(); if([101,501,517,1225,1226].indexOf(md)>=0) return true;
+  var a=y%19,b=Math.floor(y/100),c=y%100,e=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,f=(32+2*(b%4)+2*Math.floor(c/4)-e-(c%4))%7,g=Math.floor((a+11*e+22*f)/451),n=e+f-7*g+114;
+  var p=new Date(y,Math.floor(n/31)-1,n%31+1,12), k=Math.round((new Date(y,d.getMonth(),d.getDate(),12)-p)/86400000); return [-3,-2,0,1,39,49,50].indexOf(k)>=0; }
+function dagtid(o,dato){ if(!dato||!o||!o.minn||!o.minn.tid||o.minn.tid>='16:00') return false; var d=new Date(dato+'T12:00:00'); if((d.getDay()+6)%7>=5||rodDag(d)) return false; try{ if(erFerie(ukeKey(d))) return false }catch(e){} return true; }
+function jobbLapp(o,dato){ return erLapp(o)&&dagtid(o,dato); }
+function lastMin(o,dato){ if(!o||erFritid(o)||o.kat==='Trening'||o.kat==='Måltider'||o.kat==='Morgen'||o.tur||o.kos||dagtid(o,dato)) return 0; if(typeof o.last==='number') return Math.max(0,o.last); /* v1.94.0 (Thor 6.12): «last» = det som faktisk tar fritid hjemme (frisør på vei fra jobb = 0, snekkerjobb = bare Thors del) — min er fortsatt hele tida */
   if(erLapp(o)) return o.by==='liv'?0:((o.min||0)>1?o.min:(/\b(på jobb|kontoret|jobbpause)\b/i.test(o.navn||'')?0:lappGjett(o.navn))); /* v1.92.0: lappens egen tid styrer; mangler den, gjettes den ut fra ordene */ return (o.min||0)>=5?o.min:0; }
 function lastTeller(o,dato){ return lastMin(o,dato)>0; }
 /* v1.92.0 (Thor 6.12): tidsmerke på huskelappene — nærmeste trinn vises, det nøyaktige tallet (o.min) styrer belastningen */
-function tidMerke(o,dato){ if(!erLapp(o)||(o.by==='liv'&&!o.last)) return ''; var jb=jobbLapp(o,dato), m=(o.min||0)>1?o.min:lastMin(o); if(!m) return ''; var t=m<=20?'¼ t':m<=45?'½ t':m<=90?'1 t':Math.round(m/60)+' t'; return '<span class="tid num" title="ca. '+minTxt(m)+(jb?' — tas på jobb, teller ikke hjemme':'')+'">'+(jb?'💼 ':'')+t+'</span>'; }
+function tidMerke(o,dato){ if(!erLapp(o)||(o.by==='liv'&&!o.last)) return ''; var jb=jobbLapp(o,dato), m=(o.min||0)>1?o.min:lastMin(o); if(!m) return ''; var t=m<=20?'¼ t':m<=45?'½ t':m<=90?'1 t':Math.round(m/60)+' t'; return '<span class="tid num" title="ca. '+minTxt(m)+(jb?' — tas på dagtid, teller ikke i fritida':'')+'">'+(jb?'💼 ':'')+t+'</span>'; }
 function minTxt(m){ var h=Math.floor(m/60), r=m%60; return h?(h+' t'+(r?' '+r:'')):(r+' min'); }
 function lukeValg(o,dato,id,tid){ var L=dato?lukerFor(dato):lukerForOppg(o), fins=!tid||L.some(function(l){return l.tid===tid});
   return '<select id="'+id+'"><option value="">Ingen varsel</option>'+L.map(function(l){return '<option value="'+l.tid+'"'+(l.tid===tid?' selected':'')+'>'+esc(l.navn)+'</option>'}).join('')+'<option value="__kl"'+(fins?'':' selected')+'>Klokkeslett …</option></select><input type="time" id="'+id+'-kl" aria-label="Klokkeslett"'+(fins?' hidden':' value="'+esc(tid)+'"')+'>'; }
@@ -2741,15 +2747,15 @@ function tegnIdag(){
     if(o.int!=='dato'){
       var l2=document.createElement('div'); l2.className='vl'; l2.textContent='…eller flytt til en annen dag denne uka'; v.appendChild(l2);
       for(var d=0;d<7;d++){(function(d){var k=document.createElement('button'); k.style.setProperty('--pc','var(--ink2)'); k.textContent=(d===+b.dataset.dag0?'↩ ':'')+DAGK[d]; if(d===+b.dataset.d)k.className='naa';
-        k.onclick=function(e){e.stopPropagation();fridagSjekk(ymd(addDays(ukeFraKey(b.dataset.k),d)),function(y){var d2=Math.round((new Date(y+'T00:00:00')-ukeFraKey(b.dataset.k))/86400000);flytt(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,d2===+b.dataset.dag0?null:d2)})}; v.appendChild(k)})(d)}
+        k.onclick=function(e){e.stopPropagation();fridagSjekk(ymd(addDays(ukeFraKey(b.dataset.k),d)),function(y){var d2=Math.round((new Date(y+'T00:00:00')-ukeFraKey(b.dataset.k))/86400000);flytt(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,d2===+b.dataset.dag0?null:d2)},o)}; v.appendChild(k)})(d)}
     }
     { /* utsett til en dato — i morgen, +2, neste uke, eller velg selv (gjelder alle typer) */
       var l3=document.createElement('div'); l3.className='vl'; l3.textContent='…eller utsett til'; v.appendChild(l3);
       var basis=addDays(ukeFraKey(b.dataset.k),+b.dataset.dag0);
       [[1,'i morgen'],[2,'+2 dager'],[7,'neste uke']].forEach(function(x){var k=document.createElement('button');k.style.setProperty('--pc','var(--warn)');k.textContent='⏭ '+x[1];
-        k.onclick=function(e){e.stopPropagation();fridagSjekk(ymd(addDays(basis,x[0])),function(y){utsett(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,y)})};v.appendChild(k)});
+        k.onclick=function(e){e.stopPropagation();fridagSjekk(ymd(addDays(basis,x[0])),function(y){utsett(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,y)},o)};v.appendChild(k)});
       var di=document.createElement('input'); di.type='date'; di.className='vdato'; di.min=ymd(addDays(basis,1)); di.setAttribute('aria-label','Velg dato');
-      di.onclick=function(e){e.stopPropagation()}; di.onchange=function(e){e.stopPropagation();if(di.value)fridagSjekk(di.value,function(y){utsett(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,y)})}; v.appendChild(di); fdKal(di,function(){return b.dataset.fra});
+      di.onclick=function(e){e.stopPropagation()}; di.onchange=function(e){e.stopPropagation();if(di.value)fridagSjekk(di.value,function(y){utsett(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,y)},o)}; v.appendChild(di); fdKal(di,function(){return b.dataset.fra});
     }
     tile.appendChild(v);
   }});
