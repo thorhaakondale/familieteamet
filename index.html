@@ -674,7 +674,10 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
   <div class="dagnav" id="dagnav"></div>
   <div id="dagplan"></div>
   <div id="idag-liste"></div><script>/* v1.108.0: viser forrige bilde av dagens liste før appens kode er lastet (bare samme dag og samme person), så noe er på skjermen med en gang */
-try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');if(!b)return;var d=new Date(),y=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var p=(new URLSearchParams(location.search).get('p')||localStorage.getItem('ft-person')||'').toLowerCase();if(b.d!==y||(p&&b.p!==p))return;var el=document.getElementById('idag-liste');el.innerHTML=b.h;el.style.pointerEvents='none';el.style.opacity='.85'})()}catch(e){}</script>
+try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');if(!b)return;var d=new Date(),y=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var p=(new URLSearchParams(location.search).get('p')||localStorage.getItem('ft-person')||'').toLowerCase();if(b.d!==y||(p&&b.p!==p))return;var el=document.getElementById('idag-liste');el.innerHTML=b.h;el.style.opacity='.92';
+  /* v1.108.3: haken kan trykkes med en gang — den vises grønn straks og utføres når koden er klar (normalt under et halvt sekund) */
+  window.__FT_KO=[];el.addEventListener('click',function(e){if(window.__FT_LIVE)return;var m=e.target.closest&&e.target.closest('.tmain');if(!m||e.target.closest('.tx,.ti')||!m.dataset.k)return;e.preventDefault();e.stopPropagation();var t=m.closest('.tile');if(!t||t.classList.contains('done')||!window.__FT_KO)return;
+    t.classList.add('done');t.style.background='var(--okbg)';t.style.borderColor='var(--ok)';try{if(!(navigator.vibrate&&navigator.vibrate(12))){var l=document.createElement('label');l.style.display='none';var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.body.appendChild(l);l.click();l.remove()}}catch(x){}window.__FT_KO.push({k:m.dataset.k,s:m.dataset.s||'',f:m.dataset.f||''})},true)})()}catch(e){}</script>
   <div id="ny-rask-wrap" hidden>
     <details class="om ny-rask" id="ny-rask">
       <summary>➕ Legg til noe jeg må huske</summary>
@@ -883,7 +886,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=1108d"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=1108e"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>
 if('scrollRestoration' in history) history.scrollRestoration='manual';

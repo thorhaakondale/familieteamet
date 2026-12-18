@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.108.2';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.108.3';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -964,9 +964,9 @@ function mdTag(o,dato){if(!o.veksle)return '';var m=modus(o,dato);return ' <span
 var PENDING={}; /* slot -> {key,val,ts} — egne trykk som ikke er bekreftet av delt lagring ennå */
 /* v1.105.0 (Thor 18.12.2026): haken skal kjennes og synes før raden forsvinner. Haken vises straks (pop og fade), telefonen gir et lite dunk,
    og først etter animasjonen tegnes dagens liste på nytt. Resten av siden tegnes når telefonen har ledig tid. */
-var HAK_MS=560, TEGN_T=null, IDAG_T=null;
+var HAK_MS=560, TEGN_T=null, IDAG_T=null, HAK_LAAS=0;
 function tegnSnart(){ clearTimeout(TEGN_T); TEGN_T=setTimeout(function(){ (window.requestIdleCallback||function(f){setTimeout(f,0)})(function(){ try{tegnResten()}catch(e){console.error(e)} },{timeout:1500}) },350); }
-function tegnEtterHak(){ clearTimeout(IDAG_T); IDAG_T=setTimeout(function(){ try{tegnIdag();var fs=document.querySelector('#ferdigstripe summary');if(fs&&HAKET_NAA){fs.classList.remove('puls');void fs.offsetWidth;fs.classList.add('puls')}HAKET_NAA=false}catch(e){} tegnSnart(); },HAK_MS); }
+function tegnEtterHak(){ HAK_LAAS=Date.now()+HAK_MS; clearTimeout(IDAG_T); IDAG_T=setTimeout(function(){ HAK_LAAS=0; try{tegnIdag();var fs=document.querySelector('#ferdigstripe summary');if(fs&&HAKET_NAA){fs.classList.remove('puls');void fs.offsetWidth;fs.classList.add('puls')}HAKET_NAA=false}catch(e){} tegnSnart(); },HAK_MS); }
 var HAKET_NAA=false;
 var HAP=null; function haptikk(){ try{ if(navigator.vibrate&&navigator.vibrate(12)) return; if(!HAP){ HAP=document.createElement('label'); HAP.setAttribute('aria-hidden','true'); HAP.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none'; var i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); i.tabIndex=-1; HAP.appendChild(i); document.body.appendChild(HAP); } HAP.click(); }catch(e){} } /* iOS 18+: et trykk på en «switch» gir haptikk */
 function hakFeedback(el,paa){ haptikk(); var t=el&&el.closest?el.closest('.tile'):null; if(!t) return; t.classList.toggle('done',paa); t.classList.remove('haker','kollaps'); t.style.height='';
@@ -1898,7 +1898,9 @@ function tegnIdag(){
   if(valgt&&erVoksen()&&!fv&&!FRAM&&merB){ merB.innerHTML='<div class="borterad"><p class="small" style="margin:0 0 8px">Husoppgavene dine settes på pause til og med datoen — akkurat som ved en tur. «Hjemme igjen» på fraværsdagen tar det bort.</p><form id="borte-form" autocomplete="off"><label class="small">Til og med <input type="date" id="borte-til" min="'+ymd(NAA)+'" value="'+ymd(addDays(NAA,1))+'"></label><input id="borte-hva" placeholder="Hvor / hva (valgfritt)" maxlength="40"><button type="submit" class="edit">Sett borte</button></form></div>'; }
   if(erBarn&&!FRAM){var fm=ferdigFor(valgt);html+='<div class="ferdigrad">'+(fm?'<button id="ferdig-btn" class="meldt" data-angre="1">✓ Du meldte ferdig for i dag</button><span class="small">Når alle har gjort alt sitt, får mamma og pappa én beskjed i kveld. Trykk igjen hvis du angret.</span>':'<button id="ferdig-btn">✅ Ferdig for i dag</button><span class="small">Trykk når alt ditt er gjort.</span>')+'</div>'}
   /* v1.53.1 (Thor 19.10): den grønne «Du ser …»-beskjeden er fjernet — datoen står allerede i dagvelgeren */
-  var el=document.getElementById('idag-liste');el.style.pointerEvents='';el.style.opacity='';el.innerHTML=frem+html;
+  var el=document.getElementById('idag-liste');el.style.opacity='';el.innerHTML=frem+html; window.__FT_LIVE=true;
+  if(window.__FT_KO&&window.__FT_KO.length){ var ko=window.__FT_KO; window.__FT_KO=null; setTimeout(function(){ ko.forEach(function(q){ /* v1.108.3: haker trykket på bildet før koden var klar, utføres nå */
+    var b=[].filter.call(el.querySelectorAll('.tmain'),function(x){return x.dataset.k===q.k&&(x.dataset.s||'')===q.s&&(x.dataset.f||'')===q.f})[0]; var t=b&&b.closest('.tile'); if(b&&t&&!t.classList.contains('done')) b.click(); }); },0); }
   try{ if(!FRAM&&valgt) localStorage.setItem('ft-idag-bilde',JSON.stringify({d:ymd(window.NAA),p:valgt,h:frem+html})) }catch(e){} /* v1.108.0: bilde av dagens liste vises med en gang neste gang appen åpnes */
   var fs=document.getElementById('ferdigstripe'); if(fs) fs.addEventListener('toggle',function(){FERD_OPEN=fs.open});
   var fbtn=document.getElementById('ferdig-btn');if(fbtn)fbtn.onclick=function(){meldFerdig(valgt,!!fbtn.dataset.angre,antGjort,antAlle)};
@@ -2363,7 +2365,7 @@ function fokusSync(){ clearTimeout(FOKUS_T); FOKUS_T=setTimeout(function(){ try{
 var TEGN_RAF=0, BANK_SKITTEN=false;
 function tegnAlt(){tegnMidlenke();tegnHvem();tegnIdag();tegnResten()}
 function tegnResten(){tegnLag();tegnUke();tegnSlik();tegnVedl();tegnHist();var bk=document.getElementById('bank');if(bk&&bk.classList.contains('inn')&&!document.getElementById('ny-wrap').open){BANK_SKITTEN=true}else{BANK_SKITTEN=false;tegnBank()}fyllInnst();tegnNyRask();tegnPakk();tegnPenger();tegnAjour();try{fokusSync()}catch(e){}}
-function tegn(){ if(TEGN_RAF) return; TEGN_RAF=(window.requestAnimationFrame||function(f){return setTimeout(f,16)})(function(){ TEGN_RAF=0; try{tegnMidlenke();tegnHvem();tegnIdag()}catch(e){console.error(e)} tegnSnart(); }); }
+function tegn(){ if(Date.now()<HAK_LAAS) return; /* v1.108.3: under hake-animasjonen tegnes ikke lista på nytt — databasen svarer straks på haken og visket ut animasjonen */ if(TEGN_RAF) return; TEGN_RAF=(window.requestAnimationFrame||function(f){return setTimeout(f,16)})(function(){ TEGN_RAF=0; try{tegnMidlenke();tegnHvem();tegnIdag()}catch(e){console.error(e)} tegnSnart(); }); }
 document.getElementById('uke-forrige').onclick=function(){visUke=addDays(visUke,-7);tegnUke()};
 document.getElementById('uke-neste').onclick=function(){visUke=addDays(visUke,7);tegnUke()};
 document.getElementById('uke-naa').onclick=function(){visUke=mandag(NAA);tegnUke()};
