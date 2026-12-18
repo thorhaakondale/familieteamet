@@ -3014,7 +3014,7 @@
   "tekst": "Prosjektuker er unntak: maks 4 i året. Når kvoten er brukt, forsvinner valget til 1. januar."
  },
  "varsel": {
-  "url": "",
+  "url": "https://dale-varsel.dale-familie.workers.dev",
   "merk": "Adressen til varseltjenesten (Cloudflare Worker dale-varsel). Tom = Livskraft-varsler skjult, ntfy brukes. Settes når tjenesten er satt opp."
  }
 }
