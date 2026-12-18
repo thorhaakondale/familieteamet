@@ -57,7 +57,7 @@ const m1 = mottatt[0] || {}; const forsink = m1.t - t0;
 sjekk(`kom etter ${(forsink / 1000).toFixed(2)} s (mål 3,0 s, toleranse ±0,8)`, Math.abs(forsink - 3000) < 800);
 sjekk('VAPID-signatur, aud og sub gyldige', m1.vapid === true);
 sjekk('dekryptert innhold: deklarativt format (web_push 8030, tittel, tekst, navigate, tag)', m1.tekst && m1.tekst.web_push === 8030 && m1.tekst.notification.body === 'Pausen er over — knebøy sett 2. Kjør.' && m1.tekst.notification.navigate === U && m1.tekst.notification.title === 'Livskraft' && m1.tekst.notification.tag === 'pause' && m1.tekst.notification.silent === false);
-sjekk('hoder: aes128gcm, TTL, Urgency high, Topic', m1.hode && m1.hode['content-encoding'] === 'aes128gcm' && m1.hode['ttl'] === '120' && m1.hode['urgency'] === 'high' && m1.hode['topic'] === 'pause');
+sjekk('hoder: aes128gcm, TTL, Urgency high, uten Topic (Apple avviste den)', m1.hode && m1.hode['content-encoding'] === 'aes128gcm' && m1.hode['ttl'] === '120' && m1.hode['urgency'] === 'high' && m1.hode['topic'] === undefined);
 
 // 2) avlys: ingenting skal komme
 mottatt = []; await post('/plan', { dev, sek: 2, tekst: 'skal ikke komme' }); await vent(500); await post('/avlys', { dev }); await vent(3000);

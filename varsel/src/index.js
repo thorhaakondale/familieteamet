@@ -107,7 +107,7 @@ export class Enhet extends DurableObject {
     // Deklarativ Web Push (WebKit, iOS 18.4+): iOS viser varselet selv og åpner «navigate» ved trykk, uten å være
     // avhengig av service workeren. Eldre iOS og andre nettlesere sender meldingen til service workeren, som viser den.
     const data = { web_push: 8030, notification: { title: melding.tittel || 'Livskraft', body: melding.tekst || '', navigate: melding.url || this.env.VAPID_SUB, tag: melding.tag || 'varsel', silent: false, lang: 'nb' } };
-    const r = await sendPush(sub, data, JSON.parse(this.env.VAPID_JWK), this.env.VAPID_SUB, { ttl: 120, topic: melding.tag ? melding.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) : undefined });
+    const r = await sendPush(sub, data, JSON.parse(this.env.VAPID_JWK), this.env.VAPID_SUB, { ttl: 120 } /* ingen Topic-hode: Apple avviste «pause» med BadWebPushTopic (18.12.2026). Taggen i meldingen holder varslene samlet på telefonen. */);
     const sist = { ts: Date.now(), status: r.status, tekst: r.tekst };
     await this.logg('sendt', { status: r.status, tag: melding.tag || '', feil: r.tekst ? r.tekst.slice(0, 80) : undefined });
     await this.ctx.storage.put('sist', sist);
