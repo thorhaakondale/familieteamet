@@ -241,7 +241,7 @@ body.side-laast{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #lastestripe{position:fixed;top:0;left:0;right:0;height:3px;z-index:999;background:linear-gradient(90deg,transparent,var(--ok),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:laster 1s linear infinite;transition:opacity .3s}#lastestripe.ferdig{opacity:0}@keyframes laster{from{background-position:-40% 0}to{background-position:140% 0}}
 #nyversjon{position:fixed;top:calc(8px + env(safe-area-inset-top));right:12px;width:18px;height:18px;z-index:998;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--ok);animation:snurr .8s linear infinite;pointer-events:none}@keyframes snurr{to{transform:rotate(360deg)}}
 .tile.done .chk{background:var(--ok);border-color:var(--ok);animation:pop .25s ease-out}
-.tile.haker{background:var(--okbg,#e7f6ec);border-color:var(--ok);transition:background .15s}.tile.haker .tx{text-decoration:line-through;text-decoration-color:var(--ok)}
+.tile.haker{background:var(--okbg,#e7f6ec);border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset;transition:background .12s}.tile.haker .tx{text-decoration:line-through;text-decoration-color:var(--ok)}
 .tile.kollaps{height:0!important;min-height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0;overflow:hidden;transition:height .24s ease-in,opacity .2s ease-in,margin .24s,padding .24s}
 #ferdigstripe summary.puls{animation:puls .7s ease-out}@keyframes puls{0%{background:var(--okbg,#e7f6ec);transform:scale(1.03)}100%{background:transparent;transform:none}}
 .tile .tmain{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tile .tmain:active .chk{transform:scale(.9)}
@@ -883,7 +883,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=1108c"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=1108d"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>
 if('scrollRestoration' in history) history.scrollRestoration='manual';

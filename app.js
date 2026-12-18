@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.108.1';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.108.2';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1003,7 +1003,7 @@ function taInnUke(id,gjortServer){
 }
 function feir(){var f=['#2560a8','#b03a6e','#c9820c','#6a4fc4','#1a9463','#e0a33a'];for(var i=0;i<60;i++){var d=document.createElement('div');d.className='konf';d.style.left=Math.random()*100+'vw';d.style.background=f[i%f.length];d.style.animationDelay=(Math.random()*.6)+'s';d.style.animationDuration=(1.4+Math.random())+'s';iToppen(d);setTimeout(function(x){return function(){x.remove()}}(d),3000)}toast('🎉 Alt gjort!')}
 var toastT;function toast(t){var el=iToppen(document.getElementById('toast'));el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},1400)}
-function status(t){document.getElementById('dbstat').textContent=t}
+function status(t){document.getElementById('dbstat').textContent=(t?t+' · ':'')+'versjon '+VERSJON} /* v1.108.2: versjonen står nederst, så det er lett å se om telefonen har den nye */
 
 /* ---------- v1.16: «Ferdig for i dag» og varsler ---------- */
 var FERDIG={}; /* 'YYYY-MM-DD' -> {person:{ts,gjort,av}} — barnet melder at dagen er gjort; de voksne får varsel */
