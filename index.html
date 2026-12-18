@@ -812,14 +812,6 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
     <div class="full"><label>Hvem</label><div class="hv" id="f-hvem"></div></div>
     <div class="full"><button type="submit">Lagre oppgaven</button> <button type="button" id="f-avbryt" style="background:var(--line2);color:var(--ink)">Tøm skjema</button></div>
   </form></details>
-  <details class="om" id="ftv-wrap"><summary>🔔 Varsler på denne telefonen</summary>
-    <div style="padding:6px 2px">
-      <p class="hint" style="margin:0 0 8px">Varslene kommer fra Familieteamet selv — med Familieteamet-ikonet på telefonen og klokka — og et trykk åpner tavla. Ingen ntfy-app trengs. Åpne Familieteamet fra ikonet på Hjem-skjermen for å slå det på.</p>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="edit" id="ftv-knapp">Slå på varsler</button><button type="button" class="edit" id="ftv-test" hidden>Send testvarsel</button><button type="button" class="edit" id="ftv-sjekk" hidden>Sjekk varslene</button></div>
-      <p class="hint" id="ftv-status" style="margin:6px 0 0"></p>
-      <pre class="hint" id="ftv-logg" hidden style="white-space:pre-wrap;font-size:12px;margin:6px 0 0"></pre>
-    </div>
-  </details>
   <details class="om" id="innst-wrap"><summary>⚙ Ukemål og belønning (voksne)</summary>
     <form class="ny" id="innst">
       <div><label for="i-prosent">Ukemål i prosent av planlagte poeng</label><input id="i-prosent" type="text" inputmode="numeric" value="75"></div>
@@ -842,6 +834,16 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
   <h2>Ajourhet &#x2014; vedlikehold, vask og sesong</h2>
   <p class="sub">Siste 8 uker: gjort av det som var planlagt, hva som henger, og neste jobb. Gr&#xF8;nt = ingenting &#xE5; se p&#xE5;. Livsprosjektene har sin egen framdrift &#x2014; den vises ikke her.</p>
   <div class="ajour" id="ajour-liste"></div>
+</section>
+
+<section class="card" id="ftv-wrap">
+  <h2>🔔 Varsler på denne telefonen</h2>
+    <div style="padding:6px 2px">
+      <p class="hint" style="margin:0 0 8px">Varslene kommer fra Familieteamet selv — med Familieteamet-ikonet på telefonen og klokka — og et trykk åpner tavla. Ingen ntfy-app trengs. Åpne Familieteamet fra ikonet på Hjem-skjermen for å slå det på.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="edit" id="ftv-knapp">Slå på varsler</button><button type="button" class="edit" id="ftv-test" hidden>Send testvarsel</button><button type="button" class="edit" id="ftv-sjekk" hidden>Sjekk varslene</button></div>
+      <p class="hint" id="ftv-status" style="margin:6px 0 0"></p>
+      <pre class="hint" id="ftv-logg" hidden style="white-space:pre-wrap;font-size:12px;margin:6px 0 0"></pre>
+    </div>
 </section>
 
 <details class="om" id="om"><summary>Slik virker Familieteamet</summary><div class="in">
@@ -875,7 +877,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.103.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.103.1';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
