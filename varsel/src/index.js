@@ -59,7 +59,7 @@ export default {
           if (b.url && !gyldigUrl(b.url, env)) return svar({ feil: 'url' }, 400, h);
           return svar(await stub.plan(sek, { tittel: kort(b.tittel, 60), tekst: kort(b.tekst, 200), url: b.url || '', tag: kort(b.tag, 40) }), 200, h);
         }
-        case '/avlys': return svar(await stub.avlys(), 200, h);
+        case '/avlys': return svar(await stub.avlys(typeof b.id === 'string' ? b.id.slice(0, 64) : ''), 200, h);
         case '/test': return svar(await stub.sendNa({ tittel: kort(b.tittel || 'Livskraft', 60), tekst: kort(b.tekst || 'Testvarsel — virker det, er alt klart.', 200), url: gyldigUrl(b.url, env) ? b.url : '', tag: 'test' }), 200, h);
         case '/status': return svar(await stub.status(), 200, h);
         default: return svar({ feil: 'ukjent' }, 404, h);
@@ -84,7 +84,9 @@ export class Enhet extends DurableObject {
     await this.ctx.storage.setAlarm(naar);
     return { ok: true, id, naar };
   }
-  async avlys() {
+  async avlys(id) {
+    // Med id: avlys bare den jobben — en avlysning som kommer fram etter en ny bestilling, rører ikke den nye.
+    if (id) { const j = await this.ctx.storage.get('jobb'); if (!j || j.id !== id) return { ok: true, uendret: true }; }
     await this.ctx.storage.delete('jobb');
     await this.ctx.storage.deleteAlarm();
     return { ok: true };

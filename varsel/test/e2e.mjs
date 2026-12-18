@@ -67,6 +67,10 @@ sjekk('avlyst varsel kommer ikke', mottatt.length === 0);
 mottatt = []; await post('/plan', { dev, sek: 2, tekst: 'gammel' }); await vent(300); await post('/plan', { dev, sek: 3, tekst: 'ny' }); await vent(4500);
 sjekk('ny plan erstatter gammel — ett varsel, det nye', mottatt.length === 1 && mottatt[0].tekst && mottatt[0].tekst.notification.body === 'ny');
 
+// 3b) gammel avlysning (med gammel id) som kommer etter ny bestilling, sletter ikke den nye
+mottatt = []; let g = await post('/plan', { dev, sek: 2, tekst: 'gammel2' }); await post('/plan', { dev, sek: 3, tekst: 'ny2' }); await post('/avlys', { dev, id: g.j.id }); await vent(4500);
+sjekk('sen avlysning av gammel jobb rører ikke den nye', mottatt.length === 1 && mottatt[0].tekst.notification.body === 'ny2');
+
 // 4) testknappen: med en gang
 mottatt = []; t0 = Date.now(); r = await post('/test', { dev, url: U }); sjekk('testvarsel sendt straks (201)', r.j.ok && r.j.status === 201 && mottatt.length === 1);
 sjekk('navigate faller aldri bort (påkrevd i deklarativ push)', mottatt[0].tekst.notification.navigate === U);

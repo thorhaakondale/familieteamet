@@ -454,7 +454,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.47.1'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.48.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -937,7 +937,7 @@ function startOkt(type,kort){
   AKTIV={id:nyId(),person:PERSON,dato:idag(),uke:ukeKey(new Date()),type:type,start:Date.now(),kort:kort,affekt:null,ovelser:{},fyll:{}};
   okt.ovelser.forEach(function(ov){if(kort&&ov.type!=='hoved')return;var f=forslag(ov);var n=kort?1:ov.sett;var sett=[];for(var i=0;i<n;i++)sett.push({kg:ov.vekt?f.kg:null,reps:null,ok:false});AKTIV.ovelser[ov.id]={sett:sett,rpe:null,forslag:f};
     if(ov.fyllstoff){var ff=fyllForslag(ov.fyllstoff);var sv=nesteVariant(ov.fyllstoff);AKTIV.fyll[ov.fyllstoff.id]={verdier:[],kg:ov.fyllstoff.vekt?ff.maal:null,rent:false,variant:sv,forslag:ff}}});
-  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wake=w}).catch(function(){})}catch(e){}
+  try{if(navigator.wakeLock&&!varselPaa())navigator.wakeLock.request('screen').then(function(w){wake=w}).catch(function(){})}catch(e){} /* v1.48: med Livskraft-varsler får telefonen låse seg — bare da sender iPhone varselet videre til klokka */
   Array.prototype.forEach.call(document.querySelectorAll('#seg-affekt button'),function(b){b.className=''});
   lagreAktiv();vis('okt');tegnOkt();window.scrollTo(0,0);
 }
@@ -1072,7 +1072,7 @@ Array.prototype.forEach.call(document.querySelectorAll('#seg-affekt button'),fun
 function sisteFor(ovId){var l=okterMed(ovId);if(!l.length)return [];var ov=finnOv(ovId);return (l[l.length-1].ovelser[ovId].sett||[]).map(function(s){return s.ok?((s.kg!==null&&s.kg!==undefined&&ov.vekt)?s.kg+'×':'')+(s.reps||'')+'':'—'})}
 function klokke(){var e=$('okt-klokke');if(!e||!AKTIV)return;e.textContent=Math.round((Date.now()-AKTIV.start)/60000)+' min · '+AKTIV.dato.slice(8)+'.'+AKTIV.dato.slice(5,7)}
 setInterval(klokke,30000);
-function taWake(){if(!AKTIV)return;try{if(navigator.wakeLock&&(!wake||wake.released))navigator.wakeLock.request('screen').then(function(w){wake=w}).catch(function(){})}catch(e){}}
+function taWake(){if(!AKTIV||varselPaa())return;try{if(navigator.wakeLock&&(!wake||wake.released))navigator.wakeLock.request('screen').then(function(w){wake=w}).catch(function(){})}catch(e){}}
 function tilbakeIForgrunn(){ /* v1.4: iOS fryser setInterval i bakgrunnen — hent alt fra klokka igjen */
   if(document.visibilityState!=='visible')return;
   klokke();if(T.slutt)tegnTimer();middagTikk();taWake()}
@@ -1129,7 +1129,6 @@ function tegnTimer(){ /* v1.4: regnes alltid fra klokka, aldri fra en teller som
   if(!T.slutt)return;
   tegnFase();
   var r=restSek();
-  if(r>0&&r<=3&&VS.plan&&document.visibilityState==='visible')varselAvlys(); /* du ser på skjermen: appen ringer selv, ikke send push i tillegg */
   if(r>0){$('timer-tid').textContent=Math.floor(r/60)+':'+pad(r%60);$('timer-over').textContent='';return}
   var over=-r;$('timer-tid').textContent='Kjør';
   $('timer-over').textContent=over>=5?('ute for '+Math.floor(over/60)+':'+pad(over%60)+' siden'):'';
@@ -1148,7 +1147,7 @@ $('timer-pluss').onclick=function(){alarmStopp();T.slutt=Math.max(T.slutt,Date.n
    og gir den tilbake). Eldre iOS har ikke API-et og oppfører seg som før. */
 var ALARM_MS=10000, ALARM={iv:null,til:0};
 function lydModus(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
-function alarmStart(){if(ALARM.iv)return;ntfyAvlys(); /* appen er synlig og ringer selv — push-meldingen trengs ikke */ lydModus('transient');ALARM.til=Date.now()+ALARM_MS;pip();
+function alarmStart(){if(ALARM.iv)return;ntfyAvlysNtfy();VS.plan=false;VS.id=null; /* appen er synlig og ringer selv — push-meldingen trengs ikke */ lydModus('transient');ALARM.til=Date.now()+ALARM_MS;pip();
   ALARM.iv=setInterval(function(){if(Date.now()>=ALARM.til||document.visibilityState!=='visible'){alarmStopp();return}pip()},900)}
 function alarmStopp(){if(ALARM.iv){clearInterval(ALARM.iv);ALARM.iv=null}ALARM.til=0;slippLyd()}
 function slippLyd(){ /* lever lydkanalen tilbake til systemet — det er dette som lar musikken spille videre */
@@ -1178,8 +1177,8 @@ function varselPost(sti,b){b.dev=varselDev();return fetch(varselUrl()+sti,{metho
 function varselLenke(){return location.origin+location.pathname+'?p='+PERSON+'#okt'}
 function varselPlan(sek,ov,si){var navn=ov&&ov.navn?ov.navn:'';
   var tekst='Pausen er over'+(navn?' — '+navn+(si!==undefined&&si!==null?' sett '+(si+2):''):'')+'. Kjør.';
-  VS.plan=true;varselPost('/plan',{sek:Math.max(1,Math.round(sek||0)-1),tittel:'Livskraft',tekst:tekst,url:varselLenke(),tag:'pause'}).then(function(j){if(!j||!j.ok){VS.plan=false;varselFeil(j)}}).catch(function(){VS.plan=false})} /* 1 s før: Apple bruker normalt 1–2 s på leveringen */
-function varselAvlys(){if(!VS.plan)return;VS.plan=false;try{varselPost('/avlys',{}).catch(function(){})}catch(e){}}
+  VS.plan=true;VS.id=null;varselPost('/plan',{sek:Math.max(1,Math.round(sek||0)-1),tittel:'Livskraft',tekst:tekst,url:varselLenke(),tag:'pause'}).then(function(j){if(!j||!j.ok){VS.plan=false;varselFeil(j)}else VS.id=j.id}).catch(function(){VS.plan=false})} /* 1 s før: Apple bruker normalt 1–2 s på leveringen */
+function varselAvlys(){if(!VS.plan)return;VS.plan=false;var b=VS.id?{id:VS.id}:{};VS.id=null;try{varselPost('/avlys',b).catch(function(){})}catch(e){}} /* v1.48: med id avlyses bare denne pausen hos tjenesten, aldri en nyere */
 function varselFeil(j){var e=$('varsel-status');if(e&&j&&j.feil==='ikke abonnert')e.textContent='Varslene er ikke koblet til lenger — trykk «Slå på Livskraft-varsler» igjen.'}
 function b64tilBytes(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function varselSlaPaa(){var st=$('varsel-status');if(st)st.textContent='Spør om lov …';

@@ -98,3 +98,6 @@ v1.44.2 (4.12.2026, Thor: «hopper og spretter opp og ned, man havner på en ann
 
 ## v1.47.1 — 18.12.2026
 «+30 s» avlyste Livskraft-varselet før den nye bestillingen; avlysningen kunne nå serveren sist og slette den nye pausen. Nå erstatter serveren jobben selv (bare ntfy avlyses). `VERSJON=1.47.1`, SW lk-v63.
+
+## v1.48.0 — 18.12.2026
+Pausevarselet kom ikke i ekte økter (testvarselet virket). Årsak (min feil): økta holdt skjermen våken (wake lock), så appen var «synlig», og da avlyste appen push-varselet 3 s før slutt fordi den skulle ringe selv. Rettet: (1) varselet sendes alltid, også når appen er synlig; (2) med Livskraft-varsler på holdes ikke skjermen våken, så telefonen låser seg og iPhone sender varselet videre til klokka; (3) avlysning sender jobbens id, så en sen avlysning aldri sletter en nyere pause (tjenesten: /avlys med id). Test t140 27/27, varsel e2e 22/22, sw 6/6. `VERSJON=1.48.0`, SW lk-v64.
