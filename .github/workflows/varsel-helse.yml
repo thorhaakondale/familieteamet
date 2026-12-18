@@ -1,0 +1,20 @@
+name: Varsel — daglig helsesjekk
+# Sjekker hver morgen at varseltjenesten svarer. Feiler den, sender GitHub e-post til eieren av repoet.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+jobs:
+  helse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Varseltjenesten svarer
+        run: |
+          U=https://dale-varsel.dale-familie.workers.dev
+          for i in 1 2 3; do
+            H=$(curl -sf --max-time 15 $U/helse || true); V=$(curl -sf --max-time 15 $U/vapid || true)
+            if echo "$H" | grep -q '"ok":true' && echo "$V" | grep -q '"key":"B'; then echo "::notice::Varseltjenesten er frisk"; exit 0; fi
+            sleep 60
+          done
+          echo "::error::Varseltjenesten svarer ikke (helse=$H). Varslene i Familieteamet går via ntfy som reserve; Livskraft-pausene kommer ikke."
+          exit 1
