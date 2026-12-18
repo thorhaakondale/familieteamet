@@ -34,10 +34,11 @@ jobs:
 
       - name: Test 2 — ende-til-ende lokalt (Worker + alarm + falsk push-tjeneste)
         run: |
-          node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']).then(k=>crypto.subtle.exportKey('jwk',k.privateKey)).then(j=>require('fs').writeFileSync('.dev.vars','VAPID_JWK=\''+JSON.stringify({d:j.d,x:j.x,y:j.y})+'\'\nTEST=\"1\"\nORIGINS=\"http://localhost:8799,https://thorhaakondale.github.io\"\n'))"
+          node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']).then(k=>crypto.subtle.exportKey('jwk',k.privateKey)).then(j=>require('fs').writeFileSync('.dev.vars','VAPID_JWK=\''+JSON.stringify({d:j.d,x:j.x,y:j.y})+'\'\nTEST=\"1\"\nORIGINS=\"http://localhost:8799,https://thorhaakondale.github.io\"\nNTFY_URL=\"http://127.0.0.1:8790/ntfy/\"\n'))"
           npx wrangler dev --port 8787 --ip 127.0.0.1 > /tmp/wd.log 2>&1 &
           for i in $(seq 1 40); do curl -sf http://127.0.0.1:8787/helse && break; sleep 1; done
           npm run test:e2e
+          npm run test:kanal
           rm -f .dev.vars
 
       - name: Utrull til Cloudflare

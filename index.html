@@ -812,6 +812,14 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
     <div class="full"><label>Hvem</label><div class="hv" id="f-hvem"></div></div>
     <div class="full"><button type="submit">Lagre oppgaven</button> <button type="button" id="f-avbryt" style="background:var(--line2);color:var(--ink)">Tøm skjema</button></div>
   </form></details>
+  <details class="om" id="ftv-wrap"><summary>🔔 Varsler på denne telefonen</summary>
+    <div style="padding:6px 2px">
+      <p class="hint" style="margin:0 0 8px">Varslene kommer fra Familieteamet selv — med Familieteamet-ikonet på telefonen og klokka — og et trykk åpner tavla. Ingen ntfy-app trengs. Åpne Familieteamet fra ikonet på Hjem-skjermen for å slå det på.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="edit" id="ftv-knapp">Slå på varsler</button><button type="button" class="edit" id="ftv-test" hidden>Send testvarsel</button><button type="button" class="edit" id="ftv-sjekk" hidden>Sjekk varslene</button></div>
+      <p class="hint" id="ftv-status" style="margin:6px 0 0"></p>
+      <pre class="hint" id="ftv-logg" hidden style="white-space:pre-wrap;font-size:12px;margin:6px 0 0"></pre>
+    </div>
+  </details>
   <details class="om" id="innst-wrap"><summary>⚙ Ukemål og belønning (voksne)</summary>
     <form class="ny" id="innst">
       <div><label for="i-prosent">Ukemål i prosent av planlagte poeng</label><input id="i-prosent" type="text" inputmode="numeric" value="75"></div>
@@ -867,7 +875,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.102.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.103.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1909,6 +1917,65 @@ function ferdigVarsel(dag){
 /* Varsel til de voksne via ntfy. Emnet er hemmelig og ligger bare i delt lagring (innstillinger.ntfy), aldri i repoet.
    Teksten holdes uten navn og uten klokkeslett: bare dyr + forbokstav og tallene. */
 var NTFY_URL='https://ntfy.sh/';
+/* v1.103.0 (Thor 18.12.2026): egne push-varsler. Har en person slått på «Varsler på denne telefonen», går alle varslene til den personen
+   via familiens egen varseltjeneste (Cloudflare, innstillinger.push.url) i stedet for ntfy: samme emne, samme sekvens-id-er, samme
+   bestill/avlys/liste-kall — bare en annen adresse. Varselet kommer da fra Familieteamet selv (eget ikon, også på Apple Watch), og et
+   trykk åpner appen. Tjenesten har ingen kvote som ntfy (60 kall på rad / 250 i døgnet), så en avbestilling etter en hake kommer alltid fram.
+   Har personen ingen telefon som tar imot når et varsel går, sender tjenesten det til ntfy i stedet — ingenting går tapt i overgangen. */
+function pushPerson(topic){var p=INNST.push;if(!p||!p.url||!p.paa||!topic)return null;var n=lesNtfy(INNST.ntfy)||{};for(var k in n)if(n[k]===topic&&p.paa[k])return k;return null}
+function pushUrl(){return String((INNST.push&&INNST.push.url)||'').replace(/\/$/,'')}
+function nBase(topic){return pushPerson(topic)?pushUrl()+'/k/':NTFY_URL}
+function ftvEl(id){return document.getElementById(id)}
+var FTV_START=0, FTV_NAVN={thor:'Thor',anniken:'Anniken',erik:'Erik',vaarin:'Vårin'};
+function ftvStotte(){try{return !!(pushUrl()&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches))}catch(e){return false}}
+function ftvTopic(p){var n=lesNtfy(INNST.ntfy)||{};return n[p]||''}
+function ftvPaaHer(){try{return localStorage.getItem('ft-push-paa')||''}catch(e){return ''}}
+function ftvB64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function ftvPost(p,sti,b){return fetch(pushUrl()+'/k/'+encodeURIComponent(ftvTopic(p))+'/'+sti,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()})}
+/* Flytt det som alt er bestilt hos ntfy for personen over til tjenesten (samme sekvens-id og tid), og slett det hos ntfy.
+   Faste varsler som er slått av (f.eks. fabrikkrunden 18.12.2026), flyttes ikke — de slettes bare. */
+function ftvFlytt(p){var topic=ftvTopic(p);if(!topic)return Promise.resolve(0);var av={};
+  (Array.isArray(INNST.varsler)?INNST.varsler:Object.keys(INNST.varsler||{}).map(function(k){return INNST.varsler[k]})).forEach(function(v){if(v&&v.id&&v.aktiv===false)av[v.id]=1});
+  return fetch(NTFY_URL+encodeURIComponent(topic)+'/json?poll=1&sched=1',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){
+    var naa=Date.now()/1000,alle=txt.split('\n').filter(Boolean).map(function(l){try{return JSON.parse(l)}catch(e){return null}}).filter(function(m){return m&&m.event==='message'&&m.time>naa+20});
+    return alle.reduce(function(pr,m){return pr.then(function(n){var seq=m.sequence_id||m.id,mm=/^ft-\d{8}-(.+)-[a-z]+$/.exec(seq),slutt=!!(mm&&av[mm[1]]);
+      var del=function(){return fetch(NTFY_URL+encodeURIComponent(topic)+'/'+encodeURIComponent(seq),{method:'DELETE',cache:'no-store'}).catch(function(){})};
+      if(slutt)return del().then(function(){return n});
+      var u=pushUrl()+'/k/'+encodeURIComponent(topic)+'/'+encodeURIComponent(seq)+'?title='+encodeURIComponent(m.title||'Familieteamet')+'&delay='+m.time+(m.click?'&click='+encodeURIComponent(m.click):'')+(m.tags&&m.tags.length?'&tags='+encodeURIComponent(m.tags.join(',')):'')+'&priority='+(m.priority||4);
+      return fetch(u,{method:'POST',body:m.message||''}).then(function(r){if(!r.ok)return n;return del().then(function(){return n+1})}).catch(function(){return n})})},Promise.resolve(0));
+  }).catch(function(){return -1})}
+function ftvSlaPaa(){var p=valgt,st=ftvEl('ftv-status');if(!p||!ftvTopic(p)){st.textContent='Velg hvem du er øverst på tavla først.';return}
+  st.textContent='Spør om lov …';
+  Notification.requestPermission().then(function(x){if(x!=='granted')throw new Error('Varsler er ikke tillatt. Åpne Innstillinger → Varslinger → Familieteamet og slå på «Tillat varslinger».');
+    return Promise.all([navigator.serviceWorker.ready,fetch(pushUrl()+'/vapid').then(function(r){return r.json()})])})
+  .then(function(a){var reg=a[0];return reg.pushManager.getSubscription().then(function(sub){return sub||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ftvB64(a[1].key)})})})
+  .then(function(sub){return ftvPost(p,'abonner',{sub:sub.toJSON(),enhet:FTV_NAVN[p]+' · '+(/iPad/.test(navigator.userAgent)?'iPad':/iPhone/.test(navigator.userAgent)?'iPhone':'enhet')})})
+  .then(function(j){if(!j||!j.ok)throw new Error('Varseltjenesten svarte ikke riktig.');try{localStorage.setItem('ft-push-paa',p)}catch(e){}
+    var allerede=INNST.push&&INNST.push.paa&&INNST.push.paa[p];st.textContent=allerede?'På ✓':'Flytter de bestilte varslene fra ntfy …';
+    return (allerede?Promise.resolve(0):ftvFlytt(p)).then(function(n){return db.child('innstillinger/push/paa/'+p).set(true).then(function(){if(!INNST.push)INNST.push={};if(!INNST.push.paa)INNST.push.paa={};INNST.push.paa[p]=true;return n})})})
+  .then(function(n){st.textContent='På ✓ '+(n>0?n+' bestilte varsler er flyttet over. ':'')+'Et testvarsel kommer om et øyeblikk.';return ftvPost(p,'test',{url:appLenke(p)})})
+  .then(function(){tegnFtv()}).catch(function(e){st.textContent=String(e&&e.message||e)})}
+function ftvSlaAv(){var p=ftvPaaHer();try{localStorage.removeItem('ft-push-paa')}catch(e){}
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(sub&&p)ftvPost(p,'avmeld',{sub:{endpoint:sub.endpoint}}).catch(function(){});}).catch(function(){});
+  ftvEl('ftv-status').textContent='Av på denne telefonen. Varslene går til de andre telefonene dine — eller til ntfy hvis ingen tar imot.';tegnFtv()}
+function ftvSjekk(){var p=ftvPaaHer()||valgt,e=ftvEl('ftv-logg');e.hidden=false;e.textContent='Henter …';
+  function kl(t){var d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
+  ftvPost(p,'status',{}).then(function(j){var l=['Familieteamet '+VERSJON+' · '+(FTV_NAVN[p]||p)+' · telefoner: '+((j.telefoner||[]).join(', ')||'ingen')+' · planlagt: '+j.planlagt];
+    (j.neste||[]).slice(0,4).forEach(function(x){l.push('neste  '+kl(x.naar)+'  '+String(x.tittel||'').replace(/^Familieteamet\s*·\s*/,'')+': '+x.tekst)});
+    (j.logg||[]).slice(0,10).forEach(function(x){l.push(kl(x.t)+'  '+x.hva+(x.om?' om '+x.om:'')+(x.koder!==undefined?' → '+(x.koder||'ingen telefon')+(x.reserve?' (sendt via ntfy)':''):'')+(x.tekst?' «'+x.tekst+'»':''))});
+    e.textContent=l.join('\n')}).catch(function(){e.textContent='Fikk ikke kontakt med varseltjenesten.'})}
+function tegnFtv(){var w=ftvEl('ftv-wrap');if(!w)return;if(!pushUrl()){w.hidden=true;return}w.hidden=false;
+  var paa=ftvPaaHer(),k=ftvEl('ftv-knapp'),t=ftvEl('ftv-test'),sj=ftvEl('ftv-sjekk'),st=ftvEl('ftv-status');
+  if(!ftvStotte()){k.hidden=true;t.hidden=true;sj.hidden=true;if(!st.textContent)st.textContent='Åpne Familieteamet fra ikonet på Hjem-skjermen (ikke i Safari) for å slå på. Til da kommer varslene via ntfy.';return}
+  k.hidden=false;k.textContent=paa?'Slå av varsler på denne telefonen':'Slå på varsler for '+(FTV_NAVN[valgt]||'deg');k.onclick=paa?ftvSlaAv:ftvSlaPaa;
+  t.hidden=!paa;sj.hidden=!paa;sj.onclick=ftvSjekk;
+  t.onclick=function(){st.textContent='Sender …';ftvPost(paa,'test',{url:appLenke(paa)}).then(function(j){st.textContent=j&&j.ok?'Sendt ✓ Lås skjermen for å se det på klokka.':'Kom ikke fram.'}).catch(function(){st.textContent='Fikk ikke kontakt med varseltjenesten.'})};
+  if(!st.textContent)st.textContent=paa?'På ✓ for '+(FTV_NAVN[paa]||paa)+'.':'Av. Varslene kommer via ntfy til du slår dette på.'}
+function ftvOppstart(){ /* abonnementet kan forsvinne (iOS-oppdatering, appen lagt til på nytt) — meld det inn på nytt ved oppstart, eller si fra */
+  var p=ftvPaaHer();if(!p||!ftvStotte())return;
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){
+    if(!sub){try{localStorage.removeItem('ft-push-paa')}catch(e){}tegnFtv();return}
+    ftvPost(p,'abonner',{sub:sub.toJSON(),enhet:FTV_NAVN[p]+' · '+(/iPad/.test(navigator.userAgent)?'iPad':'iPhone')}).catch(function(){})}).catch(function(){})}
 function lesNtfy(x){ if(!x) return null; if(typeof x==='string') return {thor:x}; return x }
 function appLenke(person){ /* v1.21: lenka har både personen og familiekoden. Et varsel åpnes i Safari, som har et annet minne enn hjemskjerm-appen, så uten koden i lenka fikk Safari ingen delt lagring og viste gamle haker (Thor 14.10). Emnet er hemmelig, så koden er like godt vernet som før. */
   try{return location.origin+location.pathname+'?p='+encodeURIComponent(person||'alle')+(KODE?'&k='+encodeURIComponent(KODE):'')}catch(e){return ''}}
@@ -1926,15 +1993,15 @@ function ntpSvar(kode){ /* 0 = kom ikke fram */ var naa=Date.now(), feil=kode===
   else if(NTP.trinn&&kode<300){ NTP.trinn=0; NTP.til=0; ntpLagre(); ntpPaaNytt(2000); if(db) db.child('varsler/ntfystatus').set({ok:true,kode:kode,ts:naa,by:valgt||'familie'}).catch(function(){}); } }
 document.addEventListener('visibilitychange',function(){ if(!document.hidden&&NTP.trinn) ntpPaaNytt(Math.max(1500,NTP.til-Date.now()+1000)) });
 function ntfyPost(topic,tittel,tekst,tag,atUnix,prio,click,seq){ /* samme form som Livskraft v1.9 (verifisert på iPhone): spørring i adressen, teksten i kroppen. v1.33: seq = egen sekvens-id i stien — samme seq erstatter en planlagt melding, DELETE /<emne>/<seq> avbestiller den */
-  if(!topic||!window.fetch||!ntpLov()) return Promise.resolve(false);
-  var u=NTFY_URL+encodeURIComponent(topic)+(seq?'/'+seq:'')+'?title='+encodeURIComponent('Familieteamet · '+tittel)+'&tags='+encodeURIComponent(tag||'bell')+'&priority='+(prio||4)+(atUnix?'&delay='+atUnix:'')+(click?'&click='+encodeURIComponent(click):'');
-  try{return fetch(u,{method:'POST',body:tekst,keepalive:true}).then(function(r){ntpSvar(r.status);return r.ok}).catch(function(){ntpSvar(0);return false})}catch(e){return Promise.resolve(false)}
+  var push=!!pushPerson(topic); if(!topic||!window.fetch||(!push&&!ntpLov())) return Promise.resolve(false);
+  var u=nBase(topic)+encodeURIComponent(topic)+(seq?'/'+seq:'')+'?title='+encodeURIComponent('Familieteamet · '+tittel)+'&tags='+encodeURIComponent(tag||'bell')+'&priority='+(prio||4)+(atUnix?'&delay='+atUnix:'')+(click?'&click='+encodeURIComponent(click):'');
+  try{return fetch(u,{method:'POST',body:tekst,keepalive:true}).then(function(r){if(!push)ntpSvar(r.status);return r.ok}).catch(function(){if(!push)ntpSvar(0);return false})}catch(e){return Promise.resolve(false)}
 }
 /* v1.32 (Thor 17.10.2026): huskelapp-varsler kan avbestilles — ntfy gir en id for hver bestilt melding, den lagres i varsler/sendt, og flyttes, endres eller slettes lappen, slettes den gamle meldingen hos ntfy før den går av. */
 function ntfyPostId(topic,tittel,tekst,tag,atUnix,prio,click,seq){
-  if(!topic||!window.fetch||!ntpLov()) return Promise.resolve(null);
-  var u=NTFY_URL+encodeURIComponent(topic)+(seq?'/'+seq:'')+'?title='+encodeURIComponent('Familieteamet · '+tittel)+'&tags='+encodeURIComponent(tag||'bell')+'&priority='+(prio||4)+(atUnix?'&delay='+atUnix:'')+(click?'&click='+encodeURIComponent(click):'');
-  try{return fetch(u,{method:'POST',body:tekst,keepalive:true}).then(function(r){ntpSvar(r.status);if(!r.ok)return null;return r.json().then(function(j){return (j&&j.id)||'ok'}).catch(function(){return 'ok'})}).catch(function(){ntpSvar(0);return null})}catch(e){return Promise.resolve(null)}
+  var push=!!pushPerson(topic); if(!topic||!window.fetch||(!push&&!ntpLov())) return Promise.resolve(null);
+  var u=nBase(topic)+encodeURIComponent(topic)+(seq?'/'+seq:'')+'?title='+encodeURIComponent('Familieteamet · '+tittel)+'&tags='+encodeURIComponent(tag||'bell')+'&priority='+(prio||4)+(atUnix?'&delay='+atUnix:'')+(click?'&click='+encodeURIComponent(click):'');
+  try{return fetch(u,{method:'POST',body:tekst,keepalive:true}).then(function(r){if(!push)ntpSvar(r.status);if(!r.ok)return null;return r.json().then(function(j){return (j&&j.id)||'ok'}).catch(function(){return 'ok'})}).catch(function(){if(!push)ntpSvar(0);return null})}catch(e){return Promise.resolve(null)}
 }
 /* v1.37 (Thor 18.10.2026): plenklipp-lappen ble flyttet, men varselet gikk likevel. Avbestilling går nå som GET /<emne>/<id>/delete — en enkel
    forespørsel uten CORS-preflight (DELETE med keepalive feiler stille i Safari) — og svarer om den lyktes, så posten i varsler/sendt bare fjernes når meldingen er borte. */
@@ -1943,12 +2010,13 @@ function ntfyAvbestill(topic,id,viktig){if(!topic||!id||id==='ok'||!window.fetch
    og fjernet posten i varsler/sendt uten at noen sjekket at meldingen faktisk var avbestilt hos ntfy. Nå: DELETE /<emne>/<seq> (ntfy sin dokumenterte vei,
    uten keepalive så Safari tar preflighten), GET /delete bare som reserve når DELETE ikke kommer fram, og bare et 2xx-svar teller som avbestilt.
    I tillegg rydder sveipMinn() bort ethvert planlagt lapp-varsel hos ntfy som ikke lenger stemmer med tavla, uansett hvem som flyttet lappen. */
-function ntfyDel(topic,seq,viktig){ if(!ntpLov(viktig)) return Promise.resolve(false); var u=NTFY_URL+encodeURIComponent(topic)+'/'+encodeURIComponent(seq);
-  try{ return fetch(u,{method:'DELETE',cache:'no-store'}).then(function(r){ntpSvar(r.status);return r.ok}).catch(function(){
-      return fetch(u+'/delete',{cache:'no-store'}).then(function(r){ntpSvar(r.status);return r.ok}).catch(function(){ntpSvar(0);return false}); }); }catch(e){return Promise.resolve(false)} }
+function ntfyDel(topic,seq,viktig){ var push=!!pushPerson(topic); if(!push&&!ntpLov(viktig)) return Promise.resolve(false); var u=nBase(topic)+encodeURIComponent(topic)+'/'+encodeURIComponent(seq);
+  var sv=function(k){if(!push)ntpSvar(k)};
+  try{ return fetch(u,{method:'DELETE',cache:'no-store'}).then(function(r){sv(r.status);return r.ok}).catch(function(){
+      return fetch(u+'/delete',{cache:'no-store'}).then(function(r){sv(r.status);return r.ok}).catch(function(){sv(0);return false}); }); }catch(e){return Promise.resolve(false)} }
 /* v1.37: lapper bestilt før v1.32 har ingen lagret id. Da letes meldingen opp blant de planlagte hos ntfy (samme dato, tittelen Huskelapp, samme tekst eller klokkeslett) og slettes på meldings-id. null = fikk ikke lest lista. */
 function ntfyFinnLapp(topic,dato,tekst,tid){if(!topic||!window.fetch)return Promise.resolve([]);var naa=Date.now();
-  return fetch(NTFY_URL+encodeURIComponent(topic)+'/json?poll=1&sched=1',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){
+  return fetch(nBase(topic)+encodeURIComponent(topic)+'/json?poll=1&sched=1',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){
     return txt.split('\n').filter(Boolean).map(function(l){try{return JSON.parse(l)}catch(e){return null}}).filter(function(m){
       if(!m||m.event!=='message'||m.time*1000<=naa||String(m.title||'').indexOf('Familieteamet · Huskelapp')!==0) return false;
       var tm=new Date(m.time*1000), hm=('0'+tm.getHours()).slice(-2)+':'+('0'+tm.getMinutes()).slice(-2);
@@ -2045,7 +2113,7 @@ function flyttGamleKveld(){
     var n=lesNtfy(INNST.ntfy)||{}, naa=new Date();
     var liste=(Array.isArray(INNST.varsler)?INNST.varsler:Object.keys(INNST.varsler).map(function(k){return INNST.varsler[k]})).filter(function(v){return v&&v.stopp&&v.id&&v.tid});
     var jobber=Object.keys(n).filter(function(p){return n[p]}).map(function(p){
-      return fetch(NTFY_URL+encodeURIComponent(n[p])+'/json?poll=1&sched=1',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){
+      return fetch(nBase(n[p])+encodeURIComponent(n[p])+'/json?poll=1&sched=1',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){
         var alle=txt.split('\n').filter(Boolean).map(function(l){try{return JSON.parse(l)}catch(e){return null}}).filter(function(m){return m&&m.event==='message'&&m.time*1000>naa.getTime()+60000});
         return Promise.all(alle.map(function(m){
           if(m.sequence_id&&m.sequence_id!==m.id) return null; /* har allerede sekvens-id */
@@ -2120,7 +2188,7 @@ function sveipMinn(){
   if(!db||!OPPG_LASTET||!UKER_LASTET||!FRAV_LASTET||!window.fetch) return; var naaMs=Date.now(); if(naaMs-SVEIP_SIST<45000) return; SVEIP_SIST=naaMs;
   var nt=lesNtfy(INNST.ntfy)||{};
   Object.keys(nt).filter(function(p){return nt[p]}).forEach(function(p){ var topic=nt[p];
-    fetch(NTFY_URL+encodeURIComponent(topic)+'/json?poll=1&sched=1',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){
+    fetch(nBase(topic)+encodeURIComponent(topic)+'/json?poll=1&sched=1',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){
       var slettet={};
       txt.split('\n').filter(Boolean).forEach(function(l){ var m; try{m=JSON.parse(l)}catch(e){return}
         if(!m||m.event!=='message'||!m.sequence_id||m.time*1000<=Date.now()+60000) return;
@@ -3286,7 +3354,7 @@ function slaaSammenOppg(liste){
     db.child('dyner').on('value',function(snap){DYNER=snap.val()||{};synkTurOppg();tegn()});
     db.child('pakk').on('value',function(snap){PAKK=snap.val()||{};tegnPakk()});
     db.child('fravaer').on('value',function(snap){FRAVAER=snap.val()||{};FRAV_LASTET=true;setTimeout(planleggBackup,0);try{localStorage.setItem('ft-fravaer',JSON.stringify(FRAVAER))}catch(e){};tegn();planleggVarsler();ryddMinn()}); /* v1.39: nytt fravær kan avbestille lapp-varsler */
-    db.child('innstillinger').on('value',function(snap){var x=snap.val();if(x){if(x.prosent)INNST.prosent=x.prosent;if(x.plan)INNST.plan=Object.assign({},INNST.plan||{},x.plan);if(x.trapp&&x.trapp.length)INNST.trapp=x.trapp;if(x.ferie)INNST.ferie=x.ferie;if(x.backupDag!==undefined)INNST.backupDag=x.backupDag;if(x.backupDagBil!==undefined)INNST.backupDagBil=x.backupDagBil;/* v1.57: backupdagene styres fra banken */INNST.ntfy=lesNtfy(x.ntfy);if(x.varsler)INNST.varsler=x.varsler;INNST.godskrevet=x.godskrevet||null;tegn();planleggVarsler()}});
+    db.child('innstillinger').on('value',function(snap){var x=snap.val();if(x){if(x.prosent)INNST.prosent=x.prosent;if(x.plan)INNST.plan=Object.assign({},INNST.plan||{},x.plan);if(x.trapp&&x.trapp.length)INNST.trapp=x.trapp;if(x.ferie)INNST.ferie=x.ferie;if(x.backupDag!==undefined)INNST.backupDag=x.backupDag;if(x.backupDagBil!==undefined)INNST.backupDagBil=x.backupDagBil;/* v1.57: backupdagene styres fra banken */INNST.ntfy=lesNtfy(x.ntfy);INNST.push=x.push||null;/* v1.103.0 */if(x.varsler)INNST.varsler=x.varsler;INNST.godskrevet=x.godskrevet||null;tegn();try{tegnFtv();if(!FTV_START){FTV_START=1;ftvOppstart()}}catch(e){}planleggVarsler()}});
     var LOKALT_FOER=JSON.parse(JSON.stringify(UKER)), foersteSnap=true;
     db.child('uker').on('value',function(snap){
       var v=snap.val()||{}; var n=0;

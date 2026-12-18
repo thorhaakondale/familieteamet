@@ -13,7 +13,7 @@ function cors(req, env) {
   const lov = (env.ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
   return {
     'Access-Control-Allow-Origin': lov.includes(o) ? o : lov[0] || '*',
-    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -45,6 +45,38 @@ export default {
         return svar({ key: offentligNokkel(JSON.parse(env.VAPID_JWK)) }, 200, h);
       }
       if (req.method === 'GET' && url.pathname === '/helse') return svar({ ok: true }, 200, h);
+      // Familieteamet: ntfy-lik kanal per person (/k/<emne>[/<seq>]) — samme spørring som ntfy, så appen bare bytter adresse.
+      const km = /^\/k\/([A-Za-z0-9_-]{8,64})(?:\/([A-Za-z0-9_-]{1,64}))?(?:\/(json|delete|abonner|status|test|avmeld))?$/.exec(url.pathname);
+      if (km) {
+        let [, kanal, seq, ekstra] = km;
+        if (!ekstra && ['json', 'abonner', 'status', 'test', 'avmeld', 'delete'].includes(seq)) { ekstra = seq; seq = undefined; }
+        const ks = env.KANAL.get(env.KANAL.idFromName(kanal));
+        await ks.settNavn(kanal);
+        if (req.method === 'GET' && ekstra === 'json' && !seq) return new Response(await ks.liste(), { status: 200, headers: { 'Content-Type': 'application/x-ndjson', ...h } });
+        if ((req.method === 'DELETE' && !ekstra) || (req.method === 'GET' && ekstra === 'delete')) {
+          if (!seq) return svar({ feil: 'seq' }, 400, h);
+          return svar(await ks.slett(seq), 200, h);
+        }
+        if (req.method === 'POST' && ekstra === 'abonner') {
+          const b = await req.json().catch(() => null);
+          if (!b || !gyldigSub(b.sub, env)) return svar({ feil: 'sub' }, 400, h);
+          return svar(await ks.abonner(b.sub, kort(b.enhet, 40)), 200, h);
+        }
+        if (req.method === 'POST' && ekstra === 'avmeld') { const b = await req.json().catch(() => ({})); return svar(await ks.avmeld(b && b.sub && b.sub.endpoint), 200, h); }
+        if (req.method === 'POST' && ekstra === 'status') return svar(await ks.status(), 200, h);
+        if (req.method === 'POST' && ekstra === 'test') { const b = await req.json().catch(() => ({})); return svar(await ks.sendNa({ tittel: 'Familieteamet', tekst: kort(b.tekst || 'Testvarsel fra Familieteamet. Trykk på meg — da åpnes Familieteamet.', 200), url: gyldigUrl(b.url, env) ? b.url : '' }), 200, h); }
+        if (req.method === 'POST' && !ekstra) {
+          const tekst = kort(await req.text(), 400);
+          const q = url.searchParams;
+          let naar = 0; const d = q.get('delay') || q.get('at') || '';
+          if (/^\d{9,11}$/.test(d)) naar = Number(d) * 1000; else if (/^\d+s$/.test(d)) naar = Date.now() + parseInt(d) * 1000; else if (/^\d+m$/.test(d)) naar = Date.now() + parseInt(d) * 60000;
+          if (naar && naar > Date.now() + 30 * 86400000) return svar({ feil: 'for langt fram' }, 400, h);
+          const click = q.get('click') || '';
+          const m = { tittel: kort(q.get('title') || 'Familieteamet', 120), tekst, url: gyldigUrl(click, env) ? click : '', tags: kort(q.get('tags'), 60), prio: Number(q.get('priority') || 3) };
+          return svar(await ks.legg(seq || '', naar, m), 200, h);
+        }
+        return svar({ feil: 'ukjent' }, 404, h);
+      }
       if (req.method !== 'POST') return svar({ feil: 'ukjent' }, 404, h);
       const b = await req.json().catch(() => null);
       if (!b || !gyldigDev(b.dev)) return svar({ feil: 'dev' }, 400, h);
@@ -121,5 +153,102 @@ export class Enhet extends DurableObject {
     await this.ctx.storage.delete('jobb');
     const r = await this.sendNa(jobb);
     if (!r.ok && r.status >= 500) throw new Error('push ' + r.status); // 5xx: Cloudflare prøver alarmen på nytt (2 s, 4 s …)
+  }
+}
+
+
+/* ---------- Kanal: Familieteamet (en per person, nøkkel = personens hemmelige emne) ----------
+   Holder alle planlagte varsler for personen (seq → melding), alle telefonene som har slått på varsler,
+   og én alarm for det neste varselet. Har kanalen ingen telefoner når et varsel skal ut, sendes det til ntfy
+   i stedet — så et varsel går aldri tapt i overgangen. */
+const PREFIKS = /^Familieteamet\s*·\s*/;
+const EMOJI = { white_check_mark: '✅', bell: '🔔', alarm_clock: '⏰', spiral_calendar: '🗓️', fork_and_knife: '🍴', snowflake: '❄️', warning: '⚠️', tada: '🎉', house: '🏠', broom: '🧹' };
+export class Kanal extends DurableObject {
+  async logg(hva, data) {
+    const l = (await this.ctx.storage.get('logg')) || [];
+    l.unshift({ t: Date.now(), hva, ...(data || {}) });
+    await this.ctx.storage.put('logg', l.slice(0, 20));
+  }
+  async settNavn(k) { if ((await this.ctx.storage.get('kanal')) !== k) await this.ctx.storage.put('kanal', k); }
+  async abonner(sub, enhet) {
+    const subs = (await this.ctx.storage.get('subs')) || {};
+    subs[sub.endpoint] = { sub, enhet: enhet || '', ts: Date.now() };
+    await this.ctx.storage.put('subs', subs);
+    await this.logg('abonner', { enhet: enhet || '', antall: Object.keys(subs).length });
+    return { ok: true, antall: Object.keys(subs).length };
+  }
+  async avmeld(endpoint) {
+    const subs = (await this.ctx.storage.get('subs')) || {};
+    if (endpoint) delete subs[endpoint];
+    await this.ctx.storage.put('subs', subs);
+    return { ok: true, antall: Object.keys(subs).length };
+  }
+  async neste() {
+    const alle = await this.ctx.storage.list({ prefix: 'm:' });
+    let min = 0;
+    for (const v of alle.values()) if (v.naar && (!min || v.naar < min)) min = v.naar;
+    if (min) await this.ctx.storage.setAlarm(Math.max(min, Date.now() + 50)); else await this.ctx.storage.deleteAlarm();
+  }
+  async legg(seq, naar, m) {
+    const id = seq || crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    if (!naar || naar <= Date.now() + 1000) { const r = await this.sendNa(m); return { id, sequence_id: id, time: Math.floor(Date.now() / 1000), event: 'message', ...r }; }
+    await this.ctx.storage.put('m:' + id, { id, naar, ...m });
+    await this.neste();
+    await this.logg('plan', { id: id.slice(0, 24), om: Math.round((naar - Date.now()) / 60000) + ' min' });
+    return { id, sequence_id: id, time: Math.floor(naar / 1000), event: 'message' };
+  }
+  async slett(seq) {
+    const fantes = !!(await this.ctx.storage.get('m:' + seq));
+    await this.ctx.storage.delete('m:' + seq);
+    await this.neste();
+    await this.logg('avlys', { id: seq.slice(0, 24), fantes });
+    return { ok: true, id: seq, fantes };
+  }
+  async liste() {
+    const alle = await this.ctx.storage.list({ prefix: 'm:' });
+    const ut = [];
+    for (const v of alle.values()) if (v.naar) ut.push(JSON.stringify({ id: v.id, sequence_id: v.id, event: 'message', time: Math.floor(v.naar / 1000), title: v.tittel, message: v.tekst, click: v.url || undefined }));
+    return ut.join('\n') + (ut.length ? '\n' : '');
+  }
+  async status() {
+    const subs = (await this.ctx.storage.get('subs')) || {};
+    const alle = await this.ctx.storage.list({ prefix: 'm:' });
+    const plan = [...alle.values()].sort((a, b) => a.naar - b.naar).slice(0, 8).map(v => ({ naar: v.naar, tittel: v.tittel, tekst: (v.tekst || '').slice(0, 60) }));
+    return { telefoner: Object.values(subs).map(s => s.enhet || '?'), planlagt: alle.size, neste: plan, alarm: await this.ctx.storage.getAlarm(), logg: (await this.ctx.storage.get('logg')) || [] };
+  }
+  async sendNa(m) {
+    const subs = (await this.ctx.storage.get('subs')) || {};
+    const tittel = String(m.tittel || 'Familieteamet').replace(PREFIKS, '') || 'Familieteamet';
+    const emoji = (m.tags || '').split(',').map(t => EMOJI[t.trim()]).filter(Boolean)[0];
+    const data = { web_push: 8030, notification: { title: tittel, body: (emoji ? emoji + ' ' : '') + (m.tekst || ''), navigate: m.url || this.env.FT_URL || this.env.VAPID_SUB, tag: 'ft-' + (m.id || Date.now()), silent: false, lang: 'nb' } };
+    const jwk = JSON.parse(this.env.VAPID_JWK);
+    let levert = 0; const svarkoder = [];
+    for (const [ep, s] of Object.entries(subs)) {
+      let r; try { r = await sendPush(s.sub, data, jwk, this.env.VAPID_SUB, { ttl: 600 }); } catch (e) { r = { status: 0, tekst: String(e).slice(0, 80) }; }
+      svarkoder.push(r.status);
+      if (r.status >= 200 && r.status < 300) levert++;
+      if (r.status === 404 || r.status === 410) delete subs[ep];
+    }
+    await this.ctx.storage.put('subs', subs);
+    let reserve = false;
+    if (!levert) { // ingen telefon tok imot — send via ntfy som før, så ingenting går tapt
+      try {
+        const kanal = await this.ctx.storage.get('kanal');
+        if (kanal) {
+          const u = (this.env.NTFY_URL || 'https://ntfy.sh/') + encodeURIComponent(kanal) + '?title=' + encodeURIComponent(m.tittel || 'Familieteamet') + (m.tags ? '&tags=' + encodeURIComponent(m.tags) : '') + '&priority=' + (m.prio || 4) + (m.url ? '&click=' + encodeURIComponent(m.url) : '');
+          const r = await fetch(u, { method: 'POST', body: m.tekst || '' });
+          reserve = r.ok;
+        }
+      } catch (e) {}
+    }
+    await this.logg('sendt', { koder: svarkoder.join(','), levert, reserve: reserve || undefined, tekst: (m.tekst || '').slice(0, 40) });
+    return { ok: levert > 0 || reserve, levert, reserve };
+  }
+  async alarm() {
+    const alle = await this.ctx.storage.list({ prefix: 'm:' });
+    const naa = Date.now() + 1500;
+    await this.logg('alarm', { klare: [...alle.values()].filter(v => v.naar <= naa).length });
+    for (const [k, v] of alle) if (v.naar <= naa) { await this.ctx.storage.delete(k); await this.sendNa(v); }
+    await this.neste();
   }
 }

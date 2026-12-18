@@ -5,7 +5,8 @@
   "description": "Egen push-tjeneste for Livskraft og Familieteamet (Cloudflare Worker + Durable Object + Web Push).",
   "scripts": {
     "test:rfc": "node test/rfc8291.mjs",
-    "test:e2e": "node test/e2e.mjs"
+    "test:e2e": "node test/e2e.mjs",
+    "test:kanal": "node test/kanal.mjs"
   },
   "devDependencies": {
     "wrangler": "4.166.0"

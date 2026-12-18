@@ -6,11 +6,20 @@ workers_dev = true
 [vars]
 ORIGINS = "https://thorhaakondale.github.io"
 VAPID_SUB = "https://thorhaakondale.github.io/familieteamet/"
+FT_URL = "https://thorhaakondale.github.io/familieteamet/"
 
 [[durable_objects.bindings]]
 name = "ENHET"
 class_name = "Enhet"
 
+[[durable_objects.bindings]]
+name = "KANAL"
+class_name = "Kanal"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Enhet"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Kanal"]
