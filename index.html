@@ -239,7 +239,7 @@ body.side-laast{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .tile .tmain .tx{cursor:pointer}.tile .tmain .chk,.tile .tmain .ik{cursor:pointer}.tile .tmain{padding-left:11px}
 .chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:0 0 24px;display:grid;place-items:center;font-size:0.875rem;color:#fff;background:var(--card)}
 #lastestripe{position:fixed;top:0;left:0;right:0;height:3px;z-index:999;background:linear-gradient(90deg,transparent,var(--ok),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:laster 1s linear infinite;transition:opacity .3s}#lastestripe.ferdig{opacity:0}@keyframes laster{from{background-position:-40% 0}to{background-position:140% 0}}
-#nyversjon{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:998;border:0;border-radius:999px;padding:10px 16px;background:var(--ok);color:#fff;font-weight:700;font-size:0.875rem;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#nyversjon{position:fixed;top:calc(8px + env(safe-area-inset-top));right:12px;width:18px;height:18px;z-index:998;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--ok);animation:snurr .8s linear infinite;pointer-events:none}@keyframes snurr{to{transform:rotate(360deg)}}
 .tile.done .chk{background:var(--ok);border-color:var(--ok);animation:pop .25s ease-out}
 .tile.haker{background:var(--okbg,#e7f6ec);border-color:var(--ok);transition:background .15s}.tile.haker .tx{text-decoration:line-through;text-decoration-color:var(--ok)}
 .tile.kollaps{height:0!important;min-height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0;overflow:hidden;transition:height .24s ease-in,opacity .2s ease-in,margin .24s,padding .24s}
@@ -883,7 +883,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=1108b"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=1108c"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>
 if('scrollRestoration' in history) history.scrollRestoration='manual';
@@ -894,8 +894,14 @@ opp();document.addEventListener('DOMContentLoaded',opp);window.addEventListener(
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})
   /* v1.108.0: appen åpnes fra lageret; kommer det en ny versjon i bakgrunnen, lastes den inn med en gang hvis du ikke har begynt å trykke, ellers vises en liten knapp */
   var BERORT=false; ['pointerdown','keydown'].forEach(function(t){addEventListener(t,function(){BERORT=true},{once:true,capture:true})});
+  /* v1.108.1 (Thor 18.12.2026): ingen knapp — oppdateringen skjer av seg selv. Har du begynt å trykke, vises et lite snurrehjul, og siden lastes
+     inn når du har latt den være i 3 sekunder uten åpent ark, eller neste gang appen legges bort. */
+  var SIST_TRYKK=0; ['pointerdown','keydown','input'].forEach(function(t){addEventListener(t,function(){SIST_TRYKK=Date.now()},{capture:true,passive:true})});
+  function arkApent(){ return !!document.querySelector('dialog[open]')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); }
   navigator.serviceWorker.addEventListener('message',function(e){ if(!e.data||e.data.type!=='ny-versjon') return; if(!BERORT&&performance.now()<6000){location.reload();return}
-    if(document.getElementById('nyversjon')) return; var b=document.createElement('button'); b.id='nyversjon'; b.type='button'; b.textContent='↻ Ny versjon — trykk for å oppdatere'; b.onclick=function(){location.reload()}; document.body.appendChild(b); });
+    if(document.getElementById('nyversjon')) return; var sn=document.createElement('div'); sn.id='nyversjon'; sn.setAttribute('aria-label','Oppdaterer appen'); document.body.appendChild(sn);
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') location.reload() });
+    var iv=setInterval(function(){ if(Date.now()-SIST_TRYKK>3000&&!arkApent()){ clearInterval(iv); location.reload() } },500); });
 }
 /* v1.108.0: tynn stripe øverst til dataene fra databasen er hentet — det du ser fram til da, er siste lagrede versjon */
 (function(){ var l=document.getElementById('lastestripe'); if(!l) return; var t0=Date.now(); var iv=setInterval(function(){ if((typeof OPPG_LASTET!=='undefined'&&OPPG_LASTET&&UKER_LASTET)||Date.now()-t0>10000){ l.classList.add('ferdig'); clearInterval(iv); setTimeout(function(){l.remove()},400) } },120); })();
