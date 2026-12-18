@@ -232,7 +232,8 @@ export class Kanal extends DurableObject {
     const subs = (await this.ctx.storage.get('subs')) || {};
     const tittel = String(m.tittel || 'Familieteamet').replace(PREFIKS, '') || 'Familieteamet';
     const emoji = (m.tags || '').split(',').map(t => EMOJI[t.trim()]).filter(Boolean)[0];
-    const data = { web_push: 8030, notification: { title: tittel, body: (emoji ? emoji + ' ' : '') + (m.tekst || ''), navigate: m.url || this.env.FT_URL || this.env.VAPID_SUB, tag: 'ft-' + (m.id || Date.now()), silent: false, lang: 'nb' } };
+    const harEmoji = /^[\u2190-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(tittel); // v1.109: ikonet står foran overskriften, ikke teksten
+    const data = { web_push: 8030, notification: { title: (emoji && !harEmoji ? emoji + ' ' : '') + tittel, body: (m.tekst || ''), navigate: m.url || this.env.FT_URL || this.env.VAPID_SUB, tag: 'ft-' + (m.id || Date.now()), silent: false, lang: 'nb' } };
     const jwk = JSON.parse(this.env.VAPID_JWK);
     let levert = 0; const svarkoder = [];
     for (const [ep, s] of Object.entries(subs)) {
