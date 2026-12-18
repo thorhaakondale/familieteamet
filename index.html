@@ -239,10 +239,11 @@ body.side-laast{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .tile .tmain .tx{cursor:pointer}.tile .tmain .chk,.tile .tmain .ik{cursor:pointer}.tile .tmain{padding-left:11px}
 .chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:0 0 24px;display:grid;place-items:center;font-size:0.875rem;color:#fff;background:var(--card)}
 .tile.done .chk{background:var(--ok);border-color:var(--ok);animation:pop .25s ease-out}
-.tile.haker{animation:hakUt .4s ease-out .1s both}.tile.haker .tx{text-decoration:line-through;text-decoration-color:var(--ok)}
-@keyframes hakUt{to{opacity:.5;transform:translateX(4px) scale(.985)}}
+.tile.haker{background:var(--okbg,#e7f6ec);border-color:var(--ok);transition:background .15s}.tile.haker .tx{text-decoration:line-through;text-decoration-color:var(--ok)}
+.tile.kollaps{height:0!important;min-height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0;overflow:hidden;transition:height .24s ease-in,opacity .2s ease-in,margin .24s,padding .24s}
+#ferdigstripe summary.puls{animation:puls .7s ease-out}@keyframes puls{0%{background:var(--okbg,#e7f6ec);transform:scale(1.03)}100%{background:transparent;transform:none}}
 .tile .tmain{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tile .tmain:active .chk{transform:scale(.9)}
-@media (prefers-reduced-motion:reduce){.tile.haker,.tile.done .chk{animation:none}}
+@media (prefers-reduced-motion:reduce){.tile.kollaps,.tile.done .chk,#ferdigstripe summary.puls{animation:none;transition:none}}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 .tom{color:var(--muted);font-size:0.875rem;padding:6px 0}
 .dagbar{height:12px;border-radius:999px;background:var(--line2);overflow:hidden;margin:4px 0 2px}
@@ -881,7 +882,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.106.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.107.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1844,11 +1845,14 @@ function mdTag(o,dato){if(!o.veksle)return '';var m=modus(o,dato);return ' <span
 var PENDING={}; /* slot -> {key,val,ts} — egne trykk som ikke er bekreftet av delt lagring ennå */
 /* v1.105.0 (Thor 18.12.2026): haken skal kjennes og synes før raden forsvinner. Haken vises straks (pop og fade), telefonen gir et lite dunk,
    og først etter animasjonen tegnes dagens liste på nytt. Resten av siden tegnes når telefonen har ledig tid. */
-var HAK_MS=420, TEGN_T=null, IDAG_T=null;
-function tegnSnart(){ clearTimeout(TEGN_T); TEGN_T=setTimeout(function(){ (window.requestIdleCallback||function(f){setTimeout(f,0)})(function(){ try{tegn()}catch(e){} }) },500); }
-function tegnEtterHak(){ clearTimeout(IDAG_T); IDAG_T=setTimeout(function(){ try{tegnIdag()}catch(e){} tegnSnart(); },HAK_MS); }
+var HAK_MS=560, TEGN_T=null, IDAG_T=null;
+function tegnSnart(){ clearTimeout(TEGN_T); TEGN_T=setTimeout(function(){ (window.requestIdleCallback||function(f){setTimeout(f,0)})(function(){ try{tegnResten()}catch(e){console.error(e)} },{timeout:1500}) },350); }
+function tegnEtterHak(){ clearTimeout(IDAG_T); IDAG_T=setTimeout(function(){ try{tegnIdag();var fs=document.querySelector('#ferdigstripe summary');if(fs&&HAKET_NAA){fs.classList.remove('puls');void fs.offsetWidth;fs.classList.add('puls')}HAKET_NAA=false}catch(e){} tegnSnart(); },HAK_MS); }
+var HAKET_NAA=false;
 var HAP=null; function haptikk(){ try{ if(navigator.vibrate&&navigator.vibrate(12)) return; if(!HAP){ HAP=document.createElement('label'); HAP.setAttribute('aria-hidden','true'); HAP.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none'; var i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); i.tabIndex=-1; HAP.appendChild(i); document.body.appendChild(HAP); } HAP.click(); }catch(e){} } /* iOS 18+: et trykk på en «switch» gir haptikk */
-function hakFeedback(el,paa){ haptikk(); var t=el&&el.closest?el.closest('.tile'):null; if(!t) return; t.classList.toggle('done',paa); if(paa){ t.classList.remove('haker'); void t.offsetWidth; t.classList.add('haker') } else t.classList.remove('haker'); }
+function hakFeedback(el,paa){ haptikk(); var t=el&&el.closest?el.closest('.tile'):null; if(!t) return; t.classList.toggle('done',paa); t.classList.remove('haker','kollaps'); t.style.height='';
+  if(!paa||t.closest('.kompakt')) return; HAKET_NAA=true; void t.offsetWidth; t.classList.add('haker'); /* grønn hake og strek med en gang */
+  setTimeout(function(){ if(!t.isConnected||!t.classList.contains('haker')) return; t.style.height=t.offsetHeight+'px'; void t.offsetWidth; t.classList.add('kollaps'); },300); } /* så klapper raden sammen, og «Fullført i dag» blinker */
 function toggle(key,slot,person){
   if(!erGjortFT(key,slot)&&lkType(slot,key)){toast('Logget i Livskraft ✓ — endres der');return}
   var u=ukeDoc(key); var naaGjort=!u.gjort[slot];
@@ -2568,7 +2572,7 @@ function tegnAjour(){
 /* seksjonene kan trekkes sammen; husk per enhet (Thor 13.10) */
 var SEK_STD={slik:1,historikk:1,aaret:1,bank:1,uka:0,lag:0,idag:0,pakk:1,ajour:0,penger:1};
 function SEK_INN(id,std){ try{var v=localStorage.getItem('ft-sek-'+id); if(v!==null) return v==='1'}catch(e){} return std===undefined?!!SEK_STD[id]:!!std }
-document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('.card>h2'); if(!h) return; var c=h.parentNode; if(!c.id||c.id==='idag') return; var inn=!c.classList.contains('inn'); c.classList.toggle('inn',inn); try{localStorage.setItem('ft-sek-'+c.id,inn?'1':'0')}catch(err){} });
+document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('.card>h2'); if(!h) return; var c=h.parentNode; if(!c.id||c.id==='idag') return; var inn=!c.classList.contains('inn'); c.classList.toggle('inn',inn); if(!inn&&c.id==='bank'&&BANK_SKITTEN){BANK_SKITTEN=false;try{tegnBank()}catch(er){}} try{localStorage.setItem('ft-sek-'+c.id,inn?'1':'0')}catch(err){} });
 (function(){ document.querySelectorAll('section.card[id]').forEach(function(c){ if(c.id==='idag'||c.id==='pakk') return; c.classList.toggle('inn',c.id==='bank'?true:SEK_INN(c.id)); }); })(); /* v1.103.2: Oppgavebanken starter alltid lukket */
 
 /* ---------- tegning ---------- */
@@ -3233,7 +3237,13 @@ function fokusSync(){ clearTimeout(FOKUS_T); FOKUS_T=setTimeout(function(){ try{
     fetch(String(x.url).replace(/\/$/,'')+'/k/'+encodeURIComponent(n[p])+'/fokus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({les:les,data:data})})
       .then(function(r){ if(r.ok) try{localStorage.setItem(lk,JSON.stringify({sig:sig,t:Date.now()}))}catch(e){} }).catch(function(){});
   }); }catch(e){} },3000); }
-function tegn(){tegnMidlenke();tegnHvem();tegnIdag();tegnLag();tegnUke();tegnSlik();tegnVedl();tegnHist();tegnBank();fyllInnst();tegnNyRask();tegnPakk();tegnPenger();tegnAjour();try{fokusSync()}catch(e){}}
+/* v1.107.0 (Thor 18.12.2026): appen hang ved åpning — hver databaselytter (10+) tegnet hele siden på nytt (ca. 0,4 s hver på en mobil).
+   Nå samles alle kall i samme øyeblikk til én tegning: dagens liste først (det du skal trykke på), resten av siden når telefonen har ledig tid,
+   og Oppgavebanken bare når den er åpen. tegnAlt() tegner alt med en gang der noe trenger det. */
+var TEGN_RAF=0, BANK_SKITTEN=false;
+function tegnAlt(){tegnMidlenke();tegnHvem();tegnIdag();tegnResten()}
+function tegnResten(){tegnLag();tegnUke();tegnSlik();tegnVedl();tegnHist();var bk=document.getElementById('bank');if(bk&&bk.classList.contains('inn')&&!document.getElementById('ny-wrap').open){BANK_SKITTEN=true}else{BANK_SKITTEN=false;tegnBank()}fyllInnst();tegnNyRask();tegnPakk();tegnPenger();tegnAjour();try{fokusSync()}catch(e){}}
+function tegn(){ if(TEGN_RAF) return; TEGN_RAF=(window.requestAnimationFrame||function(f){return setTimeout(f,16)})(function(){ TEGN_RAF=0; try{tegnMidlenke();tegnHvem();tegnIdag()}catch(e){console.error(e)} tegnSnart(); }); }
 document.getElementById('uke-forrige').onclick=function(){visUke=addDays(visUke,-7);tegnUke()};
 document.getElementById('uke-neste').onclick=function(){visUke=addDays(visUke,7);tegnUke()};
 document.getElementById('uke-naa').onclick=function(){visUke=mandag(NAA);tegnUke()};
