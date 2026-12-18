@@ -51,7 +51,10 @@ jobs:
           [ -n "$T" ] || T=$(printf '%s' "$RAA_TOKEN" | tr -d '[:space:]"' | sed 's/^Bearer//')
           export CLOUDFLARE_API_TOKEN="$T"
           export CLOUDFLARE_ACCOUNT_ID=$(printf '%s' "$RAA_KONTO" | tr -cd '0-9a-f')
-          echo "Tokenlengde ${#T}, konto-id-lengde ${#CLOUDFLARE_ACCOUNT_ID} (skal være 32)"
+          FORM_T=$(printf '%s' "$RAA_TOKEN" | grep -qE '^cf[a-z]*_' && echo cf-prefiks || (printf '%s' "$RAA_TOKEN" | grep -qE '^[0-9a-f]{32}$' && echo ser-ut-som-konto-id || echo annet))
+          FORM_K=$(printf '%s' "$RAA_KONTO" | grep -qE '^[0-9a-f]{32}$' && echo 32-hex || (printf '%s' "$RAA_KONTO" | grep -qE 'cf[a-z]*_' && echo ser-ut-som-token || echo annet))
+          INFO="token: råt ${#RAA_TOKEN} tegn, renset ${#T}, form $FORM_T · konto-id: råt ${#RAA_KONTO} tegn, renset ${#CLOUDFLARE_ACCOUNT_ID}, form $FORM_K"
+          echo "::notice title=Hemmelighetene (bare lengde og form)::$INFO"
           set -o pipefail
           npx wrangler deploy 2>&1 | tee /tmp/deploy.log || { echo "::error title=Utrulling feilet::$(grep -vE '^\s*$' /tmp/deploy.log | tail -n 12 | tr '\n' ' ' | cut -c1-900)"; exit 1; }
           URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
