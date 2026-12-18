@@ -877,7 +877,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.103.2';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.103.3';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1925,6 +1925,7 @@ var NTFY_URL='https://ntfy.sh/';
    trykk åpner appen. Tjenesten har ingen kvote som ntfy (60 kall på rad / 250 i døgnet), så en avbestilling etter en hake kommer alltid fram.
    Har personen ingen telefon som tar imot når et varsel går, sender tjenesten det til ntfy i stedet — ingenting går tapt i overgangen. */
 function pushPerson(topic){var p=INNST.push;if(!p||!p.url||!p.paa||!topic)return null;var n=lesNtfy(INNST.ntfy)||{};for(var k in n)if(n[k]===topic&&p.paa[k])return k;return null}
+function pushNoen(){var x=INNST.push;if(!x||!x.url||!x.paa)return false;for(var k in x.paa)if(x.paa[k])return true;return false}
 function pushUrl(){return String((INNST.push&&INNST.push.url)||'').replace(/\/$/,'')}
 function nBase(topic){return pushPerson(topic)?pushUrl()+'/k/':NTFY_URL}
 function ftvEl(id){return document.getElementById(id)}
@@ -2278,7 +2279,7 @@ function planleggLuker(naa,n,liste){ if(!db) return; PU_MEMO={}; try{
       }); }); })(addDays(naa,d)); }
   } finally { PU_MEMO=null; } }
 function planleggVarsler(){
-  if(VARSLET_NAA||!db||!INNST.varsler||!INNST.ntfy||!FRAV_LASTET||!UKER_LASTET||!OPPG_LASTET||(NTP.trinn&&Date.now()<NTP.til)) return; VARSLET_NAA=true; /* v1.79.2 (Thor 14.11.2026): XPeng-vasken ringte lørdag selv om den var flyttet til fredag og hakket av — en enhet som åpnet tavla før ukas haker og flytt var lastet, bestilte ut fra grunnplanen. Nå venter all bestilling på ferske oppgaver OG uker; listenerne under kaller planleggVarsler når de er på plass. */ /* v1.17: vent til fraværet er lest, ellers går faste varsler til den som er borte */
+  if(VARSLET_NAA||!db||!INNST.varsler||!INNST.ntfy||!FRAV_LASTET||!UKER_LASTET||!OPPG_LASTET||(NTP.trinn&&Date.now()<NTP.til&&!pushNoen())) return; VARSLET_NAA=true; /* v1.103.3: ntfy-sperra stopper ikke dem som har egne varsler (ntfyPostId sperrer fortsatt ntfy-mottakerne) */ /* v1.79.2 (Thor 14.11.2026): XPeng-vasken ringte lørdag selv om den var flyttet til fredag og hakket av — en enhet som åpnet tavla før ukas haker og flytt var lastet, bestilte ut fra grunnplanen. Nå venter all bestilling på ferske oppgaver OG uker; listenerne under kaller planleggVarsler når de er på plass. */ /* v1.17: vent til fraværet er lest, ellers går faste varsler til den som er borte */
   var naa=new Date(), n=lesNtfy(INNST.ntfy)||{};
   var liste=Array.isArray(INNST.varsler)?INNST.varsler:Object.keys(INNST.varsler).map(function(k){return INNST.varsler[k]});
   for(var d=0;d<3;d++){(function(d){var dag=addDays(naa,d), yd=ymd(dag), wd=(dag.getDay()+6)%7;
@@ -2300,11 +2301,12 @@ function planleggVarsler(){
     OPPG.forEach(function(o){ if(!minnPaa(o,yd)||minnGjort(o,yd)) return; /* v1.47: ikke bare huskelapper · v1.56: ikke det som alt er hakket av */
       var mott=minnMott(o,yd); /* v1.56: følger bytt på tavla */
       var hm3=String(o.minn.tid).split(':'); var t3=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate(),+hm3[0],+hm3[1]||0,0);
-      if(t3.getTime()-naa.getTime()<120000) return;
+      var fram3=t3.getTime()-naa.getTime(); if(fram3<15000) return; /* v1.103.3 (Thor 18.12.2026): en lapp lagt inn ett minutt før ringte aldri — egne varsler bestilles helt ned til 15 s før, ntfy fortsatt 2 min */
+      if(fram3<120000&&!mott.some(function(p){return n[p]&&pushPerson(n[p])})) return;
       var key3=yd+'_minn_'+o.id, ref3=db.child('varsler/sendt/'+key3);
       ref3.transaction(function(cur){ if(cur) return; return {ts:Date.now(),by:valgt||'familie'} },function(err,committed){
         if(err||!committed) return;
-        var ps=mott.filter(function(p){return n[p]&&!minnStille(o,p,dag)}); /* v1.39 */ if(!ps.length){ ref3.set(null).catch(function(){}); return; }
+        var ps=mott.filter(function(p){return n[p]&&!minnStille(o,p,dag)&&(fram3>=120000||pushPerson(n[p]))}); /* v1.39 · v1.103.3: under 2 min bare egne varsler */ if(!ps.length){ ref3.set(null).catch(function(){}); return; }
         var fra=(o.minn.av&&PMAP[o.minn.av]&&ps.length>1)?' fra '+PMAP[o.minn.av].navn:'';
         Promise.all(ps.map(function(p){return ntfyPostId(n[p],(o.egen?'Huskelapp':'Påminnelse')+fra,o.navn,o.egen?'pushpin':'bell',Math.floor(t3.getTime()/1000),4,appLenke(p),ntfySeq('ft',yd,'minn',o.id,p))}))
           .then(function(a){ if(!a.some(Boolean)){ ref3.set(null).catch(function(){}); return; }
