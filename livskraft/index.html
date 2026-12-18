@@ -454,7 +454,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.47.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.47.1'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1139,7 +1139,7 @@ function ferdigTimer(over){ /* v1.8 (Thor 28.9): ring i maks 10 sekunder, så sl
   if(S.innst.lyd&&fersk){if(document.visibilityState==='visible')alarmStart();else{pip(); /* prøv ett pip fra bakgrunnen (iOS nekter som regel) — alarmen starter når appen er synlig igjen */ setTimeout(function(){if(document.visibilityState==='visible'&&T.slutt&&restSek()<=0)alarmStart()},300)}}
   if(fersk)setTimeout(function(){if(T.slutt&&restSek()<=0)stoppTimer()},ALARM_MS+500)} /* kom du tilbake seint, blir timeren stående med «ute for … siden» (v1.4) */
 function stoppTimer(){alarmStopp();ntfyAvlys();if(T.iv)clearInterval(T.iv);T.iv=null;T.slutt=0;T.fyll=0;$('timer-over').textContent='';$('timer').classList.remove('on');lagreVis()}
-$('timer-pluss').onclick=function(){alarmStopp();T.slutt=Math.max(T.slutt,Date.now())+30000;T.varslet=false;tegnTimer();if(!T.iv)T.iv=setInterval(tegnTimer,500);ntfyAvlys();ntfyPlan(restSek(),T.ov,T.si);lagreVis()};
+$('timer-pluss').onclick=function(){alarmStopp();T.slutt=Math.max(T.slutt,Date.now())+30000;T.varslet=false;tegnTimer();if(!T.iv)T.iv=setInterval(tegnTimer,500);ntfyAvlysNtfy();ntfyPlan(restSek(),T.ov,T.si);lagreVis()}; /* v1.47.1: ikke avlys Livskraft-varselet her — avlysningen kunne nå serveren etter den nye bestillingen og slette den. Serveren erstatter jobben selv. */
 /* ---------- alarm (v1.8) ----------
    Thor 28.9.2026: alarmen ringte ikke ferdig, og Spotify stoppet da appen kom i forgrunnen. Nå: pip hvert sekund i maks 10 s
    (ALARM_MS), stopp ved første berøring, «+30» eller «Ferdig» — og så SLIPPES lydkanalen (AudioContext suspenderes,

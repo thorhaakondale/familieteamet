@@ -95,3 +95,6 @@ Thor sendte øvelser fra SMACKGYM og spurte om to av dem fikk plass. 10-minutter
 
 
 v1.44.2 (4.12.2026, Thor: «hopper og spretter opp og ned, man havner på en annen øvelse»): hver hake/RPE tegnet hele lista på nytt, så «Slik gjør du den» gikk tilbake til standard (åpen/lukket) og bildene ble lagt inn på nytt — alt over øvelsen byttet høyde og siden hoppet (507 px i test). Nå huskes åpne/lukkede felt mellom tegningene, og skjermen låses til knappen du trykket på (eller øvelsen øverst) også mens bildene lastes, til du tar i skjermen. Øvelsesbildene i økta lastes ikke lenger «lazy». Ikke årsaken: posisjonslagringen fra v1.24 (brukes bare ved reload). Test: Playwright 390/1180 px, med og uten scroll-anker — gammel fil hopper 507/292 px, ny 0; ingen pageerror, ingen sideskroll. `VERSJON='1.44.2'`, SW lk-v59.
+
+## v1.47.1 — 18.12.2026
+«+30 s» avlyste Livskraft-varselet før den nye bestillingen; avlysningen kunne nå serveren sist og slette den nye pausen. Nå erstatter serveren jobben selv (bare ntfy avlyses). `VERSJON=1.47.1`, SW lk-v63.
