@@ -43,9 +43,15 @@ jobs:
       - name: Utrull til Cloudflare
         if: ${{ env.CF_KLAR == 'true' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RAA_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RAA_KONTO: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          # Tål mellomrom, linjeskift, «Bearer » eller en hel curl-linje i hemmeligheten — hent ut selve tokenet.
+          T=$(printf '%s' "$RAA_TOKEN" | grep -oE 'cf[a-z]*_[A-Za-z0-9_-]{20,}' | head -1)
+          [ -n "$T" ] || T=$(printf '%s' "$RAA_TOKEN" | tr -d '[:space:]"' | sed 's/^Bearer//')
+          export CLOUDFLARE_API_TOKEN="$T"
+          export CLOUDFLARE_ACCOUNT_ID=$(printf '%s' "$RAA_KONTO" | tr -cd '0-9a-f')
+          echo "Tokenlengde ${#T}, konto-id-lengde ${#CLOUDFLARE_ACCOUNT_ID} (skal være 32)"
           set -o pipefail
           npx wrangler deploy 2>&1 | tee /tmp/deploy.log || { echo "::error title=Utrulling feilet::$(grep -vE '^\s*$' /tmp/deploy.log | tail -n 12 | tr '\n' ' ' | cut -c1-900)"; exit 1; }
           URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
