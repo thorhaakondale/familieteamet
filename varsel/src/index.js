@@ -169,8 +169,8 @@ export class Enhet extends DurableObject {
 
 /* ---------- Kanal: Familieteamet (en per person, nøkkel = personens hemmelige emne) ----------
    Holder alle planlagte varsler for personen (seq → melding), alle telefonene som har slått på varsler,
-   og én alarm for det neste varselet. Har kanalen ingen telefoner når et varsel skal ut, sendes det til ntfy
-   i stedet — så et varsel går aldri tapt i overgangen. */
+   og én alarm for det neste varselet. Har kanalen ingen telefoner når et varsel skal ut, logges det som ikke levert (ntfy er faset ut)
+   */
 const PREFIKS = /^Familieteamet\s*·\s*/;
 const EMOJI = { white_check_mark: '✅', bell: '🔔', alarm_clock: '⏰', spiral_calendar: '🗓️', fork_and_knife: '🍴', snowflake: '❄️', warning: '⚠️', tada: '🎉', house: '🏠', broom: '🧹' };
 export class Kanal extends DurableObject {
@@ -242,17 +242,7 @@ export class Kanal extends DurableObject {
       if (r.status === 404 || r.status === 410) delete subs[ep];
     }
     await this.ctx.storage.put('subs', subs);
-    let reserve = false;
-    if (!levert) { // ingen telefon tok imot — send via ntfy som før, så ingenting går tapt
-      try {
-        const kanal = await this.ctx.storage.get('kanal');
-        if (kanal) {
-          const u = (this.env.NTFY_URL || 'https://ntfy.sh/') + encodeURIComponent(kanal) + '?title=' + encodeURIComponent(m.tittel || 'Familieteamet') + (m.tags ? '&tags=' + encodeURIComponent(m.tags) : '') + '&priority=' + (m.prio || 4) + (m.url ? '&click=' + encodeURIComponent(m.url) : '');
-          const r = await fetch(u, { method: 'POST', body: m.tekst || '' });
-          reserve = r.ok;
-        }
-      } catch (e) {}
-    }
+    const reserve = false; // ntfy er faset ut (Thor 18.12.2026): ingen telefon = ikke levert, bare logget
     await this.logg('sendt', { koder: svarkoder.join(','), levert, reserve: reserve || undefined, tekst: (m.tekst || '').slice(0, 40) });
     return { ok: levert > 0 || reserve, levert, reserve };
   }

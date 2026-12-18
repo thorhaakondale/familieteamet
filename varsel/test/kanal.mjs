@@ -51,7 +51,7 @@ mottatt = []; r = await post(`/k/${K}${q('Ferdig for i dag', null, U)}`, 'Alt gj
 mottatt = []; kode.b = 410; await post(`/k/${K}${q('X', null)}`, 'x'); const st = await post(`/k/${K}/status`, {}, true);
 sjekk('telefon som er borte (410) fjernes, den andre beholdes', st.j.telefoner.length === 1 && st.j.telefoner[0] === 'Thor iPhone');
 ntfy = []; r = await post(`/k/${K2}${q('Huskelapp', null, U)}`, 'Ingen telefon ennå');
-sjekk('kanal uten telefoner: varselet går til ntfy i stedet (reserve)', ntfy.length === 1 && ntfy[0].url.includes(K2) && ntfy[0].tekst === 'Ingen telefon ennå' && r.j.reserve === true);
+sjekk('kanal uten telefoner: ikke levert, og ingenting går til ntfy', ntfy.length === 0 && r.j.levert === 0 && r.j.ok === false);
 sjekk('fremmed lenke i click blir ikke med', (await post(`/k/${K}${q('X', om(100), 'https://evil.example/')}`, 'x')).j.id && !(await fetch(`${W}/k/${K}/json`).then(r => r.text())).includes('evil'));
 sjekk('ugyldig kanalnavn avvises', (await post(`/k/kort${q('X', null)}`, 'x')).s >= 400);
 const LES = 'les' + 'x'.repeat(20) + Math.random().toString(36).slice(2, 8);

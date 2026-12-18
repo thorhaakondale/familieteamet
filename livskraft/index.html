@@ -455,7 +455,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.48.2'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.49.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1206,19 +1206,19 @@ function varselSjekk(){ /* ved oppstart: abonnementet kan forsvinne (iOS-oppdate
 function tegnVarsel(){var k=$('k-varsel');if(!k)return;
   if(!varselUrl()){k.style.display='none';return}k.style.display='';
   var paa=varselPaa(),st=$('varsel-status'),kn=$('varsel-knapp'),te=$('varsel-test');
-  if(!varselStotte()){kn.style.display='none';te.style.display='none';if(st)st.textContent='Åpne Livskraft fra ikonet på Hjem-skjermen (ikke i Safari) for å slå på varslene. Til da brukes ntfy.';return}
+  if(!varselStotte()){kn.style.display='none';te.style.display='none';if(st)st.textContent='Åpne Livskraft fra ikonet på Hjem-skjermen (ikke i Safari) for å slå på varslene.';return}
   kn.style.display='';kn.textContent=paa?'Slå av Livskraft-varsler':'Slå på Livskraft-varsler';kn.className='knapp lit'+(paa?' sek':'');
   kn.onclick=paa?varselSlaAv:varselSlaPaa;te.style.display=paa?'':'none';
   te.onclick=function(){if(st)st.textContent='Sender testvarsel …';varselPost('/test',{tittel:'Livskraft',tekst:'Testvarsel fra Livskraft. Trykk på meg — da åpnes Livskraft.',url:varselLenke()}).then(function(j){if(st)st.textContent=j&&j.ok?'Sendt ✓ Lås skjermen gjerne for å se det på klokka.':'Kom ikke fram ('+(j&&(j.feil||j.status)||'ukjent')+').'}).catch(function(){if(st)st.textContent='Fikk ikke kontakt med varseltjenesten — er du på nett?'})};
   var sj=$('varsel-sjekk');if(sj){sj.style.display=paa?'':'none';sj.onclick=varselSjekkVis}
-  var nk=$('k-ntfy');if(nk)nk.style.display=paa?'none':'';
-  if(st&&!st.textContent)st.textContent=paa?'På ✓ Pausevarslene kommer fra Livskraft. ntfy trengs ikke lenger på denne telefonen.':'Av. Pausevarslene går via ntfy til du slår dette på.'}
+  var nk=$('k-ntfy');if(nk)nk.style.display='none'; /* v1.49.0: ntfy er faset ut */
+  if(st&&!st.textContent)st.textContent=paa?'På ✓ Pausevarslene kommer fra Livskraft, også med skjermen låst.':'Av. Slå på for å få pausevarsel når skjermen er låst — ellers ringer bare appen mens den er åpen.'}
 function ntfyPaa(){var n=ntfyN();if(!n.topic){n.topic=ntfyNyttEmne();ntfyLagre();n=ntfyN()}return !!n.topic} /* v1.21 (Thor 19.10): alltid på — ingen av/på-bryter */
 function ntfyNyttEmne(){var a='abcdefghijkmnpqrstuvwxyz23456789',t='lk-';try{var r=new Uint8Array(14);crypto.getRandomValues(r);for(var i=0;i<14;i++)t+=a[r[i]%a.length]}catch(e){for(var j=0;j<14;j++)t+=a[Math.floor(Math.random()*a.length)]}return t}
 function ntfyLagre(){var n=ntfyN();lagre('innst/ntfy',{on:1,topic:n.topic||''})}
 function ntfyPlan(sek,ov,si){ /* bestill en forsinket push når pausen starter — alltid (v1.21) */
   if(varselPaa()){varselPlan(sek,ov,si);return} /* v1.40: Livskraft-varsler går foran ntfy når de er slått på */
-  if(!ntfyPaa()||!window.fetch)return;
+  return; /* v1.49.0 (Thor 18.12.2026): ntfy er faset ut — uten Livskraft-varsler ringer bare appen selv */
   var d=Math.max(10,Math.round((sek||0)-5));if(d<10)return; /* v1.11 (Thor 13.10): bestilles 5 s før pausen er over — ntfy + Apple bruker 5–15 s på leveringen */
   var navn=ov&&ov.navn?ov.navn:'';var tekst='Pausen er over'+(navn?' — '+navn+(si!==undefined&&si!==null?' sett '+(si+2):''):'')+'. Kjør.';
   var topic=S.innst.ntfy.topic;NT.topic=topic;var nr=NT.nr=(NT.nr||0)+1; /* v1.41.0: svar på en eldre bestilling (ny pause startet før svaret kom) avlyses med en gang */
@@ -1227,7 +1227,7 @@ function ntfyPlan(sek,ov,si){ /* bestill en forsinket push når pausen starter �
 function ntfyAvlys(){ /* pausen ble avbrutt, forlenget eller ringte i appen — trekk meldingen tilbake før ntfy sender den */
   varselAvlys();ntfyAvlysNtfy()}
 function ntfyAvlysNtfy(){ /* v1.41.0: bare ntfy-delen. Livskraft-varselet erstattes på serveren (én jobb per telefon), så det avlyses ikke her — da kunne avlysningen komme etter den nye bestillingen */
-  if(!NT.id)return;var id=NT.id,topic=NT.topic;NT.id=null;
+  if(!NT.id)return;var id=NT.id,topic=NT.topic;NT.id=null; /* v1.49.0: rydder bare en ntfy-bestilling fra før oppgraderingen */
   try{fetch(NTFY_URL+encodeURIComponent(topic)+'/'+encodeURIComponent(id),{method:'DELETE',keepalive:true}).catch(function(){})}catch(e){}}
 function ntfyTest(){if(!ntfyPaa())return;var e=$('ntfy-status');if(e)e.textContent='Sender testvarsel — legg telefonen fra deg, det kommer om 10–20 sekunder.';
   try{fetch(NTFY_URL+encodeURIComponent(S.innst.ntfy.topic)+'?delay=10s&priority=5&title='+encodeURIComponent('Livskraft')+'&tags=alarm_clock',{method:'POST',body:'Testvarsel fra Livskraft. Hører du dette i lomma, virker det.'}).then(function(r){if(e)e.textContent=r.ok?'Sendt. Kommer ikke meldingen: sjekk at emnet under er abonnert i ntfy, og at ntfy har lov til å varsle.':'ntfy svarte '+r.status+' — prøv igjen om litt.'}).catch(function(){if(e)e.textContent='Fikk ikke kontakt med ntfy.sh — er du på nett?'})}catch(e2){}}

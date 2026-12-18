@@ -881,7 +881,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.105.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.106.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1935,7 +1935,7 @@ var NTFY_URL='https://ntfy.sh/';
    bestill/avlys/liste-kall — bare en annen adresse. Varselet kommer da fra Familieteamet selv (eget ikon, også på Apple Watch), og et
    trykk åpner appen. Tjenesten har ingen kvote som ntfy (60 kall på rad / 250 i døgnet), så en avbestilling etter en hake kommer alltid fram.
    Har personen ingen telefon som tar imot når et varsel går, sender tjenesten det til ntfy i stedet — ingenting går tapt i overgangen. */
-function pushPerson(topic){var p=INNST.push;if(!p||!p.url||!p.paa||!topic)return null;var n=lesNtfy(INNST.ntfy)||{};for(var k in n)if(n[k]===topic&&p.paa[k])return k;return null}
+function pushPerson(topic){var p=INNST.push;if(!p||!p.url||!topic)return null;var n=lesNtfy(INNST.ntfy)||{};for(var k in n)if(n[k]===topic)return k;return null} /* v1.106.0 (Thor 18.12.2026): ntfy er faset ut — alle varsler går til egen tjeneste; telefoner som ikke er slått på, får ingenting */
 function pushNoen(){var x=INNST.push;if(!x||!x.url||!x.paa)return false;for(var k in x.paa)if(x.paa[k])return true;return false}
 function pushUrl(){return String((INNST.push&&INNST.push.url)||'').replace(/\/$/,'')}
 function nBase(topic){return pushPerson(topic)?pushUrl()+'/k/':NTFY_URL}
