@@ -54,4 +54,12 @@ ntfy = []; r = await post(`/k/${K2}${q('Huskelapp', null, U)}`, 'Ingen telefon e
 sjekk('kanal uten telefoner: varselet går til ntfy i stedet (reserve)', ntfy.length === 1 && ntfy[0].url.includes(K2) && ntfy[0].tekst === 'Ingen telefon ennå' && r.j.reserve === true);
 sjekk('fremmed lenke i click blir ikke med', (await post(`/k/${K}${q('X', om(100), 'https://evil.example/')}`, 'x')).j.id && !(await fetch(`${W}/k/${K}/json`).then(r => r.text())).includes('evil'));
 sjekk('ugyldig kanalnavn avvises', (await post(`/k/kort${q('X', null)}`, 'x')).s >= 400);
+const LES = 'les' + 'x'.repeat(20) + Math.random().toString(36).slice(2, 8);
+sjekk('fokus uten kanal kan ikke skrives (bare lese-id)', (await fetch(`${W}/f/${LES}`, { method: 'POST', body: '{}' })).status >= 400);
+sjekk('ukjent lese-id gir 404', (await fetch(`${W}/f/${LES}`)).status === 404);
+r = await post(`/k/${K}/fokus`, { les: LES, data: { dato: '2026-12-18', igjen: 2, rader: [{ n: 'Test', t: '15:00' }] } }, true);
+sjekk('fokus skrives via kanalen', r.j.ok === true);
+const fk = await fetch(`${W}/f/${LES}`).then(r => r.json());
+sjekk('fokus leses med lese-id', fk.igjen === 2 && fk.rader[0].n === 'Test' && fk.mottatt > 0);
+sjekk('for kort lese-id avvises', (await post(`/k/${K}/fokus`, { les: 'kort', data: {} }, true)).s === 400);
 srv.close(); console.log(`\nOK ${ok}  FEIL ${feil}`); process.exit(feil ? 1 : 0);

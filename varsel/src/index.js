@@ -33,6 +33,7 @@ function gyldigSub(s, env) {
     return u.protocol === 'https:' && PUSH_VERTER.some(r => r.test(u.hostname));
   } catch { return false; }
 }
+const gyldigLes = l => typeof l === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(l);
 const kort = (s, n) => String(s || '').slice(0, n);
 
 export default {
@@ -46,10 +47,10 @@ export default {
       }
       if (req.method === 'GET' && url.pathname === '/helse') return svar({ ok: true }, 200, h);
       // Familieteamet: ntfy-lik kanal per person (/k/<emne>[/<seq>]) — samme spørring som ntfy, så appen bare bytter adresse.
-      const km = /^\/k\/([A-Za-z0-9_-]{8,64})(?:\/([A-Za-z0-9_-]{1,64}))?(?:\/(json|delete|abonner|status|test|avmeld))?$/.exec(url.pathname);
+      const km = /^\/k\/([A-Za-z0-9_-]{8,64})(?:\/([A-Za-z0-9_-]{1,64}))?(?:\/(json|delete|abonner|status|test|avmeld|fokus))?$/.exec(url.pathname);
       if (km) {
         let [, kanal, seq, ekstra] = km;
-        if (!ekstra && ['json', 'abonner', 'status', 'test', 'avmeld', 'delete'].includes(seq)) { ekstra = seq; seq = undefined; }
+        if (!ekstra && ['json', 'abonner', 'status', 'test', 'avmeld', 'delete', 'fokus'].includes(seq)) { ekstra = seq; seq = undefined; }
         const ks = env.KANAL.get(env.KANAL.idFromName(kanal));
         await ks.settNavn(kanal);
         if (req.method === 'GET' && ekstra === 'json' && !seq) return new Response(await ks.liste(), { status: 200, headers: { 'Content-Type': 'application/x-ndjson', ...h } });
@@ -63,6 +64,13 @@ export default {
           return svar(await ks.abonner(b.sub, kort(b.enhet, 40)), 200, h);
         }
         if (req.method === 'POST' && ekstra === 'avmeld') { const b = await req.json().catch(() => ({})); return svar(await ks.avmeld(b && b.sub && b.sub.endpoint), 200, h); }
+        if (req.method === 'POST' && ekstra === 'fokus') { // dagens fokus til widgeten: skrives med kanalen (hemmelig), leses med en egen lese-id
+          const t = await req.text(); if (t.length > 16000) return svar({ feil: 'for stor' }, 400, h);
+          const b = (() => { try { return JSON.parse(t) } catch { return null } })();
+          if (!b || !gyldigLes(b.les) || typeof b.data !== 'object') return svar({ feil: 'les' }, 400, h);
+          const fs = env.KANAL.get(env.KANAL.idFromName('f:' + b.les));
+          return svar(await fs.settFokus(b.data), 200, h);
+        }
         if (req.method === 'POST' && ekstra === 'status') return svar(await ks.status(), 200, h);
         if (req.method === 'POST' && ekstra === 'test') { const b = await req.json().catch(() => ({})); return svar(await ks.sendNa({ tittel: 'Familieteamet', tekst: kort(b.tekst || 'Testvarsel fra Familieteamet. Trykk på meg — da åpnes Familieteamet.', 200), url: gyldigUrl(b.url, env) ? b.url : '' }), 200, h); }
         if (req.method === 'POST' && !ekstra) {
@@ -77,6 +85,8 @@ export default {
         }
         return svar({ feil: 'ukjent' }, 404, h);
       }
+      const fm = /^\/f\/([A-Za-z0-9_-]{20,64})$/.exec(url.pathname);
+      if (fm && req.method === 'GET') { const fs = env.KANAL.get(env.KANAL.idFromName('f:' + fm[1])); const d = await fs.hentFokus(); return svar(d || { tom: true }, d ? 200 : 404, { ...h, 'Cache-Control': 'no-store' }); }
       if (req.method !== 'POST') return svar({ feil: 'ukjent' }, 404, h);
       const b = await req.json().catch(() => null);
       if (!b || !gyldigDev(b.dev)) return svar({ feil: 'dev' }, 400, h);
@@ -177,6 +187,8 @@ export class Kanal extends DurableObject {
     await this.logg('abonner', { enhet: enhet || '', antall: Object.keys(subs).length });
     return { ok: true, antall: Object.keys(subs).length };
   }
+  async settFokus(data) { await this.ctx.storage.put('fokus', { ...data, mottatt: Date.now() }); return { ok: true }; }
+  async hentFokus() { return (await this.ctx.storage.get('fokus')) || null; }
   async avmeld(endpoint) {
     const subs = (await this.ctx.storage.get('subs')) || {};
     if (endpoint) delete subs[endpoint];
