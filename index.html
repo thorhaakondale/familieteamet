@@ -239,6 +239,10 @@ body.side-laast{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .tile .tmain .tx{cursor:pointer}.tile .tmain .chk,.tile .tmain .ik{cursor:pointer}.tile .tmain{padding-left:11px}
 .chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:0 0 24px;display:grid;place-items:center;font-size:0.875rem;color:#fff;background:var(--card)}
 .tile.done .chk{background:var(--ok);border-color:var(--ok);animation:pop .25s ease-out}
+.tile.haker{animation:hakUt .4s ease-out .1s both}.tile.haker .tx{text-decoration:line-through;text-decoration-color:var(--ok)}
+@keyframes hakUt{to{opacity:.5;transform:translateX(4px) scale(.985)}}
+.tile .tmain{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tile .tmain:active .chk{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){.tile.haker,.tile.done .chk{animation:none}}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 .tom{color:var(--muted);font-size:0.875rem;padding:6px 0}
 .dagbar{height:12px;border-radius:999px;background:var(--line2);overflow:hidden;margin:4px 0 2px}
@@ -877,7 +881,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.104.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.105.0';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1838,15 +1842,22 @@ function modus(o,dato){
 }
 function mdTag(o,dato){if(!o.veksle)return '';var m=modus(o,dato);return ' <span class="md '+m+'">'+(m==='grov'?'GROV':'lett')+'</span>'}
 var PENDING={}; /* slot -> {key,val,ts} — egne trykk som ikke er bekreftet av delt lagring ennå */
+/* v1.105.0 (Thor 18.12.2026): haken skal kjennes og synes før raden forsvinner. Haken vises straks (pop og fade), telefonen gir et lite dunk,
+   og først etter animasjonen tegnes dagens liste på nytt. Resten av siden tegnes når telefonen har ledig tid. */
+var HAK_MS=420, TEGN_T=null, IDAG_T=null;
+function tegnSnart(){ clearTimeout(TEGN_T); TEGN_T=setTimeout(function(){ (window.requestIdleCallback||function(f){setTimeout(f,0)})(function(){ try{tegn()}catch(e){} }) },500); }
+function tegnEtterHak(){ clearTimeout(IDAG_T); IDAG_T=setTimeout(function(){ try{tegnIdag()}catch(e){} tegnSnart(); },HAK_MS); }
+var HAP=null; function haptikk(){ try{ if(navigator.vibrate&&navigator.vibrate(12)) return; if(!HAP){ HAP=document.createElement('label'); HAP.setAttribute('aria-hidden','true'); HAP.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none'; var i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); i.tabIndex=-1; HAP.appendChild(i); document.body.appendChild(HAP); } HAP.click(); }catch(e){} } /* iOS 18+: et trykk på en «switch» gir haptikk */
+function hakFeedback(el,paa){ haptikk(); var t=el&&el.closest?el.closest('.tile'):null; if(!t) return; t.classList.toggle('done',paa); if(paa){ t.classList.remove('haker'); void t.offsetWidth; t.classList.add('haker') } else t.classList.remove('haker'); }
 function toggle(key,slot,person){
   if(!erGjortFT(key,slot)&&lkType(slot,key)){toast('Logget i Livskraft ✓ — endres der');return}
   var u=ukeDoc(key); var naaGjort=!u.gjort[slot];
   var val=naaGjort?Date.now():null;
   if(naaGjort) u.gjort[slot]=val; else delete u.gjort[slot];
   PENDING[key+'#'+slot]={key:key,slot:slot,val:val,ts:Date.now()};
-  lagreLokalt(); tegn();
+  lagreLokalt(); tegnEtterHak();
   if(naaGjort) try{stoppVarselNaa(OPPG.filter(function(o){return slot.indexOf(o.id+'|')===0})[0])}catch(e){}
-  if(naaGjort){var p=OPPG.filter(function(o){return slot.indexOf(o.id+'|')===0})[0];toast('+'+(p?p.poeng:1)+' ⭐ '+(PMAP[person]?PMAP[person].navn:''));
+  if(naaGjort){var p=OPPG.filter(function(o){return slot.indexOf(o.id+'|')===0})[0];if(['erik','vaarin','oscar'].indexOf(person)>=0)toast('+'+(p?p.poeng:1)+' ⭐ '+(PMAP[person]?PMAP[person].navn:'')); /* v1.105.0: voksne får bare angre-linja, ikke to meldinger per hake */
     angreVis('Huket av: '+(p?p.navn:''),function(){if(erGjort(key,slot))toggle(key,slot,person)},6000);
     if(p&&p.veksle){var md=modus(p,NAA);TILSTAND[p.id]={sist:md,dato:ymd(NAA)};if(db){db.child('tilstand/'+p.id).set({sist:md,dato:ymd(NAA),by:person||'familie'}).catch(function(){})}}}
   if(db){
@@ -2031,11 +2042,18 @@ function stoppVarselNaa(o){ if(!db||!o||!o.minn||!INNST.ntfy||!UKER_LASTET||!OPP
   [0,1,2].forEach(function(d){ var dag=addDays(new Date(),d), yd=ymd(dag); if(!minnPaa(o,yd)||!minnGjort(o,yd)) return;
     var ref=db.child('varsler/sendt/'+yd+'_minn_'+o.id);
     ref.once('value').then(function(sn){ var e=sn.val(); if(!e||minnTidMs(yd,e.tid||o.minn.tid)<=Date.now()) return;
-      return avbestillMinn(e,yd,o,o.id,true).then(function(ok){ if(ok) return ref.set(null); if(minnGjort(o,yd)) toast('Haken er lagret, men varselet lot seg ikke stoppe — det kan komme likevel') }); }).catch(function(){}); }); }
+      return stoppMedNyeForsok(e,yd,o,ref,0); }).catch(function(){}); }); }
+/* v1.105.0 (Thor 18.12.2026): «lot seg ikke stoppe» kom på hver hake. Nå prøver appen stille på nytt (etter 20 s og 2 min), og sier bare fra
+   hvis varselet som ikke lot seg stoppe, er ditt eget og alle forsøk feilet. */
+function stoppMedNyeForsok(e,yd,o,ref,n){ return avbestillMinn(e,yd,o,o.id,true).then(function(ok){ if(ok) return ref.set(null); if(!minnGjort(o,yd)) return;
+  if(n<2){ setTimeout(function(){ if(minnGjort(o,yd)&&minnTidMs(yd,e.tid||o.minn.tid)>Date.now()) stoppMedNyeForsok(e,yd,o,ref,n+1) },n?120000:20000); return; }
+  var mine=false; try{ mine=!!valgt&&minnMott(o,yd).indexOf(valgt)>=0 }catch(er){} if(mine) toast('Varselet for «'+String(o.navn||'').slice(0,40)+'» kan komme likevel'); }); }
 function minnTidMs(yd,tid){ var h=String(tid||'').split(':'), d=new Date(yd+'T00:00:00'); return new Date(d.getFullYear(),d.getMonth(),d.getDate(),+h[0]||0,+h[1]||0,0).getTime(); }
 function avbestillMinn(e,dato,o,id,viktig){var n=lesNtfy(INNST.ntfy)||{};
   if(!e.ids&&(id||o)){ var oid=id||o.id; /* v1.79.2: posten mangler id-er (bestillingen ble avbrutt underveis) — sekvens-id-en er fast, så slett den hos alle */
-    return Promise.all(Object.keys(n).filter(function(p){return n[p]}).map(function(p){return ntfyDel(n[p],ntfySeq('ft',dato,'minn',oid,p),viktig)})).then(function(a){return a.every(Boolean)}); }
+    var hvem=Object.keys(n).filter(function(p){return n[p]}); /* v1.105.0: bare dem lappen gjelder — før ble ntfy spurt for hele familien, og en treg ntfy ga feilmelding på hver hake */
+    if(o){ try{ var mt=minnMott(o,dato); if(mt&&mt.length) hvem=hvem.filter(function(p){return mt.indexOf(p)>=0}) }catch(er){} }
+    return Promise.all(hvem.map(function(p){return ntfyDel(n[p],ntfySeq('ft',dato,'minn',oid,p),viktig)})).then(function(a){return a.every(Boolean)}); }
   if(e.ids) return Promise.all(Object.keys(e.ids).map(function(p){var x=e.ids[p]; return x?ntfyAvbestill(x.t,x.id,viktig):true})).then(function(a){return a.every(Boolean)});
   var tekst=o?o.navn:null; if(tekst==null&&!e.tid) return Promise.resolve(true);
   return Promise.all(Object.keys(n).filter(function(p){return n[p]}).map(function(p){return ntfyFinnLapp(n[p],dato,tekst,e.tid).then(function(ids){
@@ -2770,12 +2788,12 @@ function tegnIdag(){
       while(ymd(d)<=til&&n<31){ if(!fravFor(d,valgt)) settFravaer(valgt,d,{navn:hva,kilde:'manuell',varsel:'',linjer:[],by:valgt,ts:new Date().toISOString()}); d=addDays(d,1); n++; }
       toast('Borte til og med '+DAGK[(new Date(til+'T00:00:00').getDay()+6)%7]+' '+datoNorsk(new Date(til+'T00:00:00'))+' — husoppgavene er på pause'); };
   }
-  el.querySelectorAll('.gk').forEach(function(b){b.onclick=function(){toggle(b.dataset.k,b.dataset.s,b.dataset.p)}});
+  el.querySelectorAll('.gk').forEach(function(b){b.onclick=function(){haptikk();toggle(b.dataset.k,b.dataset.s,b.dataset.p)}});
   el.querySelectorAll('[data-tur]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation(); var dd=document.querySelector('#pk-liste details[data-pkt="'+b.dataset.tt+'"]'), pk=document.getElementById('pakk');
     if(dd){PK_OPEN[b.dataset.tt]=true; dd.open=true; dd.scrollIntoView({behavior:'smooth',block:'start'})} else if(pk) pk.scrollIntoView({behavior:'smooth',block:'start'}); }});
   if(erVoksen()) el.querySelectorAll('.tiles:not(.kompakt) .tile:not(.turtile)').forEach(sveipBind); /* v1.51: sveip til venstre — Flytt og Slett (bare voksne) */
   el.querySelectorAll('.ti').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();aapneArk(b.dataset.ark,b)}});
-  el.querySelectorAll('.tmain:not([data-tur])').forEach(function(b){b.onclick=function(){
+  el.querySelectorAll('.tmain:not([data-tur])').forEach(function(b){b.onclick=function(){ try{ var tl=b.closest('.tile'); hakFeedback(b,!(tl&&tl.classList.contains('done'))) }catch(e){}
     if(b.dataset.f){var keys=b.dataset.f.split(','),alle=keys.every(function(k){return erGjort(b.dataset.k,k)});
       keys.forEach(function(k){if(erGjort(b.dataset.k,k)===alle)toggle(b.dataset.k,k,k.split('|')[2])});return}
     if(AAPNE_PAA_TRYKK){var oid0=tileOid(b);if(oid0){aapneArk(oid0,b);return}}
@@ -2948,7 +2966,7 @@ function tegnUke(){
     h+='<td class="c num">'+r.o.poeng+(r.o.bonus?' 🎁':'')+'</td></tr>';
   });
   var t=document.getElementById('uke-tbl');t.innerHTML=h;
-  t.querySelectorAll('.cell').forEach(function(b){b.onclick=function(){toggle(b.dataset.k,b.dataset.s,b.dataset.p)}});
+  t.querySelectorAll('.cell').forEach(function(b){b.onclick=function(){haptikk();toggle(b.dataset.k,b.dataset.s,b.dataset.p)}});
   t.querySelectorAll('.uke-red').forEach(function(b){b.onclick=function(){fyllSkjema(b.dataset.id)}}); /* v1.22: endre rett fra Uka */
 }
 
