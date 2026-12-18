@@ -56,7 +56,7 @@ sjekk('fremmed lenke i click blir ikke med', (await post(`/k/${K}${q('X', om(100
 sjekk('ugyldig kanalnavn avvises', (await post(`/k/kort${q('X', null)}`, 'x')).s >= 400);
 const LES = 'les' + 'x'.repeat(20) + Math.random().toString(36).slice(2, 8);
 sjekk('fokus uten kanal kan ikke skrives (bare lese-id)', (await fetch(`${W}/f/${LES}`, { method: 'POST', body: '{}' })).status >= 400);
-sjekk('ukjent lese-id gir 404', (await fetch(`${W}/f/${LES}`)).status === 404);
+sjekk('ukjent lese-id gir tom liste (200)', (await fetch(`${W}/f/${LES}`).then(r => r.json())).tom === true);
 r = await post(`/k/${K}/fokus`, { les: LES, data: { dato: '2026-12-18', igjen: 2, rader: [{ n: 'Test', t: '15:00' }] } }, true);
 sjekk('fokus skrives via kanalen', r.j.ok === true);
 const fk = await fetch(`${W}/f/${LES}`).then(r => r.json());

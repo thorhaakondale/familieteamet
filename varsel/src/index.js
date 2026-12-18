@@ -86,7 +86,7 @@ export default {
         return svar({ feil: 'ukjent' }, 404, h);
       }
       const fm = /^\/f\/([A-Za-z0-9_-]{20,64})$/.exec(url.pathname);
-      if (fm && req.method === 'GET') { const fs = env.KANAL.get(env.KANAL.idFromName('f:' + fm[1])); const d = await fs.hentFokus(); return svar(d || { tom: true }, d ? 200 : 404, { ...h, 'Cache-Control': 'no-store' }); }
+      if (fm && req.method === 'GET') { const fs = env.KANAL.get(env.KANAL.idFromName('f:' + fm[1])); const d = await fs.hentFokus(); return svar(d || { tom: true, dager: [] }, 200, { ...h, 'Cache-Control': 'no-store' }); // 200 også når tom: iPhonen avviser en widget som får 4xx ved installering }
       if (req.method !== 'POST') return svar({ feil: 'ukjent' }, 404, h);
       const b = await req.json().catch(() => null);
       if (!b || !gyldigDev(b.dev)) return svar({ feil: 'dev' }, 400, h);
