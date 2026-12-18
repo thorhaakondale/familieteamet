@@ -233,8 +233,8 @@ export class Kanal extends DurableObject {
     let tittel = String(m.tittel || 'Familieteamet').replace(PREFIKS, '') || 'Familieteamet';
     // v1.109.1: varsler bestilt før 18.12.2026 kl. 20 har «Huskelapp»/«Påminnelse» som overskrift og beskjeden under — snu dem ved utsending
     const gml = /^(Huskelapp|Påminnelse)(?: fra (.+))?$/.exec(tittel.trim());
-    if (gml && m.tekst) { const ik = gml[1] === 'Huskelapp' ? '📌' : '🔔', fra = gml[2] ? 'fra ' + gml[2] : '', navn = String(m.tekst).trim();
-      if (navn.length <= 38) { tittel = ik + ' ' + navn; m = { ...m, tekst: fra || gml[1], tags: '' }; } else { tittel = ik + ' ' + (fra || gml[1]); m = { ...m, tekst: navn, tags: '' }; } }
+    if (gml && m.tekst) { const ik = gml[1] === 'Huskelapp' ? '📌' : '🔔', navn = String(m.tekst).trim();
+      tittel = ik + ' ' + navn; m = { ...m, tekst: '', tags: '' }; } // bare beskjeden (Thor 18.12.2026)
     const emoji = (m.tags || '').split(',').map(t => EMOJI[t.trim()]).filter(Boolean)[0];
     const harEmoji = /^[\u2190-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(tittel); // v1.109: ikonet står foran overskriften, ikke teksten
     const data = { web_push: 8030, notification: { title: (emoji && !harEmoji ? emoji + ' ' : '') + tittel, body: (m.tekst || ''), navigate: m.url || this.env.FT_URL || this.env.VAPID_SUB, tag: 'ft-' + (m.id || Date.now()), silent: false, lang: 'nb' } };

@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.109.0';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.109.1';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -717,12 +717,9 @@ function lastTeller(o,dato){ return lastMin(o,dato)>0; }
 function tidMerke(o,dato){ if(!erLapp(o)||(o.by==='liv'&&!o.last)) return ''; var jb=jobbLapp(o,dato), m=(o.min||0)>1?o.min:lastMin(o); if(!m) return ''; var t=m<=20?'¼ t':m<=45?'½ t':m<=90?'1 t':Math.round(m/60)+' t'; return '<span class="tid num" title="ca. '+minTxt(m)+(jb?' — tas på dagtid, teller ikke i fritida':'')+'">'+(jb?'💼 ':'')+t+'</span>'; }
 /* v1.109.0 (Thor 18.12.2026): varselet skal si selve beskjeden, ikke «Huskelapp». Kort navn = overskriften (med ikonet), og under står
    tidsbruken, 💼 når den tas i jobbtida, og hvem som la den inn. Langt navn får hele linja under, så ingenting kuttes. */
-function varselTekst(o,dato,fra){ var ik=String(o.ikon||(o.egen?'📌':'🔔')).trim(), navn=String(o.navn||'').trim();
-  var jb=false; try{jb=jobbLapp(o,dato)}catch(e){} var m=(o.min||0)>1?o.min:0; try{if(!m)m=lastMin(o)}catch(e){}
-  var tid=m?(m<=20?'¼ t':m<=45?'½ t':m<=90?'1 t':Math.round(m/60)+' t'):'';
-  var info=[jb?'💼 i jobbtida':'',tid?'ca. '+tid:'',fra?fra.trim():''].filter(Boolean).join(' · ');
-  if(navn.length<=38) return {tittel:ik+' '+navn, tekst:info||(o.egen?'Huskelapp':'Påminnelse')};
-  return {tittel:ik+' '+(info||(o.egen?'Huskelapp':'Påminnelse')), tekst:navn}; }
+function varselTekst(o,dato,fra){ /* v1.109.1 (Thor 18.12.2026): bare beskjeden — ingen tidsbruk eller avsender, så varselet blir lavt og lett å lese */
+  var ik=String(o.ikon||(o.egen?'📌':'🔔')).trim(), navn=String(o.navn||'').trim();
+  return {tittel:ik+' '+navn, tekst:''}; }
 function minTxt(m){ var h=Math.floor(m/60), r=m%60; return h?(h+' t'+(r?' '+r:'')):(r+' min'); }
 function lukeValg(o,dato,id,tid){ var L=dato?lukerFor(dato):lukerForOppg(o), fins=!tid||L.some(function(l){return l.tid===tid});
   return '<select id="'+id+'"><option value="">Ingen varsel</option>'+L.map(function(l){return '<option value="'+l.tid+'"'+(l.tid===tid?' selected':'')+'>'+esc(l.navn)+'</option>'}).join('')+'<option value="__kl"'+(fins?'':' selected')+'>Klokkeslett …</option></select><input type="time" id="'+id+'-kl" aria-label="Klokkeslett"'+(fins?' hidden':' value="'+esc(tid)+'"')+'>'; }
