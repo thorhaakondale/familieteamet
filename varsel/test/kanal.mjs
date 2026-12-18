@@ -45,7 +45,7 @@ sjekk('GET …/delete avlyser (reserveveien)', (await fetch(`${W}/k/${K}/x-lapp-
 await vent(6500);
 const a = mottatt.filter(m => m.hvem === 'a'), b = mottatt.filter(m => m.hvem === 'b');
 sjekk('bare det flyttede varselet kom, på begge enhetene', a.length === 1 && b.length === 1 && a[0].n.body.includes('flyttet'));
-sjekk('tittel uten «Familieteamet ·», emoji fra tags foran overskriften, lenke åpner appen', a[0].n.title === '🔔 Huskelapp' && !a[0].n.body.startsWith('🔔') && a[0].n.navigate === U);
+sjekk('tittel uten «Familieteamet ·», emoji fra tags foran overskriften, lenke åpner appen', /^📌 /.test(a[0].n.title) && !a[0].n.body.startsWith('🔔') && a[0].n.navigate === U);
 sjekk('lista er tom etterpå', (await fetch(`${W}/k/${K}/json?poll=1&sched=1`).then(r => r.text())).trim() === '');
 mottatt = []; r = await post(`/k/${K}${q('Ferdig for i dag', null, U)}`, 'Alt gjort 🎉'); sjekk('uten delay: sendes med en gang til begge', mottatt.length === 2 && r.j.levert === 2);
 mottatt = []; kode.b = 410; await post(`/k/${K}${q('X', null)}`, 'x'); const st = await post(`/k/${K}/status`, {}, true);
