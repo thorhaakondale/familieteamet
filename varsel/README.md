@@ -12,4 +12,4 @@ Tester: `npm run test:rfc` (krypteringen mot RFC 8291 vedlegg A) og `test:e2e` (
 
 Utrulling skjer i GitHub Actions (`.github/workflows/varsel.yml`) med hemmelighetene `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID`. VAPID-nøkkelen lages første gang inne i Cloudflare og forlater den aldri. Adressen skrives til `varsel/adresse.txt`.
 
-Første utrulling: 18.12.2026.
+Første utrulling: 18.12.2026 (begge hemmelighetene lagt inn).
