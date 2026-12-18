@@ -396,7 +396,8 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
   <div class="kort" id="k-varsel" style="display:none">
     <h2>Varsler fra Livskraft</h2>
     <p class="lit" style="margin:0 0 8px">Pausevarselet kommer fra Livskraft selv — med Livskraft-ikonet på telefonen og Apple Watch — og et trykk på varselet åpner økta her. Ingen egen varslingsapp. Varselet inneholder bare «Pausen er over» og øvelsen.</p>
-    <div class="rad" style="flex-wrap:wrap;gap:6px"><button class="knapp lit" id="varsel-knapp">Slå på Livskraft-varsler</button><button class="knapp lit sek" id="varsel-test" style="display:none">Send testvarsel</button></div>
+    <div class="rad" style="flex-wrap:wrap;gap:6px"><button class="knapp lit" id="varsel-knapp">Slå på Livskraft-varsler</button><button class="knapp lit sek" id="varsel-test" style="display:none">Send testvarsel</button><button class="knapp lit sek" id="varsel-sjekk" style="display:none">Sjekk varslene</button></div>
+    <pre class="lit" id="varsel-logg" style="display:none;white-space:pre-wrap;font-size:12px;margin:6px 0 0"></pre>
     <p class="lit" id="varsel-status" style="margin:6px 0 0"></p>
   </div>
   <div class="kort" id="k-ntfy">
@@ -454,7 +455,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.48.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.48.1'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1190,6 +1191,12 @@ function varselSlaPaa(){var st=$('varsel-status');if(st)st.textContent='Spør om
     try{localStorage.setItem('lk-varsel-paa','1')}catch(e){}if(st)st.textContent='På ✓ Et testvarsel kommer om et øyeblikk.';return varselPost('/test',{tittel:'Livskraft',tekst:'Varslene er på. Slik ser pausevarselet ut.',url:varselLenke()})})
   .then(function(){tegnVarsel()})
   .catch(function(e){if(st)st.textContent=String(e&&e.message||e)})}
+function varselSjekkVis(){var e=$('varsel-logg');e.style.display='';e.textContent='Henter …';
+  function kl(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
+  varselPost('/status',{}).then(function(j){var l=['Livskraft '+VERSJON+' · abonnert: '+(j.abonnert?'ja':'NEI')+' · på denne telefonen: '+(varselPaa()?'ja':'nei')];
+    if(j.jobb)l.push('Neste varsel: '+kl(j.jobb.naar)+' («'+(j.jobb.tekst||'')+'»)');
+    (j.logg||[]).forEach(function(x){l.push(kl(x.t)+'  '+x.hva+(x.sek?' '+x.sek+' s':'')+(x.status?' → '+x.status+(x.status===201?' (levert til Apple)':''):'')+(x.feil?' '+x.feil:''))});
+    e.textContent=l.join('\n')}).catch(function(){e.textContent='Fikk ikke kontakt med varseltjenesten.'})}
 function varselSlaAv(){try{localStorage.removeItem('lk-varsel-paa')}catch(e){}varselAvlys();navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(s){if(s)return s.unsubscribe()}).catch(function(){});tegnVarsel()}
 function varselSjekk(){ /* ved oppstart: abonnementet kan forsvinne (iOS-oppdatering, appen lagt til på nytt) — da faller vi tilbake til ntfy og sier fra */
   if(!varselPaa()||!varselStotte())return;
@@ -1203,6 +1210,7 @@ function tegnVarsel(){var k=$('k-varsel');if(!k)return;
   kn.style.display='';kn.textContent=paa?'Slå av Livskraft-varsler':'Slå på Livskraft-varsler';kn.className='knapp lit'+(paa?' sek':'');
   kn.onclick=paa?varselSlaAv:varselSlaPaa;te.style.display=paa?'':'none';
   te.onclick=function(){if(st)st.textContent='Sender testvarsel …';varselPost('/test',{tittel:'Livskraft',tekst:'Testvarsel fra Livskraft. Trykk på meg — da åpnes Livskraft.',url:varselLenke()}).then(function(j){if(st)st.textContent=j&&j.ok?'Sendt ✓ Lås skjermen gjerne for å se det på klokka.':'Kom ikke fram ('+(j&&(j.feil||j.status)||'ukjent')+').'}).catch(function(){if(st)st.textContent='Fikk ikke kontakt med varseltjenesten — er du på nett?'})};
+  var sj=$('varsel-sjekk');if(sj){sj.style.display=paa?'':'none';sj.onclick=varselSjekkVis}
   var nk=$('k-ntfy');if(nk)nk.style.display=paa?'none':'';
   if(st&&!st.textContent)st.textContent=paa?'På ✓ Pausevarslene kommer fra Livskraft. ntfy trengs ikke lenger på denne telefonen.':'Av. Pausevarslene går via ntfy til du slår dette på.'}
 function ntfyPaa(){var n=ntfyN();if(!n.topic){n.topic=ntfyNyttEmne();ntfyLagre();n=ntfyN()}return !!n.topic} /* v1.21 (Thor 19.10): alltid på — ingen av/på-bryter */

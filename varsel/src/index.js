@@ -71,6 +71,11 @@ export default {
 };
 
 export class Enhet extends DurableObject {
+  async logg(hva, data) { // de siste 12 hendelsene per telefon — vises i appen under «Sjekk varslene»
+    const l = (await this.ctx.storage.get('logg')) || [];
+    l.unshift({ t: Date.now(), hva, ...(data || {}) });
+    await this.ctx.storage.put('logg', l.slice(0, 12));
+  }
   async abonner(sub, app) {
     await this.ctx.storage.put('sub', sub);
     await this.ctx.storage.put('app', app || '');
@@ -82,17 +87,19 @@ export class Enhet extends DurableObject {
     const naar = Date.now() + sek * 1000;
     await this.ctx.storage.put('jobb', { id, naar, ...melding });
     await this.ctx.storage.setAlarm(naar);
+    await this.logg('plan', { sek, id: id.slice(0, 8) });
     return { ok: true, id, naar };
   }
   async avlys(id) {
     // Med id: avlys bare den jobben — en avlysning som kommer fram etter en ny bestilling, rører ikke den nye.
-    if (id) { const j = await this.ctx.storage.get('jobb'); if (!j || j.id !== id) return { ok: true, uendret: true }; }
+    if (id) { const j = await this.ctx.storage.get('jobb'); if (!j || j.id !== id) { await this.logg('avlys-ignorert', { id: id.slice(0, 8) }); return { ok: true, uendret: true }; } }
+    await this.logg('avlys', { id: (id || '').slice(0, 8) });
     await this.ctx.storage.delete('jobb');
     await this.ctx.storage.deleteAlarm();
     return { ok: true };
   }
   async status() {
-    return { abonnert: !!(await this.ctx.storage.get('sub')), app: await this.ctx.storage.get('app'), jobb: await this.ctx.storage.get('jobb') || null, sist: await this.ctx.storage.get('sist') || null };
+    return { abonnert: !!(await this.ctx.storage.get('sub')), app: await this.ctx.storage.get('app'), jobb: await this.ctx.storage.get('jobb') || null, sist: await this.ctx.storage.get('sist') || null, alarm: await this.ctx.storage.getAlarm(), logg: (await this.ctx.storage.get('logg')) || [] };
   }
   async sendNa(melding) {
     const sub = await this.ctx.storage.get('sub');
@@ -102,12 +109,14 @@ export class Enhet extends DurableObject {
     const data = { web_push: 8030, notification: { title: melding.tittel || 'Livskraft', body: melding.tekst || '', navigate: melding.url || this.env.VAPID_SUB, tag: melding.tag || 'varsel', silent: false, lang: 'nb' } };
     const r = await sendPush(sub, data, JSON.parse(this.env.VAPID_JWK), this.env.VAPID_SUB, { ttl: 120, topic: melding.tag ? melding.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) : undefined });
     const sist = { ts: Date.now(), status: r.status, tekst: r.tekst };
+    await this.logg('sendt', { status: r.status, tag: melding.tag || '', feil: r.tekst ? r.tekst.slice(0, 80) : undefined });
     await this.ctx.storage.put('sist', sist);
     if (r.status === 404 || r.status === 410) await this.ctx.storage.delete('sub'); // abonnementet er borte (appen slettet / varsler slått av)
     return { ok: r.status >= 200 && r.status < 300, ...sist };
   }
   async alarm() {
     const jobb = await this.ctx.storage.get('jobb');
+    await this.logg('alarm', { harJobb: !!jobb });
     if (!jobb) return;
     await this.ctx.storage.delete('jobb');
     const r = await this.sendNa(jobb);
