@@ -1,0 +1,28 @@
+name: Varsel — prøve mot den ekte tjenesten
+# Sjekker at en planlagt pause faktisk går av og sendes til Apple i produksjon (ikke bare testknappen).
+on:
+  push:
+    branches: [main]
+    paths: ['varsel/prodtest.txt']
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Planlagt pause mot ekte tjeneste
+        run: |
+          URL=$(cat varsel/adresse.txt)
+          DEV="prodtest-$(date +%s)-abcdef"
+          H='Content-Type: application/json'
+          O='Origin: https://thorhaakondale.github.io'
+          SUB='{"endpoint":"https://web.push.apple.com/QWxsZXJ0ZXN0","keys":{"p256dh":"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4","auth":"BTBZMqHH6r4Tts7J_aSIgg"}}'
+          A=$(curl -s -X POST "$URL/abonner" -H "$H" -H "$O" -d "{\"dev\":\"$DEV\",\"app\":\"test\",\"sub\":$SUB}")
+          T=$(curl -s -X POST "$URL/test" -H "$H" -H "$O" -d "{\"dev\":\"$DEV\"}")
+          curl -s -X POST "$URL/abonner" -H "$H" -H "$O" -d "{\"dev\":\"$DEV\",\"app\":\"test\",\"sub\":$SUB}" > /dev/null
+          P=$(curl -s -X POST "$URL/plan" -H "$H" -H "$O" -d "{\"dev\":\"$DEV\",\"sek\":5,\"tittel\":\"Livskraft\",\"tekst\":\"Pausen er over — test. Kjør.\",\"url\":\"https://thorhaakondale.github.io/familieteamet/livskraft/?p=thor#okt\",\"tag\":\"pause\"}")
+          sleep 15
+          S=$(curl -s -X POST "$URL/status" -H "$H" -H "$O" -d "{\"dev\":\"$DEV\"}")
+          echo "::notice title=abonner::$A"
+          echo "::notice title=test::$T"
+          echo "::notice title=plan::$P"
+          echo "::notice title=status etter 15 s::$(echo $S | cut -c1-900)"
