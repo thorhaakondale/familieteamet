@@ -109,7 +109,7 @@ input.tekst{width:100%;border:1.5px solid var(--kant);border-radius:10px;padding
 .sett input{width:100%;border:1.5px solid var(--kant);border-radius:9px;padding:9px 4px;font-size:1.0625rem;font-weight:700;text-align:center;background:var(--bg);color:var(--tx);font-family:inherit}
 .sett input:focus{outline:2px solid var(--ag);border-color:var(--ag)}
 .sett .hak{height:42px;border:1.5px solid var(--kant);border-radius:9px;background:var(--kort);font-size:1.25rem;font-weight:900;color:transparent;cursor:pointer}
-.sett .hak.p{background:var(--ag);border-color:var(--ag);color:#fff}.sett .hak,.oppv .hak{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.sett .hak:active,.oppv .hak:active{transform:scale(.92)}.sett .hak.p,.oppv .hak.p{animation:lkpop .22s ease-out}@keyframes lkpop{0%{transform:scale(.8)}70%{transform:scale(1.12)}100%{transform:none}}@media (prefers-reduced-motion:reduce){.sett .hak.p,.oppv .hak.p{animation:none}}
+.sett .hak.p{background:var(--ag);border-color:var(--ag);color:#fff}#nyversjon{position:fixed;top:calc(8px + env(safe-area-inset-top));right:12px;width:16px;height:16px;z-index:998;border-radius:50%;border:2.5px solid var(--kant);border-top-color:var(--ag);animation:snurr .8s linear infinite;pointer-events:none}@keyframes snurr{to{transform:rotate(360deg)}}.sett .hak,.oppv .hak{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.sett .hak:active,.oppv .hak:active{transform:scale(.92)}.sett .hak.p,.oppv .hak.p{animation:lkpop .22s ease-out}@keyframes lkpop{0%{transform:scale(.8)}70%{transform:scale(1.12)}100%{transform:none}}@media (prefers-reduced-motion:reduce){.sett .hak.p,.oppv .hak.p{animation:none}}
 .sett.ferdig input{background:var(--agbg)}
 .setthode{display:grid;grid-template-columns:28px 1fr 1fr 1fr 52px;gap:6px;font-size:0.6562rem;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;text-align:center;margin-bottom:2px}
 .ov.hoved{border-left:5px solid var(--b)}
@@ -455,7 +455,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.50.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.51.0'; /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -517,7 +517,7 @@ function okterSortert(){return Object.keys(S.okter).map(function(k){return S.okt
 function sisteGym(){var l=okterSortert().filter(function(o){return o.type==='A'||o.type==='B'||o.type==='H'});return l.length?l[l.length-1]:null}
 /* v1.50.0 (Thor 18.12.2026): et lite dunk i telefonen når et sett hukes av — merkes når telefonen ligger på benken. iOS 18+: et trykk på en «switch» gir haptikk; Android: vibrate. */
 var HAP=null;function haptikk(){try{if(navigator.vibrate&&navigator.vibrate(12))return;if(!HAP){HAP=document.createElement('label');HAP.setAttribute('aria-hidden','true');HAP.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;HAP.appendChild(i);document.body.appendChild(HAP)}HAP.click()}catch(e){}}
-document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button.hak');if(b)haptikk()},true);
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button.hak,#okt-avslutt,#timer-hopp,#mg-n');if(b)haptikk()},true); /* v1.51.0: også «Avslutt og lagre», «Ferdig» i pausen og «Ferdig – neste» i 10-minutteren */
 function okterMed(ovId){return okterSortert().filter(function(o){return o.ovelser&&o.ovelser[ovId]&&o.ovelser[ovId].sett&&o.ovelser[ovId].sett.some(function(s){return s.ok})})}
 function finnOv(id){var r=null;styrkeTyper().forEach(function(t){(PP().okter[t].ovelser||[]).forEach(function(o){if(o.id===id)r=o})});return r}
 function arbeidsKg(ovLog){var m=null;(ovLog.sett||[]).forEach(function(s){if(s.ok&&s.kg!==null&&s.kg!==undefined){if(m===null||s.kg>m)m=s.kg}});return m}
@@ -1663,7 +1663,13 @@ function hentBilder(){
 }
 fetch('data/program.json?v='+Math.floor(Date.now()/3600000)).then(function(r){return r.json()}).then(function(p){PROG=p;lesLokalt();$('personpill').textContent=PROG.personer[PERSON].navn;$('personpill').className='pill p '+PERSON;tegnAlt();kobleDb();hentAktiv();hashRute();hentBilder();varselSjekk();tegnVarsel()}).catch(function(e){console.error('Livskraft feil:',e);if(PROG){throw e}document.querySelector('.wrap').innerHTML='<div class="kort"><h2>Fikk ikke lastet programmet</h2><p class="lead">Sjekk nettet og last siden på nytt. Er du på gymmet uten dekning, må siden ha vært åpnet én gang med nett først.</p></div>'});
 $('dbpill').onclick=function(){if(KODE&&KODE.length>=12)return;vis('mer');setTimeout(function(){var e=$('in-kode');if(e){e.focus();e.scrollIntoView({block:'center'})}},60)};
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})
+  /* v1.51.0: ny versjon lastes inn av seg selv — med en gang hvis du ikke har trykket ennå, ellers neste gang appen legges bort (aldri midt i en økt). Et lite snurrehjul viser at den venter. */
+  var LK_BERORT=false;['pointerdown','keydown'].forEach(function(t){addEventListener(t,function(){LK_BERORT=true},{once:true,capture:true})});
+  navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||e.data.type!=='ny-versjon')return;if(!LK_BERORT&&performance.now()<6000){location.reload();return}
+    if(document.getElementById('nyversjon'))return;var sn=document.createElement('div');sn.id='nyversjon';sn.setAttribute('aria-label','Ny versjon lastes neste gang');document.body.appendChild(sn);
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')location.reload()})});
+}
 /* v1.44.1: iOS lar fast meny/timer bli hengende midt i skjermen etter at tastaturet lukkes. Skjul dem mens tastaturet er oppe, og tving ny plassering når det lukkes. */
 (function(){var vv=window.visualViewport;function tast(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
 function fiks(){document.body.classList.toggle('tast',tast());if(!tast())window.scrollTo(window.scrollX,window.scrollY);}
