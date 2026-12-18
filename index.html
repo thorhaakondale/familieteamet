@@ -877,7 +877,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 
 <script>
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.103.1';
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.103.2';
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -2549,7 +2549,7 @@ function tegnAjour(){
 var SEK_STD={slik:1,historikk:1,aaret:1,bank:1,uka:0,lag:0,idag:0,pakk:1,ajour:0,penger:1};
 function SEK_INN(id,std){ try{var v=localStorage.getItem('ft-sek-'+id); if(v!==null) return v==='1'}catch(e){} return std===undefined?!!SEK_STD[id]:!!std }
 document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('.card>h2'); if(!h) return; var c=h.parentNode; if(!c.id||c.id==='idag') return; var inn=!c.classList.contains('inn'); c.classList.toggle('inn',inn); try{localStorage.setItem('ft-sek-'+c.id,inn?'1':'0')}catch(err){} });
-(function(){ document.querySelectorAll('section.card[id]').forEach(function(c){ if(c.id==='idag'||c.id==='pakk') return; c.classList.toggle('inn',SEK_INN(c.id)); }); })();
+(function(){ document.querySelectorAll('section.card[id]').forEach(function(c){ if(c.id==='idag'||c.id==='pakk') return; c.classList.toggle('inn',c.id==='bank'?true:SEK_INN(c.id)); }); })(); /* v1.103.2: Oppgavebanken starter alltid lukket */
 
 /* ---------- tegning ---------- */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
