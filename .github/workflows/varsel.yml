@@ -69,13 +69,16 @@ jobs:
       - name: Røyktest mot den ekte tjenesten
         if: ${{ env.URL != '' }}
         run: |
-          sleep 5
-          curl -sf "$URL/helse" | grep -q '"ok":true'
-          curl -sf "$URL/vapid" | grep -qE '"key":"B[A-Za-z0-9_-]{86}"'
-          curl -s -X POST "$URL/plan" -H 'Content-Type: application/json' -H 'Origin: https://thorhaakondale.github.io' \
-            -d '{"dev":"roeyktest-roeyktest-1","sek":5,"tekst":"x"}' | grep -q 'ikke abonnert'
-          curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/abonner" -H 'Content-Type: application/json' \
-            -d '{"dev":"roeyktest-roeyktest-1","sub":{"endpoint":"https://evil.example/x","keys":{"p256dh":"x","auth":"y"}}}' | grep -q 400
+          # Et nytt workers.dev-underdomene kan bruke noen minutter på å bli synlig — prøv i inntil 4 min.
+          for i in $(seq 1 24); do H=$(curl -s -m 10 "$URL/helse" || true); echo "$H" | grep -q '"ok":true' && break; sleep 10; done
+          V=$(curl -s -m 10 "$URL/vapid" || true)
+          P=$(curl -s -m 10 -X POST "$URL/plan" -H 'Content-Type: application/json' -H 'Origin: https://thorhaakondale.github.io' -d '{"dev":"roeyktest-roeyktest-1","sek":5,"tekst":"x"}' || true)
+          A=$(curl -s -m 10 -o /dev/null -w '%{http_code}' -X POST "$URL/abonner" -H 'Content-Type: application/json' -d '{"dev":"roeyktest-roeyktest-1","sub":{"endpoint":"https://evil.example/x","keys":{"p256dh":"x","auth":"y"}}}' || true)
+          echo "::notice title=Røyktest::$URL · helse=$(echo $H | cut -c1-80) · vapid=$(echo $V | cut -c1-40)… · plan=$(echo $P | cut -c1-80) · fremmed-abonnement=$A"
+          echo "$H" | grep -q '"ok":true'
+          echo "$V" | grep -qE '"key":"B[A-Za-z0-9_-]{86}"'
+          echo "$P" | grep -q 'ikke abonnert'
+          [ "$A" = "400" ]
           echo "Varseltjenesten svarer riktig på $URL" >> $GITHUB_STEP_SUMMARY
 
       - name: Skriv adressen i repoet
