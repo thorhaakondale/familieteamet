@@ -8,3 +8,7 @@ Statisk PWA (GitHub Pages) + Firebase Realtime Database for familiens haker.
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` — «Legg til på Hjem-skjerm»
 
 Familiekoden ligger IKKE i repoet. Den gis i lenka én gang (`?k=KODE`) og huskes av enheten.
+
+## Kjøkken (`kjokken/`)
+
+Middager, oppskrifter og handleliste for iPaden på kjøkkenet. Viser det som ligger i Ukesmenyen; `kjokken/verktoy/speil.mjs` overfører menyen til `fam/<kode>/kjokken/`. Familiens kryss ligger i `kjokken/haker` og skrives bare av appen. Versjon og cachenavn (`kj-v…`) bumpes i samme commit.
