@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.116.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.116.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1490,7 +1490,7 @@ function turListe(){return Object.keys(TURER).map(function(k){var t=TURER[k]||{}
 function turDager(t){return Math.round((new Date((t.til||t.fra)+'T00:00:00')-new Date(t.fra+'T00:00:00'))/86400000)+1}
 function harHjem(type){var l=(PAKKL[type]||{}).linjer||{};return Object.keys(l).some(function(k){return l[k]&&l[k].steg==='hjem'})}
 function pakkeslag(t){ var ut=pakkeslagUt(t); /* v1.115.0 (Thor 20.12.2026): økt 9 = pakk hjem, dagen før hjemreisen (turer/<id>.hjemTid overstyrer 19:00) */
-  if(t.type!=='dag'&&turDager(t)>2&&harHjem(t.type)) ut.push({n:9,dato:ymd(addDays(new Date(t.til+'T00:00:00'),-1)),tid:t.hjemTid||'19:00',navn:'Pakk hjem, del 1',tekst:'Klær og småting i bagene i kveld, så går det fort i morgen. Trykk her for å åpne hjemlista.',min:20});
+  if(t.type!=='dag'&&turDager(t)>3&&harHjem(t.type)) ut.push({n:9,dato:ymd(addDays(new Date(t.til+'T00:00:00'),-1)),tid:t.hjemTid||'19:00',navn:'Pakk hjem, del 1',tekst:'Klær og småting i bagene i kveld, så går det fort i morgen. Trykk her for å åpne hjemlista.',min:20});
   return ut }
 function pakkeslagUt(t){ /* n\u00e5r pakkingen skjer (Thor 13.10: ikke dagen f\u00f8r \u2014 start tidlig i uka, s\u00e5 ferien ikke starter med pakking) */
   var D=new Date(t.fra+'T00:00:00'), n=turDager(t), wd=(D.getDay()+6)%7, ut=[];
@@ -1717,7 +1717,7 @@ function planleggPakk(naa,n,yd){ /* v1.19: pakkeslagene per tur og person; uten 
       var key=yd+'_pakk_'+t.id+'_'+sl.n, ref=db.child('varsler/sendt/'+key);
       ref.transaction(function(cur){ if(cur) return; return {ts:Date.now(),by:valgt||'familie'} },function(err,committed){
         if(err||!committed) return;
-        var ps=hv.filter(function(p){return n[p]&&((sl.n!==3&&sl.n!==9)||p==='thor'||p==='anniken')&&(sl.n===3||!pakkGjort(t,sl,p))}); if(!ps.length){ref.set(null).catch(function(){});return} /* v1.56: ferdig pakket = ikke varsel */
+        var ps=hv.filter(function(p){return n[p]&&(sl.n<3||p==='thor'||p==='anniken')&&(sl.n===3||!pakkGjort(t,sl,p))}); if(!ps.length){ref.set(null).catch(function(){});return} /* v1.56: ferdig pakket = ikke varsel */
         Promise.all(ps.map(function(p){return ntfyPost(n[p],'Pakkelista \u00b7 '+sl.navn,sl.tekst,'luggage',Math.floor(tt.getTime()/1000),4,appLenke(p)+(sl.n<4||sl.n===9?'#pakk-'+sl.n:''),ntfySeq('ft',yd,'pakk',t.id,sl.n,p))}))
           .then(function(a){ if(!a.some(Boolean)){ ref.set(null).catch(function(){}); return; } ref.update({til:ps.filter(function(p,i){return a[i]})}).catch(function(){}) });
       });
