@@ -659,17 +659,90 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 #ark .ark-felt #ark-navn-inn{padding:0 4px}
 #ark .dagrad button{font-size:0.8438rem;padding:6px 10px;min-height:38px}
 #ark .dagrad input[type=date]{min-height:38px}
+/* ========== v1.111.0 (Thor 20.12.2026): nytt utseende i samme stil som Kjøkken, med bunnmeny (I dag · Uka · + · Handleliste · Mer).
+   Ligger samlet her til slutt, oppå reglene over. Fanene: data-f på hver seksjon, data-fane på body. ========== */
+:root{--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;--shadow:0 1px 2px rgba(40,38,30,.05),0 6px 20px rgba(40,38,30,.06);--bg:#f5f3ec;--card:#fffefb;--line:#e2ded2}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:1rem;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.wrap{max-width:1080px;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
+h1.topp{font:700 1.875rem/1.15 var(--serif);letter-spacing:-.01em;margin:0 2px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1.topp .pill{margin-left:auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.card{border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px}
+.card>h2{font:700 1.25rem/1.25 var(--serif);min-height:32px}
+.hvem{gap:8px;margin:0 -16px 14px;padding:2px 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hvem::-webkit-scrollbar{display:none}
+.hvem button{flex:none;min-height:44px;border-radius:14px;padding:8px 14px;font-size:1rem;font-weight:700}
+.tiles{gap:10px}.tile{border-radius:16px;min-height:60px}
+.tile .tmain{padding-top:9px;padding-bottom:9px}
+.chk{width:30px;height:30px;flex-basis:30px;border-radius:10px}
+.handl button{border-radius:15px;min-height:52px}
+input,select,textarea{border-radius:13px!important}
+#handle #hl-lagre,#handle .mik{border-radius:13px;min-height:46px}
+/* fanene */
+section[data-f],details[data-f],p[data-f]{display:none!important}
+body[data-fane=idag] [data-f=idag]:not([hidden]),body[data-fane=uka] [data-f=uka]:not([hidden]),body[data-fane=handle] [data-f=handle]:not([hidden]),body[data-fane=mer] [data-f=mer]:not([hidden]){display:block!important}
+body[data-fane=idag] .handl[data-f=idag]:not([hidden]){display:flex!important}
+body[data-fane=mer] #hvem{display:none}
+#handle>h2{display:none}
+#faner{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+#faner button{flex:1 1 0;max-width:150px;min-height:60px;border:0;border-radius:16px;background:none;color:var(--muted);font:700 .8125rem/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+#faner svg{width:25px;height:25px}
+#faner button.on{background:var(--accentbg);color:var(--ok)}
+.angre{bottom:calc(92px + env(safe-area-inset-bottom))}.toast,.fri-sp{bottom:104px}.dale-totop{display:none!important}
+/* tett nok til at like mange oppgaver får plass som før */
+@media(max-width:700px){
+h1.topp{font-size:1.625rem;margin-bottom:8px}.wrap{padding:calc(8px + env(safe-area-inset-top)) 12px 12px}
+.hvem{margin:0 -12px 8px;padding:2px 12px;gap:6px}.hvem button{min-height:40px;padding:6px 11px;font-size:.9375rem}
+.card{padding:11px 12px;border-radius:18px;margin-bottom:12px}
+.tiles{gap:6px}.tile{min-height:50px;border-radius:14px}.tile .tmain{padding-top:5px;padding-bottom:5px}.chk{width:26px;height:26px;flex-basis:26px}
+#faner{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}#faner button{min-height:54px;gap:3px}}
+#lag-tbl .pill,#lag-tbl td:first-child *{white-space:nowrap}
+#penger .pp-h2s,#penger .pp-per{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.tile:not(.done):not(.haker) .chk{color:transparent}
+/* ---------- versjon 2 ---------- */
+#dbpill.ok{display:none}
+body[data-fane=idag] h1.topp{position:absolute;right:16px;top:calc(58px + env(safe-area-inset-top));margin:0;font-size:0;gap:0;pointer-events:none}
+body[data-fane=idag] h1.topp .pill{font-size:.75rem}
+#hvem{order:-1;display:flex;justify-content:flex-start;overflow:visible;margin:0 0 14px!important;padding:0!important;gap:8px!important}
+#hvem button{min-height:44px;min-width:44px;padding:0!important;border-radius:22px;justify-content:center;display:inline-flex;align-items:center;font-size:0!important;border:1px solid var(--line)}
+#hvem button .dyr{font-size:1.375rem;margin:0}
+#hvem button.on{font-size:1rem!important;padding:0 16px 0 10px!important;gap:7px}
+#idag{background:none;border:0;box-shadow:none;padding:0}
+.dagnav{margin:0 0 12px;gap:8px}
+.dagnav .dn-mid{order:-1;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.dagnav .dn-dato{font:700 1.75rem/1.1 var(--serif);letter-spacing:-.01em;padding:0}.dagnav .dn-dato span{font-size:1.125rem;vertical-align:2px;margin-left:2px}
+.dagnav .dn-ant{font-size:.9375rem;margin-top:3px}
+.dagnav button:not(.dn-idag){width:44px;height:44px;min-width:44px;font-size:1.375rem;border-width:1px}
+.dagnav .dn-mid .dn-idag{margin:6px 0 0;height:32px;font-size:.875rem}
+.dagrad{margin:0 0 8px}.dagrad .dagbar,.dagrad .bz{height:8px;border-radius:8px}.dagrad .dagtxt{font-size:.9375rem}
+.skille{border-top:0;margin:22px 2px 8px!important;padding:0;font:700 1.25rem/1.2 var(--serif);letter-spacing:0}.skille .sn{font-size:1.25rem}.skille .kap{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:.875rem}
+.grp,.skille+.grp{border-top:0;text-transform:none;letter-spacing:0;font-size:.9375rem;font-weight:700;padding:0;margin:14px 2px 6px}.skille+.grp{margin-top:0}
+.tile{border-width:1px;box-shadow:0 1px 2px rgba(40,38,30,.04)}
+.tile.hg{background:var(--card);border-color:var(--line);box-shadow:inset 4px 0 0 var(--warn)}.tile.hg .tmain{background:linear-gradient(90deg,var(--warn) 4px,var(--card) 4px)}
+.tile .nm{font-weight:650}.tile .mt{font-size:.875rem}
+.tile .pt{color:var(--muted)!important;font-weight:600}
+@media(max-width:700px){
+.tiles:not(.kompakt){gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.tiles:not(.kompakt) .tile{border:0;border-radius:0;box-shadow:none;min-height:56px}.tiles:not(.kompakt) .tile+.tile{border-top:1px solid var(--line2)}
+.tiles:not(.kompakt) .tmain{padding-left:14px;gap:10px}}
+.handl{margin-top:20px}.handl .hk1{display:none!important}.handl button{border:1px solid var(--line)}
+#faner .pluss{flex:0 0 auto;width:56px;height:56px;min-height:56px;border-radius:50%;background:var(--accent);color:#fff;align-self:center;margin:0 4px}#faner .pluss svg{width:28px;height:28px}
+body[data-fane=mer] .card{margin-bottom:8px}body[data-fane=mer] .card>h2{font:700 1.0625rem/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.tile.hg{box-shadow:0 1px 2px rgba(40,38,30,.04);overflow:hidden}.tiles+.tiles{margin-top:8px}
+/* alle seks får alltid plass, også på smal skjerm eller med stor tekst */
+#hvem{justify-content:space-between!important;gap:4px!important}#hvem button{flex:0 1 44px;min-width:0;width:44px;overflow:hidden}#hvem button.on{flex:0 0 auto;width:auto}
+@media(min-width:701px){#hvem{justify-content:flex-start!important;gap:8px!important}}
+#faner button{white-space:nowrap;flex:1 1 auto;padding:0 6px}
+@media(max-width:360px){#faner{gap:0;padding-left:4px;padding-right:4px}#faner button{font-size:.6875rem;padding:0 4px}#faner .pluss{width:48px;height:48px;min-height:48px;margin:0 2px}#hvem button.on{font-size:.875rem!important;padding:0 10px 0 6px!important}}
 </style>
 </head>
-<body><div id="lastestripe" aria-hidden="true"></div>
+<body data-fane="idag"><div id="lastestripe" aria-hidden="true"></div>
 <div class="wrap">
 <!-- egen app: ingen navigasjon til andre sider med vilje -->
 
-<h1 class="topp">🧹 Familieteamet <span class="pill" id="dbpill">kobler til …</span><a class="midlenke" id="midlenke" hidden target="_blank" rel="noopener">🍽️ Dagens middag</a></h1>
-
 <div class="hvem" id="hvem" role="group" aria-label="Hvem er du?"></div>
+<h1 class="topp">I dag <span class="pill" id="dbpill">kobler til …</span><a class="midlenke" id="midlenke" hidden target="_blank" rel="noopener">🍽️ Dagens middag</a></h1>
 
-<section class="card" id="idag">
+
+<section class="card" id="idag" data-f="idag">
   <h2 id="idag-h">I dag</h2>
   <div class="dagnav" id="dagnav"></div>
   <div id="dagplan"></div>
@@ -701,13 +774,13 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
   </div>
 </section>
 <!-- v1.29 (Thor 17.10): det man gjør sjelden, samlet i ett lavt kort under dagen -->
-<section class="handl" id="mer" hidden>
+<section class="handl" id="mer" data-f="idag" hidden>
   <button type="button" class="hk1" id="ny-aapne">➕ Ny huskelapp</button>
   <button type="button" class="hk2" id="borte-btn">🧳 Jeg er borte</button>
   <button type="button" class="hk2 hk3" id="sok-btn" aria-label="Søk">🔍</button>
 </section>
 <!-- v1.61 (Thor 27.10): handlelista — dikter flere ting, appen deler i linjer; Liv tar den med i Ukeshandel søndag -->
-<section class="card" id="handle" hidden>
+<section class="card" id="handle" data-f="handle" hidden>
   <h2>🛒 Handleliste</h2>
   <ul id="hl-liste"></ul>
   <p class="tom" id="hl-tom">Ingenting på lista.</p>
@@ -737,7 +810,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
   <div id="mer-borte"></div>
 </div></dialog>
 
-<section class="card" id="lag">
+<section class="card" id="lag" data-f="uka">
   <h2>Lagmålet denne uka</h2>
   <div class="big" id="lag-tall"></div>
   <div class="meter"><div class="fill" id="lag-fill"></div><div class="mark" id="lag-mark"></div></div>
@@ -749,7 +822,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
   <p class="small" style="margin-top:8px">Målet regnes bare av barnas faste oppgaver — de voksnes vask og dugnader teller ikke, så barna alltid kan nå det selv. Det er tre firedeler av det barna har planlagt — nok til at det er ærlig jobbet, ikke så mye at én dårlig dag ødelegger. Belønningene er tid sammen, ikke penger til den enkelte; bossen er et lite unntak som kommer sjelden.</p>
 </section>
 
-<section class="card" id="uka">
+<section class="card" id="uka" data-f="uka">
   <h2>Uka</h2>
   <div class="ukenav"><button id="uke-forrige" aria-label="Forrige uke">◀</button><b id="uke-tittel"></b><button id="uke-neste" aria-label="Neste uke">▶</button><button id="uke-naa">Denne uka</button></div>
   <p class="sub" id="uke-sub"></p>
@@ -757,20 +830,20 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
   <div class="sveip"><table class="tbl" id="uke-tbl"></table></div>
 </section>
 
-<section class="card" id="slik">
+<section class="card" id="slik" data-f="uka">
   <h2>Slik går det</h2>
   <p class="sub">Siste fire uker — for de voksne.</p>
   <div class="sveip"><table class="tbl" id="slik-tbl"></table></div>
   <p class="small" id="slik-txt"></p>
 </section>
-<section class="card" id="historikk">
+<section class="card" id="historikk" data-f="mer">
   <h2>Uke for uke</h2>
   <div class="sveip"><table class="tbl" id="hist-tbl"></table></div>
   <h3 style="margin:14px 0 4px">🔧 Vedlikehold — neste 12 uker</h3><p class="sub">Vedlikeholdet jevnes ut automatisk mot målet på 2,5 t i uka, og prosjekthelgene holdes fri. Bjørn foreslår lengre intervaller når jobber viser seg å tåle det.</p>
   <div class="sveip"><table class="tbl" id="vedl-tbl"></table></div>
 </section>
 
-<section class="card" id="aaret">
+<section class="card" id="aaret" data-f="mer">
   <h2>📅 Året — helgene, vedlikeholdet og det som sklir</h2>
   <p class="sub">Hus og hytte skal klargjøres til hver sesong. Året viser hvor mange helger det faktisk tar, hvilke som allerede er sperret, og hva som kan flyttes. Omtrentlig med vilje: innsats = klokketid per jobb, avrundet til halve timer.</p>
   <div id="aa-regnskap"></div>
@@ -792,18 +865,18 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 </section>
 
 <!-- v1.68 (Thor 7.11): Pengeplanen — FGO og brukskortene for to måneder om gangen, bare for de voksne -->
-<section class="card" id="penger" hidden>
+<section class="card" id="penger" data-f="mer" hidden>
   <h2>💰 Pengeplanen <span class="pp-per" id="pp-per"></span><span class="pp-h2s" id="pp-sum"></span></h2>
   <div id="pp-body"></div>
 </section>
 
-<section class="card pk" id="pakk">
+<section class="card pk" id="pakk" data-f="mer">
   <h2>&#x1F9F3; Pakkelistene</h2>
   <p class="sub">Turene &#xF8;verst styrer pakkingen: start tidlig i uka, pakk ferdig dagen f&#xF8;r, restene p&#xE5; avreisedagen &#x2014; hvert slag ligger p&#xE5; tavla til den som reiser, med ett varsel. &#xC9;n liste per turtype pluss &#xAB;Alltid med&#xBB;; sesongen velges av seg selv. Hak av mens dere pakker &#x2014; ferdige grupper trekker seg sammen. Endre fritt med &#x270E;.</p>
   <div id="pk-liste"></div>
 </section>
 
-<section class="card bank" id="bank">
+<section class="card bank" id="bank" data-f="mer">
   <h2>Oppgavebanken</h2>
   <p class="sub">Alle oppgavene med rytme, hvem og poeng. Rader merket <span class="pill grey">forslag</span> er ikke avtalt ennå — endre eller slå av.</p>
   <div class="sveip"><table class="tbl" id="bank-tbl"></table></div>
@@ -841,13 +914,13 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
   </details>
 </section>
 
-<section class="card" id="ajour">
+<section class="card" id="ajour" data-f="mer">
   <h2>Ajourhet &#x2014; vedlikehold, vask og sesong</h2>
   <p class="sub">Siste 8 uker: gjort av det som var planlagt, hva som henger, og neste jobb. Gr&#xF8;nt = ingenting &#xE5; se p&#xE5;. Livsprosjektene har sin egen framdrift &#x2014; den vises ikke her.</p>
   <div class="ajour" id="ajour-liste"></div>
 </section>
 
-<section class="card" id="ftv-wrap">
+<section class="card" id="ftv-wrap" data-f="mer">
   <h2>🔔 Varsler på denne telefonen</h2>
     <div style="padding:6px 2px">
       <p class="hint" style="margin:0 0 8px">Varslene kommer fra Familieteamet selv — med Familieteamet-ikonet på telefonen og klokka — og et trykk åpner tavla. Ingen ntfy-app trengs. Åpne Familieteamet fra ikonet på Hjem-skjermen for å slå det på.</p>
@@ -857,7 +930,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
     </div>
 </section>
 
-<details class="om" id="om"><summary>Slik virker Familieteamet</summary><div class="in">
+<details class="om" id="om" data-f="mer"><summary>Slik virker Familieteamet</summary><div class="in">
 <p><b>Hvem er du?</b> Velg navnet ditt øverst — iPaden husker det. «Alle» viser hele laget.</p>
 <p><b>I dag</b> viser bare det som skal gjøres i dag, delt i morgen (før du drar), etter lunsj og kveld — det tidlige står alltid først. Ingen klokkeslett — det viktigste er at det blir gjort i løpet av dagen. Trykk på ruta når du er ferdig. Trykk igjen hvis du bommet.</p>
 <p><b>Rytmen.</b> Morgen- og hjemkomstrutinene går hver hverdag. Måltidsjobbene går hver dag og bytter mellom Erik og Vårin annenhver uke. <b>Torsdag er ryddedagen</b> — da er huset klart til helga og uka etter. Oppgaver som går hver 3. uke og hver 3. måned dukker opp på lørdager når de er modne. Sesongbyttet i garderoben kobles til Brukskortene, og skapsjekken onsdag kobles til Ukeshandel — samme rytme, samme sted.</p>
@@ -878,16 +951,32 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <p><b>Lagring.</b> Hakene lagres delt (Firebase, EU), så mobil, iPad og PC viser det samme uten innlogging — lenka dere fikk har familiekoden i seg, og enheten husker den. Oppgavebanken og trappa ligger i appens filer og oppdateres av Bjørn og Liv. Mister siden kontakten, lagres det på enheten til den er tilbake.</p>
 </div></details>
 
-<p><button class="edit" id="rapport">📤 Kopier ukerapport (til Bjørn)</button> <span class="small">— kopierer en kompakt oppsummering av de siste 8 ukene til utklippstavla.</span></p>
-<p class="dbstat" id="dbstat"></p>
+<p data-f="mer"><button class="edit" id="rapport">📤 Kopier ukerapport (til Bjørn)</button> <span class="small">— kopierer en kompakt oppsummering av de siste 8 ukene til utklippstavla.</span></p>
+<p class="dbstat" id="dbstat" data-f="mer"></p>
 </div>
 <div class="toast" id="toast"></div>
 <div class="fri-sp" id="fri-sp" role="dialog" aria-live="polite"></div>
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=1110"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=1111"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
+<script>/* v1.111.0: bunnmenyen */
+(function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+var F=[['idag','I dag',S('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12.5 2.8 2.8L16.5 9"/>')],['uka','Uka',S('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')],['handle','Handleliste',S('<circle cx="9" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 12h10.4l2.2-8.5H6.6"/>')],['mer','Mer',S('<path d="M4 7h16M4 12h16M4 17h16"/>')]];
+var h=document.querySelector('h1.topp'),n=document.createElement('nav');n.id='faner';n.setAttribute('aria-label','Meny');document.body.appendChild(n);
+window.visFane=function(f,opp){document.body.dataset.fane=f;h.firstChild.nodeValue=F.filter(function(x){return x[0]===f})[0][1]+' ';tegnFaner();if(opp!==false)window.scrollTo(0,0)};
+function tegnFaner(){var f=document.body.dataset.fane,hs=document.getElementById('handle');if(f==='handle'&&hs.hidden)return visFane('idag');var L=F.filter(function(x){return x[0]!=='handle'||!hs.hidden}).map(function(x){return '<button type="button" data-g="'+x[0]+'"'+(x[0]===f?' class="on" aria-current="page"':'')+'>'+x[2]+x[1]+'</button>'});if(!hs.hidden)L.splice(2,0,'<button type="button" class="pluss" data-ny="1" aria-label="Ny huskelapp">'+S('<path d="M12 5v14M5 12h14"/>')+'</button>');n.innerHTML=L.join('')}
+n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.ny)return document.getElementById('ny-aapne').click();visFane(b.dataset.g)});
+new MutationObserver(tegnFaner).observe(document.getElementById('handle'),{attributes:true,attributeFilter:['hidden']});
+/* hopp til noe som ligger i en annen fane: bytt fane først */
+var o=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(a){var s=this.closest('[data-f]');if(s&&s.dataset.f!==document.body.dataset.fane)visFane(s.dataset.f,false);return o.call(this,a)};
+var g=window.gaaTil;window.gaaTil=function(id){var e=document.getElementById(id),s=e&&e.closest('[data-f]');if(s)visFane(s.dataset.f,false);g(id)};
+var db=document.getElementById('dbpill'),ml=document.getElementById('midlenke');
+if(ml)document.getElementById('idag').appendChild(ml);
+function pille(){db.classList.toggle('ok',db.textContent==='lagres delt'||/^kobler/.test(db.textContent))}pille();new MutationObserver(pille).observe(db,{childList:true,characterData:true,subtree:true});
+visFane('idag',false)})();
+</script>
 <script>
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 (function(){var stop=false;function opp(){if(stop)return;window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
