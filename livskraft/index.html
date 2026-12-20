@@ -247,11 +247,92 @@ input.tall,input.tekst{padding:8px 10px}
 details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;color:var(--ag);margin:6px 0}
 .klamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 
+/* ========== v1.53.0 (Thor 20.12.2026): nytt utseende i samme stil som Kjøkken og Familieteamet. Samlet her til slutt, oppå reglene over. ========== */
+:root{--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;--bg:#f5f3ec;--kort:#fffefb;--skygge:0 1px 2px rgba(40,38,30,.05),0 6px 20px rgba(40,38,30,.06);
+  --lil:#5b21b6;--lilbg:#f3eefc;--ora:#93400d;--orabg:#fcefe3;--gro:#17603f;--grobg:#e2f2e9}
+@media (prefers-color-scheme:dark){:root{--bg:#191818;--kort:#232122;--skygge:0 1px 2px rgba(0,0,0,.35),0 3px 12px rgba(0,0,0,.3);
+  --lil:#cbb8fb;--lilbg:#2c2640;--ora:#f5b98a;--orabg:#3a2a1c;--gro:#9ad8b6;--grobg:#1f362b}}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.topp{border-bottom:0;max-width:1080px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 8px;gap:10px}
+.topp h1{font:700 1.75rem/1.15 var(--serif);letter-spacing:-.01em;min-width:0}
+.pill.p{font-size:.875rem;padding:6px 13px;margin-left:auto}.pill.db{margin-left:0}.pill.db.skjul{display:none}
+.wrap{max-width:1080px;padding:6px 14px 16px}
+.kort{border-radius:20px;padding:16px 17px;margin:0 0 14px}
+.kort h2{font:700 1.25rem/1.25 var(--serif);margin:0 0 6px}
+.kort h3{font-size:.9375rem;margin:16px 0 6px}
+.lead,.varsel,.rodt,.ok{font-size:.9375rem}.lit,.tidest{font-size:.875rem;line-height:1.45}
+.knapp{border-radius:15px;min-height:50px;font-weight:700}.knapp.lit{min-height:44px;border-radius:13px;font-size:.9375rem;padding:8px 14px}.knapp.sek{border-width:1px}
+.seg{border-width:1px;border-radius:13px}.seg button,.rap .seg button{min-height:46px}
+input.tall,input.tekst,.middag input[type=time]{border-width:1px;border-radius:13px;min-height:46px}
+.fem label,.rap label{font-size:.875rem;color:var(--tx2);font-weight:600}.fem{gap:12px 10px;align-items:end}
+.varsel,.rodt,.ok{border-radius:12px;padding:10px 13px}
+/* bunnmenyen */
+.tab{justify-content:center;gap:4px;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+.tab button{flex:1 1 auto;max-width:150px;min-height:54px;border-radius:16px;font-size:.8125rem;gap:3px;justify-content:center;white-space:nowrap}
+.tab button svg{width:25px;height:25px}
+/* i dag: hver ting i sitt eget kort */
+#idag-kort{background:none;border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
+#idag-kort>.kort>h2{display:none}
+.plan .bokstav{width:52px;height:52px;border-radius:16px}.plan b{font:700 1.25rem/1.25 var(--serif)}
+#idag-kort>.kort>details[style],#idag-kort>.kort>div[style*="dashed"],#idag-kort>.kort>.ta-igjen{margin:0!important;border:0!important;padding:0!important}
+#idag-kort details[style]>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#idag-kort details[style]>summary::-webkit-details-marker{display:none}
+#idag-kort details[style]>summary b{font:700 1.1875rem/1.3 var(--serif);color:inherit!important;flex:1 1 60%}#idag-kort details[style]>summary .lit{order:3;flex:1 1 100%}
+#idag-kort details[style]>summary::after{content:'';order:2;flex:none;width:9px;height:9px;margin:0 4px 4px auto;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}#idag-kort details[style][open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+#idag-kort details .rad{margin-top:12px}.steg{font-size:.9375rem;line-height:1.6}
+.ta-igjen>b,#idag-kort .kort>div[style*="dashed"]>b{font:700 1.125rem/1.3 var(--serif)}
+.prot summary h2{font-size:1.125rem}.prot .motto{color:var(--lil)!important}
+.chip{font-size:.875rem;font-weight:700;border-width:1px;padding:7px 12px}
+/* uka */
+.dag{border-width:1px;border-radius:13px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center}.dag .n,.dag .s{font-size:.75rem;text-transform:none;font-weight:700}.dag.idag{border-width:2px}
+@media(max-width:600px){#seg-modus{display:grid;grid-template-columns:1fr 1fr}#seg-modus button:nth-child(2n){border-right:0}#seg-modus button:nth-child(-n+2){border-bottom:1px solid var(--kant)}}
+/* økta */
+#v-okt{max-width:780px;margin:0 auto}
+.hensikt{border:0;background:var(--bg);border-radius:14px;font-size:.9375rem;padding:12px 14px}.hensikt dt{text-transform:none;letter-spacing:0;font-size:.875rem}
+.ov{border-radius:20px;padding:15px 16px;margin:0 0 14px;box-shadow:var(--skygge)}.ov.hoved,.ov.tilbehor,.ov.avslutning{border-left:1px solid var(--kant)}
+.ov .h{margin-top:3px}.ov .h b{font:700 1.25rem/1.25 var(--serif)}.ov .maal{font-size:.9375rem;font-weight:700;padding-top:3px}
+.ov .hint,.ov .slik{font-size:.875rem}.ov .ok,.ov .varsel{font-size:.875rem!important}
+.typ{text-transform:none;letter-spacing:0;font-size:.75rem;font-weight:700;border-radius:8px;padding:3px 9px;background:var(--grobg);color:var(--gro)}
+.typ.til{background:var(--kant2);color:var(--tx2)}.typ.pau{background:var(--kort);color:var(--lil)}.typ.rol{background:var(--kant2);color:var(--tx2)}.typ.rol.vekst{background:var(--grobg);color:var(--gro)}.typ.rol.opptrapping{background:var(--orabg);color:var(--ora)}
+.sty .n .typ{font-size:.6875rem;padding:2px 7px}
+.takt .tk{font-size:.875rem;font-weight:600;padding:5px 11px}.takt .dyn{background:var(--lilbg);color:var(--lil)}.takt .hold{background:var(--grobg);color:var(--gro)}.takt .spenn{background:var(--orabg);color:var(--ora)}.fyll .takt .dyn{background:var(--kort)}
+.ov .ovbilde,.fyll .bilde{background:#fdf8ee;border-radius:14px;max-height:190px}
+.setthode{text-transform:none;letter-spacing:0;font-size:.8125rem;font-weight:600}.sett .nr,.sett .forr{font-size:.875rem}
+.sett,.setthode{grid-template-columns:24px 1fr 1fr 1fr 56px;gap:8px}
+.sett input,.fyllrad input{border-width:1px;border-radius:12px;min-height:48px;font-size:1.1875rem}
+.sett .hak{height:48px;border:2px solid var(--mut);border-radius:14px}.sett .hak.p{border-color:var(--ag)}
+.oppv{border-bottom:0;color:var(--tx2);font-size:.9375rem;grid-template-columns:24px 1fr 56px}.oppv .nr{color:var(--mut);text-align:center;font-size:.875rem}
+.oppv .hak{height:48px;border:2px solid var(--mut);border-radius:14px;background:var(--kort);color:transparent;font-size:1.25rem;font-weight:900}.oppv.ferdig .hak{background:var(--ag);border-color:var(--ag);color:#fff}
+.rpe{gap:6px}.rpe button{width:44px;height:44px;border-width:1px;border-radius:13px;font-size:.9375rem}.rpe span{font-size:.875rem}
+.fyll{border:0;background:var(--lilbg);border-radius:16px;padding:13px 14px;margin-top:14px}
+.fyll .t,.fyll .m,.fyll .hvorfor,.fyll details summary{color:var(--lil)}.fyll .t{font-size:1rem}.fyll .m,.fyll details summary,.fyll .slik,.fyll .hvorfor{font-size:.875rem}.fyll .slik{color:var(--tx)}.ovlenke{background:var(--lilbg);color:var(--lil)}.fyll .ovlenke{background:var(--kort)}
+.fyllrad .lbl{font-size:.875rem}
+.timer{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 20px));border-radius:20px;bottom:calc(73px + env(safe-area-inset-bottom));padding:11px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}.timer button{min-height:46px;border-radius:13px;padding:9px 14px;font-size:.9375rem}.timer .info{font-size:.875rem}
+@media (prefers-color-scheme:dark){.timer button:not(.fyllvarsel){background:rgba(0,0,0,.12)}}
+body:has(.timer.on){padding-bottom:calc(175px + env(safe-area-inset-bottom))}
+/* fremgang */
+.stor{font-family:var(--serif);font-size:2rem}.mest>div{border:0;border-radius:14px;padding:12px 14px}.mest .l{text-transform:none;letter-spacing:0;font-size:.8125rem;font-weight:600}.mest .d{font-size:.8125rem}.mest .v{font:700 1.5rem/1.2 var(--serif)}
+th{text-transform:none;letter-spacing:0;font-size:.8125rem}table{font-size:.9375rem}.sty .n{font-size:.9375rem}.sty{padding:11px 0}
+.trapp div{border-width:1px;border-radius:13px;padding:11px 0}
+#k-rapport,#k-styrke,#k-mnd{scroll-margin-top:72px}
+/* iPad og PC: to kolonner */
+.kol{display:contents}
+@media(min-width:800px){
+.topp,.wrap{padding-left:22px;padding-right:22px}
+#v-idag.on{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:repeat(8,auto) 1fr;column-gap:16px;align-items:start}
+#v-idag>*{grid-column:2}#v-idag>#idag-kort{grid-column:1;grid-row:1/span 9}
+#v-uka.on{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;align-items:start}#v-uka>*{grid-column:1}#v-uka>#kropp-kort{grid-column:2;grid-row:1/span 2}
+#v-frem.on,#v-mer.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}.kol{display:block;min-width:0}
+#v-okt .ovbilde{float:left;width:250px;max-height:250px;margin:4px 18px 10px 0}#v-okt .ov::after{content:'';display:block;clear:both}#v-okt .fyll{clear:both}#v-okt .fyll .bilde{max-height:200px}}
+@media(max-width:400px){.sett,.setthode{grid-template-columns:22px 1fr 1fr 1fr 54px}}
+@media(max-width:360px){.tab button{font-size:.75rem}.sett,.setthode{grid-template-columns:18px 1fr 1fr 1fr 48px;gap:5px}.oppv{grid-template-columns:18px 1fr 48px}.rpe{gap:4px}.rpe button{width:40px}}
+#idag-kort>.kort.lett{background:none;border:0;box-shadow:none;padding:0}#idag-kort>.kort.lett>div{margin-top:0!important}
+@media(min-width:800px){#v-okt .ov>.ok,#v-okt .ov>.varsel,#v-okt .ov>.oppv,#v-okt .ov>details{display:flow-root}#v-okt .ov>.oppv{display:grid}}
+@media(max-width:700px){.timer{flex-wrap:wrap;gap:6px 8px;padding:10px 14px 12px}.timer .tid{flex:1}.timer .info{order:3;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:.9375rem}.timer .info .over{border-radius:8px}}
 </style>
 </head>
 <body>
 
-<div class="topp"><h1>Livskraft</h1><span class="pill p" id="personpill">…</span><span class="pill db" id="dbpill">laster</span></div>
+<div class="topp"><h1 id="topptittel">Livskraft</h1><span class="pill p" id="personpill">…</span><span class="pill db" id="dbpill">laster</span></div>
 
 <div class="wrap">
 
@@ -336,7 +417,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
 </div>
 
 <!-- ================= FREMGANG ================= -->
-<div class="view" id="v-frem">
+<div class="view" id="v-frem"><div class="kol">
   <div class="kort" id="k-mnd"><h2>Månedssjekken</h2>
     <p class="lead">Én gang i måneden — ikke oftere. Samme dag, samme tid, samme sted på midjen. Liv leser den og gir råd.</p>
     <div class="fem">
@@ -355,6 +436,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
     <p class="lit" id="rap-info" style="margin:8px 0 0"></p>
   </div>
   <div class="kort"><h2>Mestring — det du kan nå</h2><p class="lead">Ikke poeng, ikke streker. Det som faktisk har flyttet seg.</p><div class="mest" id="frem-mest"></div><div id="frem-milep"></div></div>
+  </div><div class="kol">
   <div class="kort" id="k-styrke"><h2>Styrkebildet</h2>
     <p class="lead">Sannsynlig styrke per øvelse: anslått maks (e1RM) fra beste sett i hver økt, siste 12 uker. Hult punkt = sett over 15 reps, der anslaget er upålitelig.</p>
     <div id="sty-ov"></div>
@@ -370,10 +452,11 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
   <div class="kort" id="k-fyll"><h2>Grep og kjerne — fyllstoffet</h2><p class="lead">Første måling uke 38. Mål: dead hang 60 s · sideplanke 60 s per side · suitcase 24 kg × 30 m.</p><div id="frem-fyll"></div></div>
   <div class="kort"><h2>Uke for uke</h2><div id="frem-uker"></div></div>
   <div class="kort" id="k-tester"><h2>Sprek-testene</h2><p class="lead" id="test-neste"></p><div id="frem-tester"></div></div>
+  </div>
 </div>
 
 <!-- ================= MER ================= -->
-<div class="view" id="v-mer">
+<div class="view" id="v-mer"><div class="kol">
   <div class="kort" id="k-testskjema">
     <h2>Registrer sprek-test</h2>
     <p class="lead">Hver 3. måned, første gang uke 40. Tallene føres her — ikke følelsen.</p>
@@ -412,6 +495,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
     <p class="lit" id="ntfy-status" style="margin:6px 0 0"></p>
     <p class="lit" style="margin:6px 0 0">Emnet er en tilfeldig nøkkel som bare denne enheten og ntfy kjenner — ingen familiekode, ingen navn. Nytt emne: trykk «Nytt emne» og abonner på nytt i ntfy. <button class="knapp lit sek" id="ntfy-nytt" style="padding:2px 8px">Nytt emne</button></p>
   </div>
+  </div><div class="kol">
   <div class="kort">
     <h2>Person</h2>
     <div class="rad"><button class="knapp sek lit" data-person="thor">Thor</button><button class="knapp sek lit" data-person="anniken">Anniken</button></div>
@@ -419,7 +503,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
   </div>
   <div class="kort">
     <h2 id="program-tittel">Programmet</h2>
-    <p class="lit" id="program-versjon"></p>
+    <p class="lit klamp" id="program-versjon" role="button" aria-expanded="false" title="Trykk for å lese alt"></p>
     <details class="om"><summary>Vis A, B og 10-minutteren</summary><div id="program-vis" style="margin-top:8px"></div></details>
   </div>
   <div class="kort" id="k-kode">
@@ -429,6 +513,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
     <div class="rad"><input class="tall" id="in-kode" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dale-…" style="flex:1;min-width:170px"><button class="knapp lit" id="kode-lagre">Lagre</button></div>
     <p class="lit" id="kode-hjelp" style="margin:6px 0 0"></p>
     <div class="rad" style="margin-top:10px"><button class="knapp sek lit" id="eksport">Kopier loggen som tekst</button></div>
+  </div>
   </div>
 </div>
 
@@ -442,10 +527,10 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
 </div>
 
 <nav class="tab">
-  <button data-v="idag" class="on"><span class="i">📍</span>I dag</button>
-  <button data-v="uka"><span class="i">📅</span>Uka</button>
-  <button data-v="frem"><span class="i">📈</span>Fremgang</button>
-  <button data-v="mer"><span class="i">⚙️</span>Mer</button>
+  <button data-v="idag" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>I dag</button>
+  <button data-v="uka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Uka</button>
+  <button data-v="frem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5 9 11l4 4 8-8.5M15.5 6.5H21V12"/></svg>Fremgang</button>
+  <button data-v="mer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mer</button>
 </nav>
 
 <script>
@@ -455,7 +540,7 @@ details.stegliste>summary{cursor:pointer;font-size:0.8125rem;font-weight:700;col
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.52.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.53.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1280,7 +1365,7 @@ var MG=null, MGIV=null, MGWAKE=null, MGK='M'; /* v1.45.0: samme guide for 10-min
 function mgSteg(){var o=PP().okter[MGK],a=[];(o.guide||[]).forEach(function(g){for(var s=1;s<=(g.sider||1);s++)a.push({g:g,side:g.sider>1?s:0,sek:g.sek})});if(MGTILLEGG)a=a.concat(mgTillegg());return a}
 var MGTILLEGG=false; /* v1.29 (Thor 7.11.2026): tillegget er valgfritt — egen knapp etter hovedøkta */
 function mgTillegg(){var o=PP().okter[MGK],a=[];(o.guide_tillegg||[]).forEach(function(g){if(g.sek){for(var s=1;s<=(g.sider||1);s++)a.push({g:g,side:g.sider>1?s:0,sek:g.sek,tillegg:true,reps:g.takt&&g.takt.type==='hold'?null:g.reps})}else a.push({g:g,side:0,reps:g.reps})});return a} /* v1.34.0: tillegg med sek får klokke, som hovedøkta */
-function mgCss(){if($('mg-css'))return;var st=document.createElement('style');st.id='mg-css';st.textContent='#mg{position:fixed;inset:0;z-index:90;background:var(--bg,#fff);overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}#mg .mg-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.875rem}#mg .mg-bar{height:6px;border-radius:3px;background:rgba(124,58,237,.15);margin:8px 0 12px;overflow:hidden}#mg .mg-bar i{display:block;height:100%;background:#7c3aed}#mg img,#mg .mg-ph{display:block;width:100%;max-width:420px;aspect-ratio:1/1;max-height:42vh;object-fit:contain;margin:0 auto 10px;border-radius:12px;background:#fdf8ee}#mg .mg-ph{display:flex;align-items:center;justify-content:center;flex-direction:column;color:#7c3aed;font-size:3rem}#mg .mg-ph small{font-size:0.8125rem;color:#6b7280;margin-top:6px}#mg h3{margin:4px 0 2px;font-size:1.375rem}#mg .mg-side{display:inline-block;background:#7c3aed;color:#fff;border-radius:999px;padding:2px 10px;font-size:0.8125rem;font-weight:700;margin-bottom:6px}#mg .mg-hint{font-size:1rem;line-height:1.45;margin:6px 0 10px}#mg .mg-tid{font-size:4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0}#mg .mg-klar{text-align:center;color:#7c3aed;font-weight:700;min-height:20px}#mg .mg-knapper{display:flex;gap:8px;margin-top:10px}#mg .mg-knapper button{flex:1;min-height:52px}#mg .mg-neste{font-size:0.8125rem;color:#6b7280;text-align:center;margin-top:10px}#mg .mg-fot{position:sticky;bottom:calc(-1 * max(16px,env(safe-area-inset-bottom)));background:var(--bg,#fff);padding:8px 0 max(16px,env(safe-area-inset-bottom));margin-top:4px;box-shadow:0 -10px 12px -8px rgba(0,0,0,.12)}#mg .mg-fot .mg-tid{margin:0}#mg .mg-takt{font-size:0.9375rem;line-height:1.35;border-radius:10px;padding:8px 10px;margin:6px 0 10px;background:rgba(124,58,237,.08)}#mg .mg-takt.mg-hold{background:rgba(16,185,129,.12)}#mg .mg-ledd{text-align:center;font-size:1.25rem;font-weight:800;color:#7c3aed;min-height:1.6em;line-height:1.3}#mg.lang img,#mg.lang .mg-ph{max-height:22vh}#mg.lang .mg-hint{font-size:0.9375rem;line-height:1.4}';document.head.appendChild(st)}
+function mgCss(){if($('mg-css'))return;var st=document.createElement('style');st.id='mg-css';st.textContent='#mg{position:fixed;inset:0;z-index:90;background:var(--bg,#fff);overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}#mg .mg-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.875rem}#mg .mg-bar{height:6px;border-radius:3px;background:rgba(47,125,95,.15);margin:8px 0 12px;overflow:hidden}#mg .mg-bar i{display:block;height:100%;background:var(--ag)}#mg img,#mg .mg-ph{display:block;width:100%;max-width:420px;aspect-ratio:1/1;max-height:42vh;object-fit:contain;margin:0 auto 10px;border-radius:18px;background:#fdf8ee}#mg .mg-ph{display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--ag);font-size:3rem}#mg .mg-ph small{font-size:0.8125rem;color:var(--mut);margin-top:6px}#mg h3{margin:4px 0 2px;font:700 1.625rem/1.2 var(--serif)}#mg .mg-side{display:inline-block;background:var(--ag);color:#fff;border-radius:999px;padding:2px 10px;font-size:0.8125rem;font-weight:700;margin-bottom:6px}#mg .mg-hint{font-size:1rem;line-height:1.45;margin:6px 0 10px}#mg .mg-tid{font-size:4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0}#mg .mg-klar{text-align:center;color:var(--ag);font-weight:700;min-height:20px}#mg .mg-knapper{display:flex;gap:8px;margin-top:10px}#mg .mg-knapper button{flex:1;min-height:52px}#mg .mg-neste{font-size:0.8125rem;color:var(--mut);text-align:center;margin-top:10px}#mg .mg-fot{position:sticky;bottom:calc(-1 * max(16px,env(safe-area-inset-bottom)));background:var(--bg,#fff);padding:8px 0 max(16px,env(safe-area-inset-bottom));margin-top:4px;box-shadow:0 -10px 12px -8px rgba(0,0,0,.12)}#mg .mg-fot .mg-tid{margin:0}#mg .mg-takt{font-size:0.9375rem;line-height:1.35;border-radius:10px;padding:8px 10px;margin:6px 0 10px;background:rgba(47,125,95,.08)}#mg .mg-takt.mg-hold{background:rgba(16,185,129,.12)}#mg .mg-ledd{text-align:center;font-size:1.25rem;font-weight:800;color:var(--ag);min-height:1.6em;line-height:1.3}#mg.lang img,#mg.lang .mg-ph{max-height:22vh}#mg.lang .mg-hint{font-size:0.9375rem;line-height:1.4}';document.head.appendChild(st)}
 function mgStart(k){MGK=k||'M';mgCss();MGTILLEGG=false;MG={steg:mgSteg(),i:0,slutt:0,klarSlutt:0,pause:true,rest:0,ferdig:false};var el=document.createElement('div');el.id='mg';document.body.appendChild(el);document.body.style.overflow='hidden';
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){MGWAKE=w}).catch(function(){})}catch(e){}
   MGIV=setInterval(mgTikk,250);mgGaaTil(0,false)}
@@ -1597,8 +1682,24 @@ function tegnMer(){
   function start(){klem();var w=document.body;if(window.MutationObserver)new MutationObserver(function(){klem()}).observe(w,{childList:true,subtree:true})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 /* ---------- visning ---------- */
-function vis(v){Array.prototype.forEach.call(document.querySelectorAll('.view'),function(e){e.classList.toggle('on',e.id==='v-'+v)});Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});window.scrollTo(0,0)}
+function vis(v){Array.prototype.forEach.call(document.querySelectorAll('.view'),function(e){e.classList.toggle('on',e.id==='v-'+v)});Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});toppTittel();window.scrollTo(0,0)}
 Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');if(AKTIV&&v==='idag'){vis('okt');return}vis(v);if(v==='frem')tegnFrem();if(v==='mer')tegnMer();if(v==='uka')tegnUka();if(v==='idag')tegnIdag()}});
+
+/* ---------- v1.53.0: tittelen øverst følger siden, og «I dag» deles i ett kort per ting ---------- */
+function toppTittel(){var v=document.querySelector('.view.on'),id=v?v.id.slice(2):'idag',d=new Date(),U=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+  var t={idag:U[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.',uka:'Uka',okt:'Økt '+(AKTIV?AKTIV.type:''),frem:'Fremgang',mer:'Mer'}[id]||'Livskraft',e=$('topptittel');if(e.textContent!==t)e.textContent=t}
+(function(){var k=$('idag-kort'),o=new MutationObserver(del);
+  function del(){o.disconnect();try{if(!k.querySelector(':scope>.kort')){var cur=null;Array.prototype.slice.call(k.childNodes).forEach(function(n){
+      var egen=n.nodeType===1&&((n.tagName==='DETAILS'&&n.hasAttribute('style'))||n.classList.contains('ta-igjen')||(n.tagName==='DIV'&&/dashed/.test(n.getAttribute('style')||'')));
+      if(!egen&&cur){cur.appendChild(n);return}
+      var c=document.createElement('div');c.className='kort';k.insertBefore(c,n);c.appendChild(n);cur=egen?null:c;
+      if(egen&&n.tagName==='DETAILS'){var r=n.querySelector(':scope>.rad'),s=n.querySelector('summary');if(r&&s)s.after(r);
+        Array.prototype.forEach.call(n.querySelectorAll(':scope>p.lit'),function(p){p.classList.add('klamp');p.setAttribute('role','button');p.setAttribute('aria-expanded','false')})}});
+    Array.prototype.slice.call(k.children).forEach(function(c){if(!c.textContent.trim()||(c.children.length===1&&c.firstElementChild.tagName==='H2'))c.remove();else if(!c.querySelector('b,h2,input,details')&&c.querySelectorAll('button').length===1)c.classList.add('lett')});
+    Array.prototype.forEach.call(k.querySelectorAll('summary>.lit'),function(x){var t=x.firstChild;if(t&&t.nodeType===3)t.nodeValue=t.nodeValue.replace(/^—\s*/,'').replace(/^./,function(q){return q.toUpperCase()})})}}catch(e){}
+    toppTittel();o.observe(k,{childList:true})}
+  del();
+  var p=$('dbpill');function pille(){p.classList.toggle('skjul',/^(delt lagring|laster)$/.test(p.textContent.trim()))}pille();new MutationObserver(pille).observe(p,{childList:true,characterData:true,subtree:true})})();
 
 /* ---------- oppstart ---------- */
 /* v1.15 (Thor 16.10.2026): proteinkortet — hva lunsj og kvelds må gi for å nå dagsmålet. Innholdet ligger i data/program.json (protein), så tall og eksempler endres uten ny appversjon. */
