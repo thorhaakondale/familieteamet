@@ -3,7 +3,7 @@ self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});
 /* v1.108.0 (Thor 18.12.2026): appen hang ved åpning fordi hver åpning ventet på nettet (index og Firebase-biblioteket) før noe ble vist.
    Nå vises lagret versjon med en gang; ny versjon hentes i bakgrunnen, og appen får beskjed når den er klar. Firebase-biblioteket har fast
    versjonsnummer i adressen og hentes fra lageret. Varseltjenesten og databasen caches aldri. */
-var LAGER='ft-v11110';
+var LAGER='ft-v11120';
 function tilLager(req,res){ if(res&&res.ok&&res.type==='basic'){ var c=res.clone(); return caches.open(LAGER).then(function(ca){return ca.put(req,c)}) } return Promise.resolve(); }
 self.addEventListener('fetch',function(e){ var r=e.request; if(r.method!=='GET') return; var u=r.url;
   if(u.indexOf('ntfy.sh')>=0||u.indexOf('workers.dev')>=0||u.indexOf('firebasedatabase.app')>=0||u.indexOf('firebaseio.com')>=0) return;
@@ -28,5 +28,5 @@ self.addEventListener('push',function(e){var d={};try{d=e.data?e.data.json():{}}
   e.waitUntil(self.registration.showNotification(n.title||'Familieteamet',{body:n.body||'',tag:n.tag||'ft',lang:'nb',icon:'icon-192.png',badge:'icon-192.png',data:{url:n.navigate||'./'}}))});
 self.addEventListener('notificationclick',function(e){e.notification.close();var url=(e.notification.data&&e.notification.data.url)||'./';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){
-    for(var i=0;i<l.length;i++){var u=l[i].url;if(u.indexOf('/familieteamet/')>=0&&u.indexOf('/livskraft/')<0&&u.indexOf('/kompasset/')<0&&'focus' in l[i])return l[i].focus()}
+    for(var i=0;i<l.length;i++){var u=l[i].url;if(u.indexOf('/familieteamet/')>=0&&u.indexOf('/livskraft/')<0&&u.indexOf('/kompasset/')<0&&'focus' in l[i]){try{l[i].postMessage({type:'aapne',url:url})}catch(x){}return l[i].focus()}}
     return self.clients.openWindow(url)}))});

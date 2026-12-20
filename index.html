@@ -678,7 +678,7 @@ input,select,textarea{border-radius:13px!important}
 #handle #hl-lagre,#handle .mik{border-radius:13px;min-height:46px}
 /* fanene */
 section[data-f],details[data-f],p[data-f]{display:none!important}
-body[data-fane=idag] [data-f=idag]:not([hidden]),body[data-fane=uka] [data-f=uka]:not([hidden]),body[data-fane=handle] [data-f=handle]:not([hidden]),body[data-fane=mer] [data-f=mer]:not([hidden]){display:block!important}
+body[data-fane=idag] [data-f=idag]:not([hidden]),body[data-fane=uka] [data-f=uka]:not([hidden]),body[data-fane=handle] [data-f=handle]:not([hidden]),body[data-fane=pakk] [data-f=pakk]:not([hidden]),body[data-fane=mer] [data-f=mer]:not([hidden]){display:block!important}
 body[data-fane=idag] .handl[data-f=idag]:not([hidden]){display:flex!important}
 body[data-fane=mer] #hvem{display:none}
 #handle>h2{display:none}
@@ -732,6 +732,22 @@ body[data-fane=mer] .card{margin-bottom:8px}body[data-fane=mer] .card>h2{font:70
 @media(min-width:701px){#hvem{justify-content:flex-start!important;gap:8px!important}}
 #faner button{white-space:nowrap;flex:1 1 auto;padding:0 6px}
 @media(max-width:360px){#faner{gap:0;padding-left:4px;padding-right:4px}#faner button{font-size:.6875rem;padding:0 4px}#faner .pluss{width:48px;height:48px;min-height:48px;margin:0 2px}#hvem button.on{font-size:.875rem!important;padding:0 10px 0 6px!important}}
+/* ---------- v1.112.0: pakkelistene i steg per person, egen fane ---------- */
+#pakk>h2,#pakk>.sub{display:none}body[data-fane=pakk] #hvem{display:none}body[data-fane=pakk] #pakk{background:none;border:0;box-shadow:none;padding:0}
+.pkkort{margin:4px 0 10px}.pkkort button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:var(--ink);background:var(--accentbg);border:0;border-radius:16px;padding:12px 14px;min-height:60px;cursor:pointer}.pkkort .pi{font-size:1.625rem}.pkkort .px{flex:1;min-width:0}.pkkort b{display:block;font-size:1.0625rem}.pkkort .px span{font-size:.9375rem;color:var(--muted)}.pkkort .pp{font-size:1.5rem;color:var(--accent)}
+.pk .tur{border:0;border-radius:16px;margin:12px 0 8px}.pk .tur b{font-size:1.0625rem}.pk .tur .m{font-size:.9375rem}
+.pk details.pkl{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0;margin:0 0 8px}.pk .pkl>summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:12px 14px;min-height:44px}.pk .pkl>summary>span{flex:1;font-size:1rem;font-weight:700}.pk em{font-style:normal;font-weight:600;font-size:.875rem;color:var(--muted)}.pk .pkl>summary .bar{flex:0 0 100%}
+.pk .pkl[open]:not(.aktiv){padding:0 12px 12px}.pk .pkl[open]:not(.aktiv)>summary{padding:12px 2px}
+.pk details.pkl.aktiv{background:none;border:0}.pk details.pkl[open]:not(.aktiv){background:var(--bg)}.pk .pkl.aktiv>summary{padding:6px 2px 10px}
+.pk h4.andre{margin:22px 0 8px;font-size:1rem;text-transform:none;letter-spacing:0;color:var(--ink)}
+.pk .pkf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 12px}.pk .pkf button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-width:0}.pk .pkf span{font-size:1.25rem;line-height:1.2}.pk .pkf b{font-size:.9375rem}.pk .pkf em{font-size:.8125rem}.pk .pkf em.ok{color:var(--ok)}.pk .pkf .on{border-color:var(--accent);background:var(--accentbg)}
+.pk .ps,.pk details.ps{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 14px 6px;margin:0 0 10px}.pk .ps>h4,.pk .ps>summary{display:flex;align-items:center;gap:10px;margin:0;min-height:44px;font-size:1.0625rem;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0}.pk .ps>h4>span,.pk .ps>summary>span{flex:1}.pk .ps>h4>i,.pk .ps>summary>i{font-style:normal;flex:0 0 28px;height:28px;border-radius:50%;background:var(--accentbg);color:var(--accent);display:grid;place-items:center;font-size:.9375rem;font-weight:800}
+.pk .ps.ferdig{border-color:transparent;background:var(--okbg);padding:0 14px}.pk .ps.ferdig em{color:var(--ok)}.pk .ps.slutt{border:1.5px solid var(--accent)}.pk .ps.slutt>h4>i{background:none;font-size:1.25rem}.pk .ps.sen>summary>i{background:none;font-size:1.125rem}
+.pk .ps .tips{margin:0 0 6px;font-size:.9375rem;line-height:1.4;color:var(--muted)}
+.pk .ps .pl{border-top:1px solid var(--line2);padding:0;gap:4px;min-height:0}.pk .ps .pl button.hk{flex:1 1 auto;width:auto;height:auto;min-height:46px;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;font-size:1rem;line-height:1.3;color:var(--ink);background:none;border:0;border-radius:0;padding:7px 0;min-width:0}.pk .ps .hk i{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.9375rem;font-weight:800}.pk .ps .pl.ja button.hk{background:none;color:var(--muted)}.pk .ps .pl.ja i{background:var(--ok);border-color:var(--ok);color:#fff}.pk .ps .pl.ja span{text-decoration:line-through}.pk .ps .pl .x{width:44px;height:44px;font-size:1rem}
+.pk form.ny{flex-wrap:nowrap;margin:2px 0 10px}.pk form.ny input[type=text]{flex:1 1 auto;min-width:0;font-size:1rem;min-height:46px;border-radius:14px;padding:8px 14px}.pk form.ny button{flex:0 0 46px;min-height:46px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:1.25rem;cursor:pointer}
+.pk details.pkm{border:0;background:none;padding:0;margin:0}.pk .pkm>summary{font-size:.9375rem;font-weight:600;color:var(--muted);min-height:44px;display:flex;align-items:center}.pk .pkm input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+@media(min-width:700px){.pk .pkf{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
 <body data-fane="idag"><div id="lastestripe" aria-hidden="true"></div>
@@ -746,6 +762,7 @@ body[data-fane=mer] .card{margin-bottom:8px}body[data-fane=mer] .card>h2{font:70
   <h2 id="idag-h">I dag</h2>
   <div class="dagnav" id="dagnav"></div>
   <div id="dagplan"></div>
+  <div class="pkkort" id="pk-kort" hidden></div>
   <div id="idag-liste"></div><script>/* v1.108.0: viser forrige bilde av dagens liste før appens kode er lastet (bare samme dag og samme person), så noe er på skjermen med en gang */
 try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');if(!b)return;var d=new Date(),y=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var p=(new URLSearchParams(location.search).get('p')||localStorage.getItem('ft-person')||'').toLowerCase();if(b.d!==y||(p&&b.p!==p))return;var el=document.getElementById('idag-liste');el.innerHTML=b.h;el.style.opacity='.92';
   /* v1.108.3: haken kan trykkes med en gang — den vises grønn straks og utføres når koden er klar (normalt under et halvt sekund) */
@@ -870,9 +887,9 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
   <div id="pp-body"></div>
 </section>
 
-<section class="card pk" id="pakk" data-f="mer">
+<section class="card pk" id="pakk" data-f="pakk">
   <h2>&#x1F9F3; Pakkelistene</h2>
-  <p class="sub">Turene &#xF8;verst styrer pakkingen: start tidlig i uka, pakk ferdig dagen f&#xF8;r, restene p&#xE5; avreisedagen &#x2014; hvert slag ligger p&#xE5; tavla til den som reiser, med ett varsel. &#xC9;n liste per turtype pluss &#xAB;Alltid med&#xBB;; sesongen velges av seg selv. Hak av mens dere pakker &#x2014; ferdige grupper trekker seg sammen. Endre fritt med &#x270E;.</p>
+  <p class="sub">Ta ett steg om gangen. Det du krysser av, flyttes til &#xAB;Pakket&#xBB;.</p>
   <div id="pk-liste"></div>
 </section>
 
@@ -934,7 +951,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <p><b>Hvem er du?</b> Velg navnet ditt øverst — iPaden husker det. «Alle» viser hele laget.</p>
 <p><b>I dag</b> viser bare det som skal gjøres i dag, delt i morgen (før du drar), etter lunsj og kveld — det tidlige står alltid først. Ingen klokkeslett — det viktigste er at det blir gjort i løpet av dagen. Trykk på ruta når du er ferdig. Trykk igjen hvis du bommet.</p>
 <p><b>Rytmen.</b> Morgen- og hjemkomstrutinene går hver hverdag. Måltidsjobbene går hver dag og bytter mellom Erik og Vårin annenhver uke. <b>Torsdag er ryddedagen</b> — da er huset klart til helga og uka etter. Oppgaver som går hver 3. uke og hver 3. måned dukker opp på lørdager når de er modne. Sesongbyttet i garderoben kobles til Brukskortene, og skapsjekken onsdag kobles til Ukeshandel — samme rytme, samme sted.</p>
-<p><b>Pakkelistene</b> &#xE9;n liste per turtype pluss &#xAB;Alltid med&#xBB;. Turene (fra kalenderen, eller lagt inn av dere) styrer alt: pakkeslagene havner p&#xE5; tavla til hver som reiser &#x2014; start tidlig i uka, pakk ferdig dagen f&#xF8;r, restene p&#xE5; avreisedagen &#x2014; med ett varsel per slag. N&#xE5;r en tur er n&#xE6;r, flytter Pakkelistene opp under I dag. Hak av mens dere pakker; grupper som er ferdige trekker seg sammen, og de to siste punktene (s&#xF8;ppel &#x2192; l&#xE5;s) st&#xE5;r for seg selv. Endre linjene selv med &#x270E; &#x2014; Bj&#xF8;rn g&#xE5;r gjennom dem hvert kvartal.</p>
+<p><b>Pakkelistene</b> &#xE9;n liste per turtype. Hver person har sin fane med stegene kl&#xE6;r, basis og yttert&#xF8;y, og &#xAB;Felles&#xBB; har mat og utstyr. Det du krysser av, flyttes til &#xAB;Pakket&#xBB;; trykk p&#xE5; det der for &#xE5; angre. Ladere, lommebok og d&#xF8;rl&#xE5;sen st&#xE5;r til slutt. Nye ting skriver du nederst, og de blir med p&#xE5; neste tur. Sesongen velges ut fra reisedatoen, og kryssene er blanke n&#xE5;r neste tur kommer. Turene legger pakke&#xF8;ktene p&#xE5; tavla, med ett varsel per &#xF8;kt.</p>
 <p><b>Trykk p&#xE5; teksten</b> i en rute for &#xE5; &#xE5;pne detaljene; haken tas i venstre del (boksen og ikonet). Overskriftene trekker seksjonene sammen &#x2014; enheten husker hva du har &#xE5;pent. <b>Ajourhet</b> nederst viser tre tall: vedlikehold, vask og sesong.</p>
 <p><b>Minn p&#xE5;.</b> En huskelapp kan legges i en luke (morgen, lunsj, p&#xE5; vei hjem, etter middag, kveld &#x2014; i helga f&#xF8;r og etter lunsj): da kommer &#xE9;n p&#xE5;minnelse p&#xE5; telefonen til den lappen gjelder &#x2014; og til deg selv om du vil. Ingen luke = ingen varsel, og lappen legger seg under Huskelapper sent p&#xE5; dagen, rett f&#xF8;r kvelden. Med luke sorteres den dit. M&#xE5; noe huskes p&#xE5; et bestemt tidspunkt (ta med noe til barnehagen), velger du &#xAB;Klokkeslett&#xBB; i stedet for en luke &#x2014; maks to slike per person per dag. Lukene f&#xF8;lger m&#xE5;ltidene, s&#xE5; dagen ikke f&#xE5;r mer enn den rommer &#x2014; og kvelden etter middag er familie og par.</p>
 <p><b>Poengene</b> er ett lag, ikke fem. Ingen konkurrerer mot søsken. Oscar (2) er med på sine småting, og alt han gjør teller.</p>
@@ -959,13 +976,13 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=1111"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=1112"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
-var F=[['idag','I dag',S('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12.5 2.8 2.8L16.5 9"/>')],['uka','Uka',S('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')],['handle','Handleliste',S('<circle cx="9" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 12h10.4l2.2-8.5H6.6"/>')],['mer','Mer',S('<path d="M4 7h16M4 12h16M4 17h16"/>')]];
+var F=[['idag','I dag',S('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12.5 2.8 2.8L16.5 9"/>')],['uka','Uka',S('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')],['pakk','Pakking',S('<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 11v5M15 11v5"/>')],['handle','Handle',S('<circle cx="9" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 12h10.4l2.2-8.5H6.6"/>')],['mer','Mer',S('<path d="M4 7h16M4 12h16M4 17h16"/>')]];
 var h=document.querySelector('h1.topp'),n=document.createElement('nav');n.id='faner';n.setAttribute('aria-label','Meny');document.body.appendChild(n);
-window.visFane=function(f,opp){document.body.dataset.fane=f;h.firstChild.nodeValue=F.filter(function(x){return x[0]===f})[0][1]+' ';tegnFaner();if(opp!==false)window.scrollTo(0,0)};
+window.visFane=function(f,opp){document.body.dataset.fane=f;h.firstChild.nodeValue=({pakk:'Pakkelista',handle:'Handleliste'}[f]||F.filter(function(x){return x[0]===f})[0][1])+' ';tegnFaner();if(opp!==false)window.scrollTo(0,0)};
 function tegnFaner(){var f=document.body.dataset.fane,hs=document.getElementById('handle');if(f==='handle'&&hs.hidden)return visFane('idag');var L=F.filter(function(x){return x[0]!=='handle'||!hs.hidden}).map(function(x){return '<button type="button" data-g="'+x[0]+'"'+(x[0]===f?' class="on" aria-current="page"':'')+'>'+x[2]+x[1]+'</button>'});if(!hs.hidden)L.splice(2,0,'<button type="button" class="pluss" data-ny="1" aria-label="Ny huskelapp">'+S('<path d="M12 5v14M5 12h14"/>')+'</button>');n.innerHTML=L.join('')}
 n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.ny)return document.getElementById('ny-aapne').click();visFane(b.dataset.g)});
 new MutationObserver(tegnFaner).observe(document.getElementById('handle'),{attributes:true,attributeFilter:['hidden']});
@@ -979,7 +996,7 @@ visFane('idag',false)})();
 </script>
 <script>
 if('scrollRestoration' in history) history.scrollRestoration='manual';
-(function(){var stop=false;function opp(){if(stop)return;window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
+(function(){var stop=false;function opp(){if(stop||window.FT_HOPP)return;window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
 ['wheel','touchstart','keydown','pointerdown'].forEach(function(ev){window.addEventListener(ev,function(){stop=true},{once:true,passive:true})});
 opp();document.addEventListener('DOMContentLoaded',opp);window.addEventListener('load',opp);
 [0,50,120,250,450,700,1000,1500,2200].forEach(function(t){setTimeout(opp,t)});setTimeout(function(){stop=true},2500)})();
