@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.115.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.116.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1503,6 +1503,11 @@ function pakkeslagUt(t){ /* n\u00e5r pakkingen skjer (Thor 13.10: ikke dagen f\u
   var start=addDays(D,n>=5?-5:-3); if(wd>=3&&wd<=6&&n<5&&n>2){ start=addDays(D,-(wd-1)); } /* avreise tor\u2013s\u00f8n: start tirsdag samme uke; korte solo-/parturer (1\u20132 netter) starter tre dager f\u00f8r */
   if(ymd(start)>=t.fra) start=addDays(D,-1);
   var ferdig=addDays(D,-1);
+  /* v1.116.0 (Thor 20.12.2026): helgetur på hytta pakkes i to deler, og aldri på torsdag (husøkta) */
+  if(t.type==='hytte'&&n<=4&&wd>=4){ ut.push({n:1,dato:ymd(addDays(D,-(wd-2))),tid:'19:00',navn:'Pakk del 1: klær og småting',tekst:t.navn+' '+datoNorsk(D)+'. Steg 1 og 3 i pakkelista, og sengetøyet. Trykk her for å åpne lista.',min:20});
+    ut.push({n:2,dato:ymd(wd===4?D:ferdig),tid:wd===4?'15:00':'17:00',navn:'Pakk del 2: yttertøy, mat og bilen',tekst:'Resten av pakkelista, og alt i bilen. Trykk her for å åpne lista.',min:30});
+    if(wd!==4) ut.push({n:3,dato:t.fra,tid:'07:00',navn:'Rett før dere drar',tekst:'I dag: '+t.navn+'. Ladere, siste bager og kjølebagen.'}); return ut; }
+  if(ferdig.getDay()===4) ferdig=addDays(ferdig,-1);
   ut.push({n:1,dato:ymd(start),tid:'19:00',navn:'Start pakkingen \u2014 15 min',tekst:t.navn+' '+datoNorsk(D)+': legg fram kl\u00e6r p\u00e5 senga og hent fram '+(TUR_BAG[t.type]||'bagen')+'. Lista ligger p\u00e5 tavla.'});
   if(ymd(ferdig)>ymd(start)) ut.push({n:2,dato:ymd(ferdig),tid:'19:00',navn:'Pakk ferdig',tekst:t.navn+' i morgen: pakk alt som ikke brukes f\u00f8r avreise. Hak av i lista.'});
   ut.push({n:3,dato:t.fra,tid:'07:00',navn:'Restene f\u00f8r dere drar',tekst:'I dag: '+t.navn+'. Ladere, toalettsaker, kj\u00f8leskapet \u2014 og \u00abRett f\u00f8r dere drar\u00bb i lista.'});
@@ -1520,7 +1525,7 @@ function dyneHjemme(){return Object.keys(DYNER).filter(function(k){return /^\d+$
 function dyneNeste(){ var k=Object.keys(DYNER).filter(function(k){return /^\d+$/.test(k)&&DYNER[k]&&DYNER[k].hvor!=='hjemme'}).sort(function(a,b){var sa=DYNER[a].sistVasket||'',sb=DYNER[b].sistVasket||'';return sa<sb?-1:sa>sb?1:(+a-+b)})[0]; return k||''; }
 function turForType(type){ var i=ymd(NAA), t=turListe().filter(function(t){return t.type===type&&(t.til||t.fra)>=i})[0]; return t||null }
 function pkSet(type,obj){if(!db)return;db.child('pakk/'+type).update(obj).catch(function(){})}
-function pkLinjer(type){var l=(PAKKL[type]||{}).linjer||{};return Object.keys(l).map(function(k){var x=l[k]||{};return {id:k,x:x.x||'',kat:x.kat||'',ses:x.ses||'',sted:x.sted||'',rekke:x.rekke||0,p:x.p||'',steg:x.steg||'',tas:x.tas||'',ikon:x.ikon||''}}).sort(function(a,b){return a.rekke-b.rekke})}
+function pkLinjer(type){var l=(PAKKL[type]||{}).linjer||{};return Object.keys(l).map(function(k){var x=l[k]||{};return {id:k,x:x.x||'',kat:x.kat||'',ses:x.ses||'',sted:x.sted||'',rekke:x.rekke||0,p:x.p||'',steg:x.steg||'',tas:x.tas||'',xk:x.xk||'',ikon:x.ikon||''}}).sort(function(a,b){return a.rekke-b.rekke})}
 /* v1.25 TURKNAPPEN (Thor 17.10): alt om turen p\u00e5 ett sted \u2014 plan (lenke), faktaboks (turer/<id>.info=[{k,v,l}]) og dag for dag fra fravaer/<dato>/<person>. */
 function turInfo(t){
   var dager=[], d=new Date(t.fra+'T00:00:00'), slutt=t.til||t.fra, hv=(t.hvem&&t.hvem.length)?t.hvem:['thor','anniken'];
@@ -1551,13 +1556,14 @@ function pkData(t){ /* alt som trengs for å tegne én liste */
   var naaY=ymd(NAA), L=PAKKL[t]||{}, st=PAKK[t]||{}, tur=turForType(t), gml=!!st.tur&&st.tur!==(tur?tur.id:''), hk=gml?{}:(st.haket||{});
   var ses=(tur?(st.tur===tur.id&&st.ses):(!gml&&st.ses))||pkSes(t,tur), sted=st.sted||(tur&&tur.sted)||'', aar=tur?tur.fra.slice(0,4):'', jul=!!tur&&tur.fra<=aar+'-12-24'&&(tur.til||tur.fra)>=aar+'-12-24';
   var alle=((t==='dag'||L.egen)?[]:pkLinjer('basis')).map(function(l){l.basis=true;l.lid=l.id;l.id='b_'+l.id;return l}).concat(pkLinjer(t).map(function(l){l.lid=l.id;return l}));
+  var kort=!!tur&&turDager(tur)<=4; if(kort) alle.forEach(function(l){if(l.xk) l.x=l.xk}); /* helgetur: færre klær */
   var delt=alle.some(function(l){return l.p});
   alle.forEach(function(l){ if(delt&&!l.p) l.p='felles'; if(!l.steg&&l.kat==='Egne') l.steg='ekstra'; });
   var passer=function(s){return !s||s.split(' ').some(function(x){return x===ses||(x==='jul'&&jul)||(x==='utenjul'&&ses==='vinter'&&!jul)})};
   var hjem=!!tur&&t!=='dag'&&naaY>tur.fra&&naaY>=ymd(addDays(new Date((tur.til||tur.fra)+'T00:00:00'),-1))&&harHjem(t); /* mot slutten av turen viser lista bare hjemreisen */
   var med=tur&&tur.hvem&&tur.hvem.length?tur.hvem:null, vis=alle.filter(function(l){return passer(l.ses)&&(!med||!PMAP[l.p]||med.indexOf(l.p)>=0)&&(!l.sted||l.sted===sted)&&(l.steg==='hjem')===hjem});
   var sen=function(l){return !!(l.tas&&tur&&l.tas>naaY&&l.tas>tur.fra&&l.tas<=(tur.til||tur.fra)&&!hk[l.id])};
-  return {t:t,L:L,hjem:hjem,st:st,tur:tur,gml:gml,hk:hk,ses:ses,sted:sted,jul:jul,delt:delt,alle:alle,passer:passer,vis:vis.filter(function(l){return !sen(l)}),senere:vis.filter(sen)};
+  return {t:t,L:L,hjem:hjem,kort:kort,st:st,tur:tur,gml:gml,hk:hk,ses:ses,sted:sted,jul:jul,delt:delt,alle:alle,passer:passer,vis:vis.filter(function(l){return !sen(l)}),senere:vis.filter(sen)};
 }
 function pkIgjen(D,p){return D.vis.filter(function(l){return (!p||l.p===p)&&!D.hk[l.id]}).length}
 function pkRad(D,l){ var ja=!!D.hk[l.id], rett=PK_EDIT[D.t]&&erVoksen();
@@ -1590,7 +1596,7 @@ function pkKropp(D){
    Er alt i en økt krysset av i lista, hakes oppgaven av på tavla. Angres en linje etterpå, kommer oppgaven tilbake. */
 function pkFaseNr(D){ return D.tur?pakkeslag(D.tur).filter(function(s){return s.n<3&&s.dato<=D.tur.fra}).map(function(s){return s.n}):[] }
 function pkFaseLinjer(D,n,p){ var to=pkFaseNr(D).length>1; return D.vis.filter(function(l){ if(l.steg==='slutt'||l.steg==='ekstra'||l.steg==='plass'||l.steg==='hjem') return false;
-  if(!to) return !D.delt||l.p===p||l.p==='felles'; if(D.delt) return n===1?l.p===p:l.p==='felles'; return n===1?l.steg==='klaer':l.steg!=='klaer' }) }
+  if(!to) return !D.delt||l.p===p||l.p==='felles'; if(D.delt){ var sent=D.kort&&l.steg==='ytter'; return n===1?l.p===p&&!sent:l.p==='felles'||sent } return n===1?l.steg==='klaer':l.steg!=='klaer' }) }
 function pkFaseKlar(D,n,p){ var L=n===9?D.vis.filter(function(l){return l.steg==='hjem'&&!/^Avreisedagen/.test(l.kat)}):D.hjem?[]:pkFaseLinjer(D,n,p); return L.length>0&&L.every(function(l){return D.hk[l.id]}) }
 function pkSettOppg(id,dato,p,ja){ var m=mandag(new Date(dato+'T00:00:00')), upd={}, sett={}; [m,mandag(NAA)].forEach(function(mm){ var key=ukeKey(mm); if(sett[key]) return; sett[key]=1;
     planUke(mm).forEach(function(x){ if(x.o.id!==id||x.person!==p||erGjortFT(key,x.key)===ja) return; var u=ukeDoc(key), val=ja?Date.now():null; if(ja) u.gjort[x.key]=val; else delete u.gjort[x.key];
@@ -1602,7 +1608,7 @@ function pkEtterHak(D,id,ja){ if(!D.tur||!UKER_LASTET||!OPPG_LASTET) return ''; 
 function pkAapne(type,fase){ var D=pkData(type), k=valgt||'thor', aktiv; if(!PAKKL[type]) return false;
   if(D.hjem) fase=9; if(!fase) fase=D.tur&&D.tur.fra<=ymd(NAA)?3:pkFaseKlar(D,1,k)&&!pkFaseKlar(D,2,k)?2:1;
   PK_OPEN[type]=true; tegnPakk(); if(window.visFane) visFane('pakk',false);
-  var w=document.querySelector('#pk-liste details[data-pkt="'+type+'"]'); if(!w) return false; var alle=[].slice.call(w.querySelectorAll('.ps')), mal=fase===3?w.querySelector('.ps.slutt'):fase===2?w.querySelector('[data-steg=felles]'):alle.filter(function(e){return !e.matches('.ferdig,.pakket,.sen,.slutt')})[0];
+  var w=document.querySelector('#pk-liste details[data-pkt="'+type+'"]'); if(!w) return false; var alle=[].slice.call(w.querySelectorAll('.ps')), mal=fase===3?w.querySelector('.ps.slutt'):fase===2?w.querySelector((D.kort?'[data-steg=ytter]:not(.ferdig),':'')+'[data-steg=felles]'):alle.filter(function(e){return !e.matches('.ferdig,.pakket,.sen,.slutt')})[0];
   if(!mal||mal===alle[0]) mal=w; window.FT_HOPP=true; window.scrollTo(0,0); var y=mal.getBoundingClientRect().top+window.pageYOffset-12; window.scrollTo(0,Math.max(0,y)); return true }
 function pkOppg(id){ var m=/^tur-(.+)-([129])$/.exec(id||''), t=m&&TURER[m[1]]; if(!t||t.type==='dag'||!PAKKL[t.type]||(turForType(t.type)||{}).id!==m[1]) return false; return pkAapne(t.type,+m[2]) }
 var PK_HASH=null; function pkHash(h){ var m=/#pakk(?:-(\d))?$/.exec(h||location.hash); if(!m) return; PK_HASH=m[1]?+m[1]:-1; try{history.replaceState(null,'',location.pathname+location.search)}catch(e){} pkFraHash() }
