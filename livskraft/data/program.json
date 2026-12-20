@@ -58,7 +58,7 @@
     "dag": "mandag",
     "varighet": "maks 45 min inkl. oppvarming",
     "farge": "#2563eb",
-    "oppvarming": "5 min romaskin. Så ett rolig første sett på knebøy og RDL: 20 kg under dagens vekt × 5 for å få inn teknikken — legg på 10 kg per side, og ta det ene arbeidssettet.",
+    "oppvarming": "5 min romaskin. Rolig første sett på knebøy og RDL.",
     "ovelser": [
      {
       "id": "kneboy",
@@ -417,7 +417,7 @@
     "dag": "torsdag",
     "varighet": "maks 50 min inkl. oppvarming",
     "farge": "#7c3aed",
-    "oppvarming": "5 min tredemølle eller trappemaskin — velg det du har lyst på, bytt gjerne fra uke til uke (romaskin hvis begge er opptatt). Ingen oppvarmingssett — ta de 2 første repsene på incline press rolig.",
+    "oppvarming": "5 min tredemølle, trapp eller romaskin. Ta de to første repsene på incline rolig.",
     "ovelser": [
      {
       "id": "press",
@@ -1257,8 +1257,8 @@
     "tekst": "Valgfritt: topptur, sykkel, familie. Ingen plikt."
    },
    "H": {
-    "navn": "H — Reserveøkt hjemme",
-    "dag": "når det ikke finnes et gym (også i ferien) · og fredag–søndag når uka mangler en styrkeøkt (onsdag kveld på gymmet er første reserve)",
+    "navn": "H — Hjemmeøkt",
+    "dag": "hjemme",
     "varighet": "ca. 20 min med pauser",
     "farge": "#0d9488",
     "visDag": [
@@ -1267,33 +1267,25 @@
      "lor",
      "son"
     ],
-    "oppvarming": "Yogastart på matta, 3 min: 5 × katt-ku · 30 s barnets stilling · 30 s nedadgående hund med bøyde knær · 3 × «verdens beste tøy» per side.",
-    "ferdigtekst": "Reserveøkta teller som ukas manglende styrkeøkt. Neste gang på gymmet er det bare neste bokstav.",
+    "oppvarming": "3 min på matta: 5 katt–ku · 30 s barnets stilling · 30 s hund med bøyde knær · 3 utfall med rotasjon per side.",
+    "ferdigtekst": "Hjemmeøkta teller som ukas styrkeøkt.",
     "hensikt": {
-     "tittel": "Reserveøkt hjemme — bare hvis du har lyst",
+     "tittel": "Hjemmeøkt",
      "linjer": [
       [
-       "Når den dukker opp",
-       "Torsdag til søndag, bare når A eller B ikke ble tatt den uka. Er begge gjort, finnes den ikke — den er aldri en tredje økt."
-      ],
-      [
-       "Turen går foran",
-       "På tur-dagene (torsdag og søndag): har du bare overskudd til én ting, ta turen. Begge går fint, men turen først."
-      ],
-      [
-       "Overskudd, ikke krav",
-       "Hopper du over, er det helt greit. Ingenting skal tas igjen — neste økt er bare neste bokstav."
+       "Når",
+       "Når gymmet ikke passer, og i ferier. Den teller som en styrkeøkt."
       ],
       [
        "Utstyr",
-       "Matte og sofa. Har du strikk, kettlebell eller en manual, bruk det — ellers kroppsvekt."
+       "Matte og sofa. Har du strikk, kettlebell eller manual, bruk det."
       ],
       [
-       "Ryggen og mandagen",
-       "Ingen tung hengsling, så den passer også på søndag med mandagsøkta rett etter. Ryggtall 2 eller mer i morges: ta bare yogastarten og avslutningen."
+       "Ryggen",
+       "Ryggtall 2 eller mer i morges: ta bare oppvarmingen og avslutningen."
       ]
      ],
-     "regel": "Stopp mens det fortsatt er gøy. Kjennes det tungt midt i, avslutt — økta teller likevel.",
+     "regel": "Stopp mens det fortsatt er gøy.",
      "mer": "Slik er den tenkt"
     },
     "ovelser": [
@@ -1434,7 +1426,8 @@
         "hold": "20–30 s per side",
         "spenn": "Hofta oppe"
        },
-       "pauseSek": 60
+       "pauseSek": 60,
+       "bilde_id": "t-sideplanke"
       },
       "slik": [
        "Hendene på sofakanten litt bredere enn skuldrene, beina strake bak.",
@@ -1768,7 +1761,7 @@
     "dag": "mandag",
     "varighet": "ca. 45 min med pauser (06:55–07:50)",
     "farge": "#db2777",
-    "oppvarming": "5 min lett på sykkel eller tredemølle + 10 hoftehev på matta. Oppvarmingssettet på goblet knebøy står i appen.",
+    "oppvarming": "5 min sykkel eller tredemølle + 10 hoftehev på matta.",
     "ferdigtekst": "Bein, rumpe og mage har fått sitt.",
     "hensikt": {
      "tittel": "Hva vi prøver å få til",
@@ -2055,7 +2048,7 @@
     "dag": "onsdag",
     "varighet": "ca. 45 min med pauser (06:55–07:50)",
     "farge": "#9333ea",
-    "oppvarming": "5 min lett på romaskin + 10 strikkdrag fra hverandre. Oppvarmingssettet på nedtrekk står i appen.",
+    "oppvarming": "5 min romaskin + 10 strikkdrag fra hverandre.",
     "ferdigtekst": "Rygg, armer og mage har fått sitt.",
     "hensikt": {
      "tittel": "Hva vi prøver å få til",
@@ -2327,25 +2320,25 @@
    },
    "H": {
     "navn": "H — Hjemmeøkt",
-    "dag": "når det ikke finnes et gym (også i ferien) · og når mandag eller onsdag ryker · valgfri bonus på lørdag",
+    "dag": "hjemme",
     "varighet": "ca. 30 min med pauser",
     "farge": "#0891b2",
     "oppvarming": "2 min marsj på stedet + 10 armsirkler + 10 knebøy uten vekt.",
     "ferdigtekst": "Hjemmeøkta er gjort — den teller like mye som gymmet.",
     "hensikt": {
-     "tittel": "Hva denne er til",
+     "tittel": "Hjemmeøkt",
      "linjer": [
       [
-       "Når den brukes",
-       "Ryker tirsdag eller torsdag, tar du denne hjemme i stedet. Valgfritt også på lørdag. Den teller som en styrkeøkt."
+       "Når",
+       "Når gymmet ikke passer, og i ferier. Den teller like mye som gymmet."
       ],
       [
        "Utstyr",
-       "Yogamatte, strikk og vektvesten. Ingenting annet."
+       "Matte, strikk og vektvest."
       ]
      ],
      "mer": "Mer",
-     "regel": "Korte pauser — 45–60 sekunder. Hele økta tar 25 minutter."
+     "regel": "Korte pauser, 45–60 sekunder."
     },
     "ovelser": [
      {
@@ -2938,7 +2931,7 @@
  "protein": {
   "thor": {
    "maal": 155,
-   "tekst": "vedlikehold ~2 800 kcal · 3 måltider + 2 epler (ett kl. 14)",
+   "tekst": "3 måltider + 2 epler",
    "maaltider": [
     {
      "navn": "Første måltid (~11)",
@@ -3016,5 +3009,12 @@
  "varsel": {
   "url": "https://dale-varsel.dale-familie.workers.dev",
   "merk": "Adressen til varseltjenesten (Cloudflare Worker dale-varsel). Tom = Livskraft-varsler skjult, ntfy brukes. Settes når tjenesten er satt opp."
- }
+ },
+ "hjemmeperioder": [
+  {
+   "fra": "2026-12-21",
+   "til": "2027-01-03",
+   "navn": "Jul"
+  }
+ ]
 }

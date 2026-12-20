@@ -313,7 +313,50 @@ body:has(.timer.on){padding-bottom:calc(175px + env(safe-area-inset-bottom))}
 .stor{font-family:var(--serif);font-size:2rem}.mest>div{border:0;border-radius:14px;padding:12px 14px}.mest .l{text-transform:none;letter-spacing:0;font-size:.8125rem;font-weight:600}.mest .d{font-size:.8125rem}.mest .v{font:700 1.5rem/1.2 var(--serif)}
 th{text-transform:none;letter-spacing:0;font-size:.8125rem}table{font-size:.9375rem}.sty .n{font-size:.9375rem}.sty{padding:11px 0}
 .trapp div{border-width:1px;border-radius:13px;padding:11px 0}
-#k-rapport,#k-styrke,#k-mnd{scroll-margin-top:72px}
+#k-rapport,#k-styrke,#k-mnd{scroll-margin-top:72px}/* v1.54.0 (Thor 20.12.2026): mest mulig på én skjerm — lavere rader, mindre tekst */
+.kort{padding:12px 14px;margin:0 0 10px;border-radius:18px}.topp{padding-bottom:6px}
+.knapp{min-height:46px;padding:9px 14px}.knapp.lit{min-height:42px}
+#idag-kort .plan{margin:0 0 8px}.plan .bokstav{width:42px;height:42px;border-radius:13px;font-size:1.25rem}
+#idag-kort .rad{gap:8px;margin-top:8px!important}
+.rad.tur{flex-wrap:nowrap}.rad.tur input{max-width:64px;min-height:44px}.rad.tur .knapp{flex:1}
+.rad.like{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.rad.like .knapp{width:auto;flex-direction:column;gap:0;line-height:1.2;padding:7px 6px;min-height:50px}.rad.like small{font-weight:500;color:var(--mut);font-size:.8125rem}
+.rutiner{padding-top:6px;padding-bottom:6px}.rutiner details+details{border-top:1px solid var(--kant2)!important}
+.rutiner details[style]{padding:7px 0!important}
+#idag-kort .rutiner details[style]>summary{flex-wrap:nowrap;min-height:44px}.rutiner .rt{flex:1;min-width:0}.rutiner .rt b{display:block;font-size:1.0625rem!important}.rutiner .rt .lit{display:block}.rutiner summary .knapp{flex:none;width:auto;order:1}
+.rutiner .steg{margin:6px 0!important;line-height:1.45}
+details.mer>summary,details.foldet>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:34px;font-weight:600;color:var(--tx2);font-size:.9375rem}details.mer>summary::-webkit-details-marker,details.foldet>summary::-webkit-details-marker{display:none}
+details.mer>summary::after,details.foldet>summary::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 3px 9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}details.mer[open]>summary::after,details.foldet[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}details.foldet>summary::after{margin-left:auto}
+#raad-kort{padding-top:7px;padding-bottom:7px}#raad-kort .lit{margin:6px 0}
+#uka-kort h2{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}#uka-kort .ant{margin-left:auto;font:700 1rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ag)}
+.chips{margin:0;gap:6px}.chip{padding:5px 10px}
+#fem-kort h2{display:inline}#fem-kort .lead{display:inline;margin-left:8px;font-size:.875rem}#fem-hjelp{display:none}
+#fem-kort .fem{display:block;margin-top:6px}#fem-kort .fem>div{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--kant2)}#fem-kort .fem>div:first-child{border-top:0}
+#fem-kort .fem label{flex:1;margin:0;font-size:.9375rem}#fem-kort .seg{flex:0 0 200px}#fem-kort .seg button{min-height:38px;padding:4px 0}#fem-kort input.tall{flex:0 0 110px;width:110px;min-height:38px;padding:5px}
+.prot summary{min-height:26px;align-items:center!important}
+#idag-kort>.kort.lett{text-align:center}#idag-kort>.kort.lett .knapp{border:0;background:none;color:var(--mut);width:100%;min-height:40px}
+/* økta */
+#okt-hode .hensikt{background:none;padding:0;margin:8px 0 0}#okt-hode .hensikt summary{margin:0;min-height:30px;display:flex;align-items:center}#okt-hode{display:flex;flex-direction:column}#okt-hode .hensikt{order:9}#okt-hode .tidest{display:none}#okt-hode .ok{margin:8px 0 0}
+.ov{padding:12px 13px;margin:0 0 10px;border-radius:18px}.ov .h{margin:0 0 8px;align-items:baseline}.ov .h b{font-size:1.125rem}
+.ovtopp{display:flex;gap:12px;align-items:flex-start}.ovtopp img.bilde{flex:none;width:46%;max-width:210px;max-height:none;height:auto;aspect-ratio:6/5;object-fit:cover;margin:0;cursor:zoom-in}.ovinfo{flex:1;min-width:0}
+.takt{margin:0;gap:5px;flex-direction:column;align-items:flex-start}.takt .tk{font-size:.8125rem;border-radius:12px;padding:5px 10px}
+.fors{font-size:.875rem;line-height:1.4;color:var(--tx2);margin:7px 0 0}.fors.hold{color:var(--varsel);font-weight:600}
+.hintt{font-size:.875rem;line-height:1.45;color:var(--mut);margin:4px 0 8px}.ov .slik{margin:2px 0 6px}
+.sett{margin:5px 0}.sett input,.sett .hak,.oppv .hak{min-height:44px;height:44px}.oppv{padding:3px 0}
+.rpe{flex-wrap:nowrap;margin-top:7px}.rpe button{flex:1;width:auto;height:38px;border-radius:11px}
+.fyll{margin-top:10px;padding:10px 11px}.fyll .pl{font-size:.8125rem;font-weight:600;color:var(--lil);opacity:.85}.fyll .t{font-size:1rem;margin:0 0 5px;line-height:1.25}.fyll .ovtopp img.bilde{width:40%}
+.fyllrad input{min-height:42px;font-size:1.0625rem}.fyll details summary{min-height:30px;display:flex;align-items:center;margin:2px 0 0}
+#stortbilde{position:fixed;inset:0;z-index:200;background:rgba(20,18,15,.88);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}#stortbilde img{width:100%;max-width:900px;max-height:92vh;object-fit:contain;border-radius:18px;background:#fdf8ee}
+/* ukesrapporten på én linje per punkt */
+@media(min-width:360px){.rap>div{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px}.rap label{margin:0}.rap .seg button{min-height:40px;padding:4px 0}}
+#idag-kort .rutiner summary>.knapp.lit{width:auto;flex:0 0 auto;order:1;min-width:0;padding:8px 16px}
+#idag-kort .rutiner details[style]>summary::after{order:2;margin-left:2px}
+#idag-kort .rutiner details[style]>summary{align-items:center}
+.rad.tur .knapp{white-space:nowrap;padding-left:8px;padding-right:8px}
+.fyll details summary::before,.fyll details[open] summary::before{content:none!important}.fyll details summary::after{content:'';width:7px;height:7px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.fyll details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.fyllrad:not(:has([data-fyllkg])){display:inline-grid;grid-template-columns:1fr auto;width:calc(50% - 6px);margin-right:4px}.fyllrad:not(:has([data-fyllkg]))>.nr,.fyllrad:not(:has([data-fyllkg]))>span:empty{display:none}
+#idag-kort>.kort.rutiner>details[style]{padding:6px 0!important}#idag-kort>.kort.rutiner>details[style]+details[style]{border-top:1px solid var(--kant2)!important}
+
 /* iPad og PC: to kolonner */
 .kol{display:contents}
 @media(min-width:800px){
@@ -345,15 +388,15 @@ th{text-transform:none;letter-spacing:0;font-size:.8125rem}table{font-size:.9375
   <div class="kort" id="idag-kort"></div>
   <div class="kort" id="uka-kort"></div>
   <div class="kort" id="raad-kort"></div>
-  <div class="kort">
-    <h2>Dagens fem sekunder</h2>
+  <div class="kort" id="fem-kort">
+    <h2>Slik er kroppen</h2>
     <p class="lead" id="fem-dato"></p>
     <div class="fem">
-      <div id="fem-rygg"><label>Rygg i dag (0 = fin, 3 = vond)</label><div class="seg" id="seg-rygg"></div></div>
-      <div id="fem-albue"><label>Albue / underarm (0–3)</label><div class="seg" id="seg-albue"></div></div>
-      <div id="fem-nakke"><label>Nakke i kveld (0–3)</label><div class="seg" id="seg-nakke"></div></div>
-      <div id="fem-energi" style="display:none"><label>Energi i dag (1 = tom, 5 = full)</label><div class="seg" id="seg-energi"></div></div>
-      <div><label>Søvn i natt (timer)</label><input class="tall" id="in-sovn" type="text" inputmode="decimal" placeholder="7,5"></div>
+      <div id="fem-rygg"><label>Rygg</label><div class="seg" id="seg-rygg"></div></div>
+      <div id="fem-albue"><label>Albue</label><div class="seg" id="seg-albue"></div></div>
+      <div id="fem-nakke"><label>Nakke</label><div class="seg" id="seg-nakke"></div></div>
+      <div id="fem-energi" style="display:none"><label>Energi</label><div class="seg" id="seg-energi"></div></div>
+      <div><label>Søvn, timer</label><input class="tall" id="in-sovn" type="text" inputmode="decimal" placeholder="7,5"></div>
       <div><label>Skritt i går <span id="skritt-dato" class="lit" style="font-weight:400"></span></label><input class="tall" id="in-skritt" type="text" inputmode="numeric" placeholder="7 500"></div>
     </div>
     <p class="lit" style="margin:8px 0 0" id="fem-hjelp">Lagres når du trykker eller skriver. Ryggtallet styrer om neste RDL får gå opp — det er derfor det står først.</p>
@@ -402,16 +445,12 @@ th{text-transform:none;letter-spacing:0;font-size:.8125rem}table{font-size:.9375
 <div class="view" id="v-okt">
   <div class="kort" id="okt-hode"></div>
   <div id="okt-liste"></div>
-  <div class="kort">
-    <h3 style="margin-top:0">Hvordan kjentes det midt i økta?</h3>
+  <div class="kort" id="okt-slutt">
+    <h3 style="margin-top:0">Hvordan kjentes det midt i?</h3>
     <div class="seg" id="seg-affekt"><button data-a="lett">For lett</button><button data-a="trygg">Tungt, men trygt</button><button data-a="hard">For hardt</button></div>
-    <p class="lit" style="margin:6px 0 0">Ikke etterpå — midt i. Det er det som avgjør om vi holder på om et år. «For hardt» er appens feil å rette, ikke din.</p>
-  </div>
-  <div class="kort">
-    <h3 style="margin-top:0">Kommentar til Liv (valgfritt)</h3>
-    <input class="tekst" id="okt-kommentar" placeholder="f.eks. ryggen kjentes fin, video av RDL sendt">
+    <input class="tekst" id="okt-kommentar" aria-label="Kommentar til Liv" placeholder="Kommentar til Liv (valgfritt)" style="margin-top:10px">
     <div class="rad" style="margin-top:12px"><button class="knapp" id="okt-avslutt">Avslutt og lagre økta</button></div>
-    <div class="rad" style="margin-top:22px"><button class="knapp sek lit" id="okt-avbryt">Avbryt uten å lagre</button></div>
+    <div class="rad" style="margin-top:14px"><button class="knapp sek lit" id="okt-avbryt">Avbryt uten å lagre</button></div>
     <div id="okt-advarsel"></div><!-- v1.32.1: varselet står UNDER knappene, så de aldri flytter seg mellom to trykk -->
   </div>
 </div>
@@ -431,11 +470,11 @@ th{text-transform:none;letter-spacing:0;font-size:.8125rem}table{font-size:.9375
     <div id="mnd-hist" style="margin-top:10px"></div>
   </div>
   <div class="kort" id="k-rapport"><h2>Ukesrapporten</h2>
-    <p class="lead">Hvordan har kroppen hatt det denne uka? 0 = smertefri, 5 = verst. Én rapport i uka — ikke daglige spørsmål. Trykk, så er den lagret.</p>
+    <p class="lead">0 = smertefri, 5 = verst. Én gang i uka.</p>
     <div class="rap" id="rap-rader"></div>
     <p class="lit" id="rap-info" style="margin:8px 0 0"></p>
   </div>
-  <div class="kort"><h2>Mestring — det du kan nå</h2><p class="lead">Ikke poeng, ikke streker. Det som faktisk har flyttet seg.</p><div class="mest" id="frem-mest"></div><div id="frem-milep"></div></div>
+  <div class="kort"><h2>Mestring — det du kan nå</h2><div class="mest" id="frem-mest"></div><div id="frem-milep"></div></div>
   </div><div class="kol">
   <div class="kort" id="k-styrke"><h2>Styrkebildet</h2>
     <p class="lead">Sannsynlig styrke per øvelse: anslått maks (e1RM) fra beste sett i hver økt, siste 12 uker. Hult punkt = sett over 15 reps, der anslaget er upålitelig.</p>
@@ -540,7 +579,7 @@ th{text-transform:none;letter-spacing:0;font-size:.8125rem}table{font-size:.9375
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.53.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.54.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -621,7 +660,7 @@ function ukeskontekst(){
   return out;
 }
 function ukeModus(k){return ukeInfo(k).modus||'normal'}
-function sykKnapp(erSyk){return '<div class="rad" style="margin-top:14px"><button class="knapp sek lit" id="syk-bytt">'+(erSyk?'Jeg er frisk igjen — tilbake til vanlig uke':'Jeg er syk — uka teller ikke')+'</button></div>'}
+function sykKnapp(erSyk){return '<div class="rad" style="margin-top:14px"><button class="knapp sek lit" id="syk-bytt">'+(erSyk?'Jeg er frisk igjen — tilbake til vanlig uke':'🤒 Jeg er syk denne uka')+'</button></div>'}
 function koblSyk(){var b=$('syk-bytt');if(!b)return;b.onclick=function(){var k=ukeKey(new Date());var o=ukeInfo(k);o.modus=ukeModus(k)==='syk'?'normal':'syk';o.uke=k;lagre('uke/'+k,o);tegnIdag();tegnUka();if(typeof tegnFrem==='function')tegnFrem()}}
 /* v1.28 (Thor 4.11.2026): prosjektuker — korte A og B i uker med mye prosjektarbeid. Maks 4 per kalenderår; når kvoten er brukt, forsvinner knappen til 1. januar. Teller uker merket «prosjekt» i S.uke. */
 function prosjektMaks(){return (PROG.prosjektuker&&PROG.prosjektuker.maks_per_aar)||4}
@@ -741,7 +780,7 @@ function taktLinje(t){if(!t)return '';var a=t.type==='hold'?'<span class="tk hol
 function lenkeHtml(o){return (o&&!o.bilde&&o.lenke)?'<a class="ovlenke" href="'+esc(o.lenke)+'" target="_blank" rel="noopener">▶ Se øvelsen på video</a>':''}
 function fyllBlokk(fs,ekstra){var h='';
   if(fs.bilde)h+='<img class="bilde" src="'+esc(fs.bilde)+'" alt="'+esc(fs.navn)+'" loading="lazy">';else h+=lenkeHtml(fs);
-  if(fs.slik)h+='<details'+(ekstra&&ekstra.aapen?' open':'')+'><summary>Slik gjør du den</summary><ol class="slik">'+fs.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+(fs.hvorfor?'<div class="hvorfor">'+esc(fs.hvorfor)+'</div>':'')+'</details>';
+  if(fs.slik)h+='<details'+(ekstra&&ekstra.aapen?' open':'')+'><summary>Mer om øvelsen</summary><ol class="slik">'+fs.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+(fs.hvorfor?'<div class="hvorfor">'+esc(fs.hvorfor)+'</div>':'')+'</details>';
   return h}
 function pauseFor(ov){var p=S.innst.pauser;if(ov.pause===0)return 0;if(typeof ov.pauseFast==='number')return ov.pauseFast;if(ov.type==='hoved')return (ov.tung||ov.id==='kneboy'||ov.id==='rdl')?p.hoved:p.over;return p.til}
 
@@ -780,11 +819,13 @@ setInterval(middagTikk,30000);
 function nesteGymBokstav(){var l=okterSortert().filter(function(o){return o.type==='A'||o.type==='B'});return l.length&&l[l.length-1].type==='A'?'B':'A'}
 function gymMaalUke(modus){if(modus==='minimum')return 1;if(modus==='prosjekt')return 2;var su=PP().standarduke,n=0;Object.keys(su).forEach(function(k){if(su[k]==='A'||su[k]==='B')n++});return n||2}
 function gymDenneUka(){var k=ukeKey(new Date());return okterSortert().filter(function(o){return o.uke===k&&(o.type==='A'||o.type==='B'||o.type==='H')}).length}
+/* v1.54.0 (Thor 20.12.2026): hjemmeperioder (f.eks. jul på hytta) ligger i program.json. Da er hjemmeøkta planen på styrkedagene, og den teller i uka. */
+function hjemmePeriode(d){var i=isoDato(d||new Date());return (PROG.hjemmeperioder||[]).filter(function(x){return x.fra<=i&&i<=x.til&&PP().okter.H})[0]||null}
 function planForDag(d){var k=DAGKEY[(d.getDay()||7)-1];return PP().standarduke[k]}
 /* v1.18 (Thor 17.10.2026): én-trykks turlogg hver dag — med eller uten Oscar, ~1 time som standard. Bonusturer er bonus: målet er fortsatt to turer i uka. */
 function turRad(gj,type){var t=gj.filter(function(o){return o.type==='T'||o.type==='S'});var h='';
   if(t.length)h+='<div class="ok">✓ '+t.map(function(o){return 'Tur'+(o.min?' '+o.min+' min':'')+(o.oscar?' med Oscar':'')}).join(' · ')+'</div>';
-  h+='<div class="rad" style="margin-top:8px;align-items:center"><input class="tall" id="tur-min" type="text" inputmode="numeric" placeholder="60" style="max-width:72px"><span class="lit">min</span><button class="knapp lit'+(t.length?' sek':'')+'" data-tur="'+type+'" data-oscar="0">'+(t.length?'+ tur':'Tur')+'</button><button class="knapp sek lit" data-tur="'+type+'" data-oscar="1">'+(t.length?'+ med Oscar':'Tur med Oscar')+'</button></div><div class="lit" style="margin-top:4px">Tomt felt = 60 min.</div>';
+  h+='<div class="rad tur"><input class="tall" id="tur-min" type="text" inputmode="numeric" placeholder="60" style="max-width:72px"><span class="lit">min</span><button class="knapp lit'+(t.length?' sek':'')+'" data-tur="'+type+'" data-oscar="0">'+(t.length?'+ tur':'Tur')+'</button><button class="knapp sek lit" data-tur="'+type+'" data-oscar="1">'+(t.length?'+ Oscar':'Med Oscar')+'</button></div>';
   return h}
 function gjortDag(iso){return okterSortert().filter(function(o){return o.dato===iso})}
 function tegnIdag(){
@@ -798,7 +839,7 @@ function tegnIdag(){
     $('idag-kort').innerHTML='<h2>'+dagTittel+'</h2><p class="lead">Ingenting av dette er plikt. Logg det du faktisk gjorde — det er alt Liv trenger.</p><div class="rad"><button class="knapp lit'+(gG?'':' sek')+'" data-enkel="G">'+(gG?'✓ 10 min gange':'10 min gange')+'</button><button class="knapp lit'+(gK?'':' sek')+'" data-enkel="K">'+(gK?'✓ Kort styrkeøkt':'Kort styrkeøkt')+'</button><button class="knapp lit'+(gT?'':' sek')+'" data-enkel="T">'+(gT?'✓ Tur':'Tur')+'</button></div>'+sykKnapp(ukeModus(ukeKey(d))==='syk');koblSyk();
     Array.prototype.forEach.call(document.querySelectorAll('#idag-kort button[data-enkel]'),function(b){b.onclick=function(){var t=b.getAttribute('data-enkel');var fins=gj.filter(function(o){return o.type===t});if(fins.length){fins.forEach(function(o){delete S.okter[o.id];skrivLokalt();if(dbOk)db.child('okter/'+o.id).remove()})}else loggEnkel(t,null);tegnIdag();tegnUka()}});
     $('seier-kort').innerHTML='';tegnUkeKort();tegnFem();return}
-  var sg=sisteGym();var byttet='';
+  var sg=sisteGym();var byttet='',hjem=hjemmePeriode(d);if(hjem&&(bok==='A'||bok==='B')){bok='H';okt=PP().okter.H}
   if((bok==='A'||bok==='B')&&sg&&sg.type===bok&&gj.every(function(o){return o.type!==bok})){var alt=bok==='A'?'B':'A';byttet='<div class="varsel">Sist gjorde du <b>'+bok+'</b> ('+sg.dato.slice(8)+'.'+sg.dato.slice(5,7)+'). Regelen er aldri to like på rad — kjør <b>'+alt+'</b> i dag.</div>';bok=alt;okt=PP().okter[bok]}
   var erGjort=gj.some(function(o){return o.type===bok});
   var modus=ukeModus(ukeKey(d)),ps=pauseStatus();
@@ -817,50 +858,50 @@ function tegnIdag(){
   if(erGjort)h+='<div class="ok">Gjort i dag.</div>';
   if(erStyrke(bok)){var lett=ps.nivaa>0||modus==='minimum'||modus==='prosjekt';
     if(ps.nivaa===2)h+='<div class="varsel">'+esc(PROG.tilbakefall.tre_uker)+'</div>';else if(ps.nivaa===1)h+='<div class="varsel">'+esc(PROG.tilbakefall.to)+'</div>';if(modus==='minimum')h+='<div class="varsel">Minimumsuke: én kort økt og én tur teller som gjort.</div>';if(modus==='prosjekt')h+='<div class="varsel">Prosjektuke: kort A og kort B — ett arbeidssett per hovedløft — og én tur. Det holder styrken; prosjektet får resten.</div>';
-    if(!erGjort)h+=middagBoks();
-    h+='<div class="rad" style="margin-top:12px"><button class="knapp'+(lett?' sek':'')+'" id="start-okt" data-t="'+bok+'">'+(erGjort?'Start '+bok+' en gang til':'Start økt '+bok+(lett?' — full':''))+' · ~'+estMin(PP().okter[bok],false)+' min</button></div>';
-    if(bok==='A'||bok==='B'){var altB=bok==='A'?'B':'A';var PKa=modus==='prosjekt';h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-annen" data-t="'+altB+'">'+(erGjort?'Start '+(PKa?'kort ':'')+'økt '+altB:'Eller ta '+(PKa?'kort ':'')+'økt '+altB+' i stedet')+' · ~'+estMin(PP().okter[altB],PKa)+' min</button></div>'}
-    h+='<div class="rad" style="margin-top:8px"><button class="knapp'+(lett?'':' sek lit')+'" id="start-kort" data-t="'+bok+'">Kort økt '+bok+' — ett sett per løft, ca. '+estMin(PP().okter[bok],true)+' min</button></div>';
-    if(bok!=='H'&&PP().okter.H&&!PP().okter.H.visDag&&!erGjort)h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-hjemme">Kommer du deg ikke på gymmet? Hjemmeøkt i stedet · ~'+estMin(PP().okter.H,false)+' min</button></div>';
+    if(!erGjort&&bok!=='H'&&(d.getHours()>=15||dagInfo(iso).middag))h+=middagBoks();
+    h+='<div class="rad" style="margin-top:12px"><button class="knapp'+(lett?' sek':'')+'" id="start-okt" data-t="'+bok+'">'+(erGjort?'Start '+(bok==='H'?'hjemmeøkta':bok)+' en gang til':bok==='H'?'Start hjemmeøkta':'Start økt '+bok+(lett?' — full':''))+' · ~'+estMin(PP().okter[bok],false)+' min</button></div>';
+    if(bok==='A'||bok==='B'){var altB=bok==='A'?'B':'A';var PKa=modus==='prosjekt';h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-annen" data-t="'+altB+'">'+(erGjort?'Start '+(PKa?'kort ':'')+'økt '+altB:'Heller '+(PKa?'kort ':'')+'økt '+altB)+' · ~'+estMin(PP().okter[altB],PKa)+' min</button></div>'}
+    h+='<div class="rad" style="margin-top:8px"><button class="knapp'+(lett?'':' sek lit')+'" id="start-kort" data-t="'+bok+'">'+(lett?'Kort økt '+bok:'Kort')+' · ~'+estMin(PP().okter[bok],true)+' min</button></div>';
+    if(bok!=='H'&&PP().okter.H&&!erGjort)h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-hjemme">Hjemme · ~'+estMin(PP().okter.H,false)+' min</button></div>';
     var m=new Date();if(PP().regler.maanedlig_tungt_sett&&bok==='A'&&m.getDate()<=7&&m.getDay()===1&&!lett)h+='<div class="varsel">Første mandag i måneden: '+esc(PROG.thor.regler.maanedlig_tungt_sett)+'</div>'}
   else if(bok==='M'){h+='<details class="stegliste"><summary>Se stegene ('+okt.steg.length+')</summary><ol class="steg" style="margin:8px 0">'+okt.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol><p class="lit">+ tillegget (valgfritt): '+okt.tillegg.map(function(s){return esc(s[0])+' '+esc(s[1])}).join(' · ')+'</p></details><div class="rad">'+(okt.guide?'<button class="knapp" data-mstart="1">▶ Start 10-minutteren</button>':'')+'<button class="knapp'+(okt.guide?' sek lit':'')+'" id="gjort-enkel" data-t="M">'+(erGjort?'Gjort ✓':'10-minutteren gjort')+'</button></div>'}
-  else if(bok==='T'||bok==='S'){h+='<p class="lit" style="margin:8px 0">'+esc(okt.tekst)+'</p>'+turRad(gj,bok)}
+  else if(bok==='T'||bok==='S'){h+=turRad(gj,bok)+(okt.tekst&&okt.tekst.length>120?'<details class="mer"><summary>Om turen</summary><p class="lit">'+esc(okt.tekst)+'</p></details>':'')}
   else{h+='<p class="lit" style="margin:8px 0">'+esc(okt.tekst)+'</p>'}
   /* v1.24.1 (Thor 31.10.2026): 10-minutteren (het 8-minutteren) kan åpnes og logges hvilken dag som helst — ikke bare tir/fre. */
   if(bok!=='M'&&PP().okter.M){var mo=PP().okter.M /* v1.37.0: også Anniken */,mG=gj.some(function(o){return o.type==='M'});
     var mDag=[].concat(mo.dager||[]).indexOf(DAGKEY[(d.getDay()||7)-1])>-1;
-    h+='<details'+(mDag&&!mG?' open':'')+' style="margin:14px 0 4px;border-top:1px dashed var(--kant);padding-top:12px"><summary style="cursor:pointer"><b>'+esc(mo.navn)+'</b> <span class="lit">— '+(mDag?(erThor()?'står på planen i dag':'valgfritt i dag, når du har overskudd')+' · ca. 10 min':'kan tas hvilken dag som helst')+(mG?' · ✓ gjort i dag':'')+'</span></summary>'+
+    h+='<details style="margin:14px 0 4px;border-top:1px dashed var(--kant);padding-top:12px"><summary style="cursor:pointer"><b>'+esc(mo.navn)+'</b> <span class="lit">'+(mG?'✓ Gjort i dag':(mDag?'På planen i dag':'Når du vil')+' · 10 min')+'</span></summary>'+
       '<ol class="steg" style="margin:10px 0">'+mo.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol>'+
       (mo.tillegg?'<p class="lit">+ tillegget (valgfritt): '+mo.tillegg.map(function(s){return esc(s[0])+' '+esc(s[1])}).join(' · ')+'</p>':'')+
       '<div class="rad">'+(mo.guide?'<button class="knapp" data-mstart="1">▶ Start 10-minutteren</button>':'')+'<button class="knapp sek lit" id="gjort-m-ekstra">'+(mG?'Gjort ✓':'10-minutteren gjort')+'</button></div></details>'}
   /* v1.45.0 (Thor 8.12.2026, manuellterapeuten): Kjernen hver kveld, ca. 5–6 min — egen guidet økt (type Q) */
   if(PP().okter.Q){var qo=PP().okter.Q,qG=gj.some(function(o){return o.type==='Q'}),qDag=[].concat(qo.dager||[]).indexOf(DAGKEY[(d.getDay()||7)-1])>-1;
-    h+='<details'+(qDag&&!qG?' open':'')+' style="margin:14px 0 4px;border-top:1px dashed var(--kant);padding-top:12px"><summary style="cursor:pointer"><b style="color:'+qo.farge+'">'+esc(qo.navn)+'</b> <span class="lit">— '+(qDag?'står på planen i kveld':'kan tas hvilken dag som helst')+' · '+esc(qo.varighet)+(qG?' · ✓ gjort i dag':'')+'</span></summary>'+
+    h+='<details style="margin:14px 0 4px;border-top:1px dashed var(--kant);padding-top:12px"><summary style="cursor:pointer"><b style="color:'+qo.farge+'">'+esc(qo.navn)+'</b> <span class="lit">'+(qG?'✓ Gjort i dag':(qDag?'På planen i dag':'Når du vil')+' · 6 min')+'</span></summary>'+
       '<p class="lit" style="margin:8px 0">'+esc(qo.tekst)+'</p><ol class="steg" style="margin:10px 0">'+qo.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol>'+
       '<div class="rad"><button class="knapp" data-qstart="1">▶ Start Kjernen</button><button class="knapp sek lit" id="gjort-q">'+(qG?'Gjort ✓':'Kjernen gjort')+'</button></div></details>'}
-  if(bok!=='A'&&bok!=='B'&&gymDenneUka()<gymMaalUke(modus)&&!gj.some(function(o){return o.type==='A'||o.type==='B'||o.type==='H'})){
+  if(hjem&&bok!=='H'&&gymDenneUka()<gymMaalUke(modus)){h+='<div class="ta-igjen"><b>Hjemmeøkt</b><div class="lit">'+gymDenneUka()+' av '+gymMaalUke(modus)+' styrkeøkter denne uka</div><div class="rad" style="margin-top:8px"><button class="knapp sek" id="start-reserve">Start hjemmeøkta · ~'+estMin(PP().okter.H,false)+' min</button></div></div>'}
+  if(!hjem&&bok!=='A'&&bok!=='B'&&gymDenneUka()<gymMaalUke(modus)&&!gj.some(function(o){return o.type==='A'||o.type==='B'||o.type==='H'})){
     /* v1.16–1.17 (Thor 17.10.2026): reserveøkta hjemme — overskudd, ikke krav. Tilgjengelig dagene i visDag (tor–søn); på utenGym-dager (søndag) står den alene under turen. */
     var hr=PP().okter.H,dk=DAGKEY[(d.getDay()||7)-1],resDag=!!(hr&&hr.visDag&&[].concat(hr.visDag).indexOf(dk)>-1),resAlene=resDag&&[].concat(hr.utenGym||[]).indexOf(dk)>-1;
     var turForan=(bok==='T'||bok==='S')?'<li><b>'+esc(okt.navn)+' går foran.</b> Har du bare overskudd til én ting, ta turen.</li>':'';
     if(resAlene){
-      h+='<div class="ta-igjen" style="border-bottom:0;border-top:1px dashed var(--kant);padding:14px 0 0;margin:14px 0 4px"><b>Overskudd i dag? Reserveøkt hjemme</b><div class="lit">Uka mangler en styrkeøkt. Vil du, kan du ta en kort, enkel økt hjemme — yoga, kroppsvekt og sofaen.</div>';
-      h+='<ul class="lit" style="margin:8px 0 0;padding-left:18px">'+turForan+'<li>Hopper du over, er det helt greit — ingenting skal tas igjen. Neste økt er bare neste bokstav.</li></ul>';
-      h+='<div class="rad" style="margin-top:10px"><button class="knapp sek" id="start-reserve">Start reserveøkta · ~'+estMin(hr,false)+' min</button></div></div>'}
+      h+='<div class="ta-igjen" style="border-bottom:0;border-top:1px dashed var(--kant);padding:14px 0 0;margin:14px 0 4px"><b>Hjemmeøkt</b><div class="lit">Uka mangler en styrkeøkt. Bare hvis du har lyst.</div>';
+            h+='<div class="rad" style="margin-top:10px"><button class="knapp sek" id="start-reserve">Start hjemmeøkta · ~'+estMin(hr,false)+' min</button></div></div>'}
     else{
     var nb=nesteGymBokstav(),ab=nb==='A'?'B':'A';var h0=h;h='';
-    h+='<div class="ta-igjen"><b>Ikke fått tatt styrkeøkta denne uka?</b><div class="lit">Ta den i dag — neste i rekkefølgen er '+nb+'.</div>';
+    h+='<div class="ta-igjen"><b>Styrkeøkt gjenstår</b><div class="lit">'+gymDenneUka()+' av '+gymMaalUke(modus)+' denne uka</div>';
     if(ps.nivaa===2)h+='<div class="varsel">'+esc(PROG.tilbakefall.tre_uker)+'</div>';else if(ps.nivaa===1)h+='<div class="varsel">'+esc(PROG.tilbakefall.to)+'</div>';
     var PKn=modus==='prosjekt';h+='<div class="rad" style="margin-top:10px"><button class="knapp" id="start-neste" data-t="'+nb+'">'+(PKn?'Kort økt ':'Start økt ')+nb+' · '+esc(PP().okter[nb].navn.replace(/^[A-ZÆØÅ]\s*—\s*/,''))+' · ~'+estMin(PP().okter[nb],PKn)+' min</button></div>';
     h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-annen" data-t="'+ab+'">Eller '+(PKn?'kort ':'')+'økt '+ab+' · ~'+estMin(PP().okter[ab],PKn)+' min</button></div>';
-    if(resDag){h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-reserve">Eller reserveøkt hjemme — yoga og kroppsvekt · ~'+estMin(hr,false)+' min</button></div>';
-      h+='<ul class="lit" style="margin:8px 0 0;padding-left:18px">'+turForan+'<li>Overskudd, ikke krav: hopper du over, skal ingenting tas igjen.</li></ul>'}
+    if(resDag){h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-reserve">Hjemmeøkt · ~'+estMin(hr,false)+' min</button></div>';
+      }
     h+='</div>'+h0}}
-  if(bok!=='T'&&bok!=='S'&&planForDag(d)!=='T'&&planForDag(d)!=='S')h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Gikk en tur i dag?</b>'+turRad(gj,'T')+'</div>';
+  if(bok!=='T'&&bok!=='S'&&planForDag(d)!=='T'&&planForDag(d)!=='S')h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Tur</b>'+turRad(gj,'T')+'</div>';
   /* v1.25: A og B kan alltid startes — også på hviledager, turdager og etter at dagens økt er gjort */
   if(bok!=='A'&&bok!=='B'&&modus!=='syk'&&PP().okter.A&&PP().okter.B){var fl=(h.indexOf('id="start-neste"')<0&&h.indexOf('id="start-annen"')<0)?['A','B']:[];if(PP().okter.H&&bok!=='H'&&h.indexOf('id="start-hjemme"')<0&&h.indexOf('id="start-reserve"')<0)fl.push('H');
-    if(fl.length)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Lyst på en økt i dag likevel?</b><div class="rad" style="margin-top:6px">'+fl.map(function(t){var pk=modus==='prosjekt'&&t!=='H';return '<button class="knapp sek lit" data-fristart="'+t+'">'+(t==='H'?'Hjemmeøkt (valgfri)':(pk?'Kort økt ':'Start økt ')+t)+' · ~'+estMin(PP().okter[t],pk)+' min</button>'}).join('')+'</div></div>'}
+    if(fl.length)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Andre økter</b><div class="rad like" style="margin-top:8px">'+fl.map(function(t){var pk=modus==='prosjekt'&&t!=='H';return '<button class="knapp sek lit" data-fristart="'+t+'">'+(t==='H'?'Hjemme':(pk?'Kort ':'Økt ')+t)+'<small>'+estMin(PP().okter[t],pk)+' min</small></button>'}).join('')+'</div></div>'}
   var gjIdag=gjortDag(idag()).filter(function(o){return o.type!=='T'&&o.type!=='S'});
-  if(gjIdag.length)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Trykket feil?</b><div class="rad" style="margin-top:6px">'+gjIdag.map(function(o){var nv=(PP().okter[o.type]&&PP().okter[o.type].navn)||o.type;return '<button class="knapp sek lit" data-angre="'+o.id+'">'+(ANGRE===o.id?'Trykk igjen for å slette':'Angre: '+esc(nv)+(o.kort?' (kort)':''))+'</button>'}).join('')+'</div><span class="lit" style="display:block;margin-top:4px">Sletter økta fra i dag — på alle enheter.</span></div>';
+  if(gjIdag.length)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Trykket feil?</b><div class="rad" style="margin-top:6px">'+gjIdag.map(function(o){var nv=(PP().okter[o.type]&&PP().okter[o.type].navn)||o.type;return '<button class="knapp sek lit" data-angre="'+o.id+'">'+(ANGRE===o.id?'Trykk igjen for å slette':'Angre: '+esc(nv)+(o.kort?' (kort)':''))+'</button>'}).join('')+'</div></div>';
   h+=sykKnapp(false);
   $('idag-kort').innerHTML='<h2>'+dagTittel+'</h2>'+h;koblSyk();
   Array.prototype.forEach.call(document.querySelectorAll('#idag-kort button[data-fristart]'),function(x){x.onclick=function(){var t=x.getAttribute('data-fristart');startOkt(t,t!=='H'&&erProsjekt())}});
@@ -887,7 +928,7 @@ function tegnIdag(){
   ['kneboy','press','roing_bryst','roing','nedtrekk'].forEach(function(id){var ov=finnOv(id);if(!ov)return;var f=forslag(ov);r+='<p class="lit"><b>'+esc(ov.navn)+': '+f.kg+' kg.</b> '+esc(f.tekst)+'</p>'})}
   else{['A','B'].forEach(function(t){(PP().okter[t].ovelser||[]).forEach(function(ov){if(ov.type!=='hoved'||!ov.vekt)return;var f=forslag(ov);r+='<p class="lit"><b>'+esc(ov.navn)+': '+(f.kg!==null?f.kg+(ov.vekt.enhet?' '+ov.vekt.enhet:' kg'):'velg vekt')+'.</b> '+esc(f.tekst)+'</p>'})});
     if(PP().regler.energi){var e1=dagInfo(idag()).energi,e2=dagInfo(forrigeDag(idag())).energi;if(e1!==undefined&&e1!==null&&e1<3&&e2!==undefined&&e2!==null&&e2<3)r='<div class="varsel">'+esc(PP().regler.energi)+'</div>'+r}}
-  $('raad-kort').innerHTML='<h2>Neste økt, etter reglene</h2>'+r;
+  var rv=r.split('<p class="lit">'),rf=rv.shift();$('raad-kort').innerHTML=rf+'<details class="foldet"><summary>Neste vekter</summary>'+rv.map(function(x){return '<p class="lit">'+x}).join('')+'</details>';
   tegnUkeKort();tegnSeier();tegnFem();
 }
 function sesongNaa(){var k=ukeKey(new Date());var s=null;(PP().sesonger||PROG.sesonger||[]).forEach(function(x){if(x.fra<=k&&k<=x.til)s=x});return s}
@@ -898,19 +939,19 @@ function tegnUkeKort(){
   if(!p.har_program){var deler=[];if(ant('G'))deler.push(ant('G')+' × gange');if(ant('K'))deler.push(ant('K')+' × kort styrke');if(ant('T')+ant('S'))deler.push((ant('T')+ant('S'))+' × tur');
     $('uka-kort').innerHTML='<h2>Uka så langt</h2><p class="lit" style="margin:0">'+(deler.length?deler.join(' · ')+'.':'Ingenting logget ennå.')+' Ingen fasit her — ditt program og dine mål lages sammen med Liv.</p>';return}
   if(modus==='syk'){$('uka-kort').innerHTML='<h2>Uka så langt</h2><p class="lit" style="margin:0">Syk. Uka teller ikke — ingenting å ta igjen. Første økt etterpå blir lett; appen setter den opp.</p>'+sesongLinje();return}
-  var plan=modus==='prosjekt'?(PP().ukeplan_prosjekt||[['gym','Kort A'],['gym','Kort B'],['tur','Tur']]):modus==='minimum'?(PP().ukeplan_min||[['gym','Kort gym-økt'],['tur','Tur 30 min']]):(PP().ukeplan||[['A','Gym A'],['B','Gym B'],['M','10-min'],['M','10-min'],['T','Torsdagstur'],['S','Søndagstur']]);
+  var plan=hjemmePeriode()?[['gym','Hjemmeøkt'],['gym','Hjemmeøkt'],['tur','Tur'],['tur','Tur']]:modus==='prosjekt'?(PP().ukeplan_prosjekt||[['gym','Kort A'],['gym','Kort B'],['tur','Tur']]):modus==='minimum'?(PP().ukeplan_min||[['gym','Kort gym-økt'],['tur','Tur 30 min']]):(PP().ukeplan||[['A','Gym A'],['B','Gym B'],['M','10-min'],['M','10-min'],['T','Torsdagstur'],['S','Søndagstur']]);
   var brukt={};var n=0;var igjen=[];
   var chips=plan.map(function(pl){var c=pl[0]==='gym'?ant('A')+ant('B')+ant('H'):pl[0]==='tur'?ant('T')+ant('S'):ant(pl[0]);var i=(brukt[pl[0]]||0);brukt[pl[0]]=i+1;var gjort=c>i;if(gjort)n++;else igjen.push(pl[1]);return '<span class="chip'+(gjort?' p':'')+'">'+(gjort?'✓ ':'')+pl[1]+'</span>'}).join('');
   var ps=pauseStatus();var tekst;
   if(ps.nivaa===2)tekst=PROG.tilbakefall.tre_uker;else if(ps.nivaa===1)tekst=PROG.tilbakefall.to;
-  else if(n===0)tekst=modus==='prosjekt'?'Prosjektuke: kort A, kort B og én tur er hele jobben.':modus==='minimum'?'Minimumsuke: én kort gym-økt og én tur er hele jobben.':'Ingenting ennå. Den første teller like mye som den sjette.';
-  else if(igjen.length)tekst='Igjen: '+igjen.join(', ')+'.';else tekst=modus==='prosjekt'?'Prosjektuka er gjort på treningssiden. Resten av tida er prosjektets.':modus==='minimum'?'Minimumsuka er gjort. Det var det som skulle til.':'Alt i planen er gjort. Resten av uka er fri.';
+  else if(n===0)tekst='';
+  else if(igjen.length)tekst='';else tekst=modus==='prosjekt'?'Prosjektuka er gjort på treningssiden. Resten av tida er prosjektets.':modus==='minimum'?'Minimumsuka er gjort. Det var det som skulle til.':'Alt i planen er gjort. Resten av uka er fri.';
   var t=nesteTest();
-  $('uka-kort').innerHTML='<h2>Uka så langt'+(modus==='minimum'?' <span class="pill">minimumsuke</span>':modus==='prosjekt'?' <span class="pill">prosjektuke</span>':'')+'</h2><div class="stor">'+n+' <span style="font-size:0.9375rem;font-weight:700;color:var(--mut)">av '+plan.length+'</span></div><div class="chips">'+chips+'</div><p class="lit" style="margin:4px 0 0">'+esc(tekst)+(t?' · <b>'+t+'</b>':'')+(PP().okter.Q?' · Kjernen '+ant('Q')+' av '+[].concat(PP().okter.Q.dager||[]).length:'')+'</p>'+sesongLinje();
+  $('uka-kort').innerHTML='<h2>Uka så langt'+(modus==='minimum'?' <span class="pill">minimumsuke</span>':modus==='prosjekt'?' <span class="pill">prosjektuke</span>':'')+'<span class="ant">'+n+' av '+plan.length+'</span></h2><div class="chips">'+chips+(PP().okter.Q?'<span class="chip">Kjernen '+ant('Q')+'/'+[].concat(PP().okter.Q.dager||[]).length+'</span>':'')+'</div>'+(tekst||t?'<p class="lit" style="margin:4px 0 0">'+esc(tekst)+(t?(tekst?' · ':'')+t:'')+'</p>':'');
 }
 function nesteTest(){if(!PP().tester)return '';var tl=Object.keys(S.tester).map(function(k){return S.tester[k]}).sort(function(a,b){return a.dato<b.dato?1:-1});var d;
   if(tl.length){d=fraIso(tl[0].dato);d.setDate(d.getDate()+7*PROG.thor.tester.intervall_uker)}else{var f=PROG.thor.tester.forste.split('-W');d=new Date(+f[0],0,4);d=mandag(d);d.setDate(d.getDate()+(+f[1]-1)*7)}
-  var dager=Math.round((d-new Date())/864e5);if(dager<0)return 'Sprek-testen er moden — ta den denne uka';return dager+' dager til neste sprek-test'}
+  var dager=Math.round((d-new Date())/864e5);if(dager<0)return 'Sprek-testen kan tas denne uka';return dager+' dager til neste sprek-test'}
 function tegnSeier(){
   var iso=idag();var gj=gjortDag(iso).filter(function(o){return (o.type==='A'||o.type==='B'||o.type==='H')&&o.slutt});var e=$('seier-kort');if(!gj.length){e.innerHTML='';return}
   var o=gj[gj.length-1];var sett=0,vinn=[];Object.keys(o.ovelser||{}).forEach(function(k){var L=o.ovelser[k];var ok=L.sett.filter(function(s){return s.ok});sett+=ok.length;var ov=finnOv(k);if(!ov||!ov.vekt||!ok.length)return;
@@ -930,7 +971,7 @@ function loggEnkel(type,min){var d=idag();var o={id:nyId(),person:PERSON,dato:d,
 function tegnFem(){
   var iso=idag();var x=dagInfo(iso);var harP=erThor();
   $('fem-rygg').style.display=harP?'':'none';$('fem-albue').style.display=harP?'':'none';$('fem-nakke').style.display=harP?'':'none';$('fem-energi').style.display=harP?'none':'';
-  $('fem-dato').textContent='I dag, '+iso.slice(8)+'.'+iso.slice(5,7)+'. '+(harP?'Rygg, albue og nakke fra 0 (fin) til 3 (vond). Nakken settes om kvelden.':'Energi, søvn og skritt — det Liv trenger for å lese uka di.');
+  $('fem-dato').textContent=(harP?'0 = fin, 3 = vond':'1 = tom, 5 = full');
   $('fem-hjelp').textContent=harP?'Lagres når du trykker eller skriver. Ryggtallet styrer om neste RDL får gå opp — det er derfor det står først.':'Lagres når du trykker eller skriver. Energi under 3 to dager på rad er et signal til Liv, ikke en karakter.';
   function seg(id,felt,fra,til){var e=$(id);e.innerHTML='';for(var i=fra;i<=til;i++){var b=document.createElement('button');b.textContent=i;if(x[felt]===i)b.className='on';b.onclick=(function(v){return function(){var o=dagInfo(iso);o[felt]=v;o.dato=iso;lagre('dag/'+iso,o);tegnFem();tegnIdag()}})(i);e.appendChild(b)}}
   if(harP){seg('seg-rygg','rygg',0,3);seg('seg-albue','albue',0,3);seg('seg-nakke','nakke',0,3)}else seg('seg-energi','energi',1,5);
@@ -1012,9 +1053,7 @@ function hensiktBlokk(okt,t){
   var tell=sesongTelling(t);
   var tr='';if(t==='A'&&finnOv('rdl')&&finnOv('rdl').trapp){var rt=rdlTrinn();var i=(rt&&typeof rt.idx==='number'&&!isNaN(rt.idx))?rt.idx:0;tr=' · ryggtrappa trinn '+(i+1)+' av '+finnOv('rdl').trapp.trinn.length;}
   var forste=h.linjer[0],resten=h.linjer.slice(1);
-  return '<div class="hensikt"><div class="hh"><b>'+esc(h.tittel)+'</b>'+(tell?'<span class="lit"> — '+esc(tell)+esc(tr)+'</span>':'')+'</div>'+
-    '<dl><dt>'+esc(forste[0])+'</dt><dd>'+esc(forste[1])+'</dd></dl>'+
-    '<details><summary>'+esc(h.mer||'Mer')+'</summary><div class="varsel" style="margin:8px 0 0">'+esc(h.regel)+'</div><dl>'+resten.map(function(l){return '<dt>'+esc(l[0])+'</dt><dd>'+esc(l[1])+'</dd>'}).join('')+'</dl></details></div>';}
+  return '<div class="hensikt"><details><summary>Hvorfor denne økta'+(tell?' · '+esc(tell)+esc(tr):'')+'</summary><dl><dt>'+esc(forste[0])+'</dt><dd>'+esc(forste[1])+'</dd></dl><div class="varsel" style="margin:8px 0 0">'+esc(h.regel)+'</div><dl>'+resten.map(function(l){return '<dt>'+esc(l[0])+'</dt><dd>'+esc(l[1])+'</dd>'}).join('')+'</dl></details></div>';}
 
 var wake=null, BEKREFT_LAGRE=false, BEKREFT_AVBRYT=false, BEKREFT_T=null;
 /* v1.32.1 (Thor 10.11.2026): hver knapp har sin egen bekreftelse — før delte de én, så et «Avslutt»-varsel gjorde at neste trykk på «Avbryt» slettet økta uten å spørre. Bekreftelsen vises på selve knappen (ingen kort som skyver knappene), og faller tilbake etter 8 s. */
@@ -1075,7 +1114,8 @@ function hentAktiv(){ /* v1.5: en påbegynt økt overlever at appen lastes på n
     if(!a||a.dato!==idag()||!erStyrke(a.type)){localStorage.removeItem('lk-aktiv-'+PERSON);return}
     AKTIV=a;vis('okt');tegnOkt();gjenopprettVis()}catch(e){}}
 /* v1.41.0 (Thor 23.11.2026): pauseøvelser med bytt:"okt" i programmet bytter variant hver økt (f.eks. sideplanke ↔ Copenhagen). Andre beholder siste valg. */
-function nesteVariant(fs){if(!fs||fs.bytt!=='okt'||!fs.varianter||fs.varianter.length<2){var sv=sisteVariant(fs&&fs.id);return (fs&&fs.varianter&&fs.varianter.indexOf(sv)<0)?fs.varianter[0]:sv} /* v1.46.0 (Thor 10.12.2026): en variant som ikke lenger finnes i programmet (sideplanke etter at Copenhagen ble fast i B) gir programmets første variant */
+function nesteVariant(fs){if(!fs||!fs.varianter)return null; /* v1.54.0: en øvelse uten varianter skal ikke arve navnet fra en annen økt (sideplanken hjemme het Copenhagen) */
+  if(!fs||fs.bytt!=='okt'||!fs.varianter||fs.varianter.length<2){var sv=sisteVariant(fs&&fs.id);return (fs&&fs.varianter&&fs.varianter.indexOf(sv)<0)?fs.varianter[0]:sv} /* v1.46.0 (Thor 10.12.2026): en variant som ikke lenger finnes i programmet (sideplanke etter at Copenhagen ble fast i B) gir programmets første variant */
   var l=okterSortert().filter(function(o){return o.fyll&&o.fyll[fs.id]});if(!l.length)return fs.varianter[0];
   var sist=l[l.length-1].fyll[fs.id].variant||fs.varianter[0];var i=fs.varianter.indexOf(sist);return fs.varianter[(i+1)%fs.varianter.length]}
 function sisteVariant(fid){var hv=S.innst&&S.innst.varianter&&S.innst.varianter[fid];if(hv)return hv;var l=okterSortert().filter(function(o){return o.fyll&&o.fyll[fid]&&o.fyll[fid].variant});return l.length?l[l.length-1].fyll[fid].variant:null}
@@ -1099,12 +1139,10 @@ function tegnOkt(){
   var h='';
   okt.ovelser.forEach(function(ov,oi){var L=AKTIV.ovelser[ov.id];if(!L)return;var f=L.forslag;
     var maal=ov.maaling==='gjort'?'gjort':(ov.settmal?ov.settmal.join(' + '):ov.sett+' × '+(ov.reps[0]===ov.reps[1]?ov.reps[0]:ov.reps[0]+'–'+ov.reps[1]))+(ov.perSide?' /side':'');
-    h+='<div class="ov '+esc(ov.type||'')+'" id="ov-'+ov.id+'">'+typeLabel(ov.type)+rolleLabel(ov.rolle)+'<div class="h"><b>'+(oi+1)+' · '+esc(ov.navn)+'</b><span class="maal">'+esc(maal)+(f.kg!==null&&f.kg!==undefined&&ov.vekt?' @ '+f.kg+(ov.vekt.enhet?' '+ov.vekt.enhet:' kg'):'')+'</span></div>';
-    h+=taktLinje(ov.takt);
-    if(ov.bilde)h+='<img class="bilde ovbilde" src="'+esc(ov.bilde)+'" alt="'+esc(ov.navn)+'">';else h+=lenkeHtml(ov);
-    if(ov.hint)h+='<div class="hint">'+esc(ov.hint)+'</div>';
-    if(ov.slik)h+='<details'+(sisteFor(ov.id).some(function(x){return x&&x!=='—'})?'':' open')+'><summary class="lit">Slik gjør du den</summary><ol class="slik">'+ov.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></details>'; /* v1.36.0: åpen første gang, så lukket — taktlinja bærer resten */
-    if(f.tekst)h+='<div class="'+(f.hold?'varsel':'ok')+'" style="margin:0 0 8px;font-size:0.7812rem">'+esc(f.tekst)+'</div>';
+    h+='<div class="ov '+esc(ov.type||'')+'" id="ov-'+ov.id+'"><div class="h"><b>'+(oi+1)+' · '+esc(ov.navn)+'</b><span class="maal">'+esc(maal)+(f.kg!==null&&f.kg!==undefined&&ov.vekt?' @ '+f.kg+(ov.vekt.enhet?' '+ov.vekt.enhet:' kg'):'')+'</span></div>';
+    /* v1.54.0 (Thor 20.12.2026): bildet til venstre og stikkordene til høyre; resten ligger bak «Mer om øvelsen». Trykk på bildet for stort bilde. */
+    h+='<div class="ovtopp">'+(ov.bilde?'<img class="bilde ovbilde" src="'+esc(ov.bilde)+'" alt="'+esc(ov.navn)+' — trykk for stort bilde">':lenkeHtml(ov))+'<div class="ovinfo">'+taktLinje(ov.takt)+(f.tekst?'<div class="fors'+(f.hold?' hold':'')+'">'+esc(f.tekst)+'</div>':'')+'</div></div>';
+    if(ov.slik||ov.hint)h+='<details class="mer"><summary>Mer om øvelsen</summary>'+(ov.slik?'<ol class="slik">'+ov.slik.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>':'')+(ov.hint?'<div class="hintt">'+esc(ov.hint)+'</div>':'')+'</details>';
     if(ov.maaling==='gjort'){h+='<div class="rad"><button class="knapp sek lit" data-gjort="'+ov.id+'">'+(L.sett[0].ok?'Gjort ✓':'Marker som gjort')+'</button></div>'}
     else{var forr=sisteFor(ov.id);
       if(ov.oppvarmingssett){var OV=(AKTIV.oppv=AKTIV.oppv||{})[ov.id]||[];ov.oppvarmingssett.forEach(function(w,wi){h+='<div class="oppv'+(OV[wi]?' ferdig':'')+'"><span class="nr">'+(w.under?'R':'O'+(wi+1))+'</span><span>'+(w.under?'Rolig første sett':'Oppvarming')+': <b>'+(w.tekst?esc(w.tekst):(w.under?(f.kg!==null&&f.kg!==undefined?(f.kg-w.under)+' kg':w.under+' kg under'):(w.kg===20?'tom stang (20 kg)':w.kg+' kg')))+' × '+w.reps+'</b> — '+(w.etter?esc(w.etter):'ingen pause')+'</span><button class="hak'+(OV[wi]?' p':'')+'" data-oppv="'+ov.id+'" data-i="'+wi+'">✓</button></div>'})} /* v1.42.0: oppvarmingssett vises, hakes uten timer og logges ikke · v1.44.0: «under» = rolig første sett N kg under dagens vekt */
@@ -1112,7 +1150,7 @@ function tegnOkt(){
       L.sett.forEach(function(s,si){h+='<div class="sett'+(s.ok?' ferdig':'')+'"><span class="nr">'+(si+1)+'</span><span class="forr">'+(forr[si]?esc(forr[si]):'—')+'</span>'+(ov.vekt?'<input type="text" inputmode="decimal" data-ov="'+ov.id+'" data-s="'+si+'" data-f="kg" value="'+(s.kg!==null&&s.kg!==undefined?String(s.kg).replace('.',','):'')+'">':'<span></span>')+'<input type="text" inputmode="numeric" data-ov="'+ov.id+'" data-s="'+si+'" data-f="reps" value="'+(s.reps!==null&&s.reps!==undefined?s.reps:'')+'" placeholder="'+ov.reps[1]+'"><button class="hak'+(s.ok?' p':'')+'" data-hak="'+ov.id+'" data-s="'+si+'">✓</button></div>'});
       var mR=(PP().regler&&PP().regler.maks_reps)||15;if(ov.vekt&&L.sett.some(function(s){return (s.reps||0)>mR}))h+='<div class="varsel" style="margin:6px 0;font-size:0.7812rem">Over '+mR+' reps: vekta er for lett. Stopp settet på '+ov.reps[1]+' — neste gang går vekta opp. Lange sett sliter ut korsryggen før beina.</div>';
       h+='<div class="rpe"><span>RPE</span>'+[6,7,8,9,10].map(function(v){return '<button data-rpe="'+ov.id+'" data-v="'+v+'"'+(L.rpe===v?' class="on"':'')+'>'+v+'</button>'}).join('')+'</div>'}
-    if(ov.fyllstoff){var fs=ov.fyllstoff;var F=AKTIV.fyll[fs.id];var vNavn=F.variant||fs.navn;h+='<div class="fyll"><span class="typ pau">Pauseøvelse — lett</span><div class="t" data-vt="'+fs.id+'">Første minuttet av pausen: '+esc(vNavn)+' — så hvil resten</div>'+taktLinje(fs.takt)+'<div class="m">'+esc(fs.maal)+(F.forslag.tekst&&F.forslag.tekst!==fs.maal?'<br>'+esc(F.forslag.tekst):'')+'</div>'+fyllBlokk(fs,{aapen:!okterSortert().some(function(o){return o.fyll&&o.fyll[fs.id]})});
+    if(ov.fyllstoff){var fs=ov.fyllstoff;var F=AKTIV.fyll[fs.id];var vNavn=F.variant||fs.navn;h+='<div class="fyll"><div class="ovtopp">'+(fs.bilde?'<img class="bilde" src="'+esc(fs.bilde)+'" alt="'+esc(fs.navn)+' — trykk for stort bilde">':lenkeHtml(fs))+'<div class="ovinfo"><div class="pl">I pausen</div><div class="t" data-vt="'+fs.id+'">'+esc(vNavn)+'</div>'+taktLinje(fs.takt)+'</div></div>'+fyllBlokk({slik:fs.slik,hvorfor:fs.maal+(F.forslag.tekst&&F.forslag.tekst!==fs.maal?' · '+F.forslag.tekst:'')+(fs.hvorfor?' '+fs.hvorfor:''),bilde:null},{aapen:false});
       if(fs.varianter)h+='<div class="rad" style="margin:0 0 6px">'+fs.varianter.map(function(v){return '<button class="knapp lit'+(v===vNavn?'':' sek')+'" data-var="'+fs.id+'" data-v="'+esc(v)+'" style="min-height:32px;padding:5px 10px;font-size:0.7812rem">'+esc(v)+'</button>'}).join('')+'<span class="lit">ditt valg — samme mål</span></div>';
       var rader=(fs.maaling==='sek'&&fs.perSide)?fs.sett*2:fs.sett;if(AKTIV.kort)rader=(fs.maaling==='sek'&&fs.perSide)?2:1;
       for(var i=0;i<rader;i++){var v=F.verdier[i];var side=(fs.maaling==='sek'&&fs.perSide)?(i%2===0?'høyre':'venstre'):'';h+='<div class="fyllrad"><span class="nr">'+(side?Math.floor(i/2)+1:(i+1))+'</span>';
@@ -1154,7 +1192,7 @@ function tegnOkt(){
     var fid=b.getAttribute('data-var'),v=b.getAttribute('data-v');if(!AKTIV||!AKTIV.fyll[fid])return;AKTIV.fyll[fid].variant=v;lagreAktiv();
     if(!S.innst.varianter)S.innst.varianter={};S.innst.varianter[fid]=v;skrivLokalt();
     Array.prototype.forEach.call(document.querySelectorAll('#okt-liste button[data-var]'),function(x){if(x.getAttribute('data-var')===fid)x.className='knapp lit'+(x.getAttribute('data-v')===v?'':' sek')});
-    var t=document.querySelector('#okt-liste [data-vt="'+fid+'"]');if(t)t.textContent='Første minuttet av pausen: '+v+' — så hvil resten'}});
+    var t=document.querySelector('#okt-liste [data-vt="'+fid+'"]');if(t)t.textContent=v}});
   klokke();
 }
 Array.prototype.forEach.call(document.querySelectorAll('#seg-affekt button'),function(b){b.onclick=function(){if(!AKTIV)return;AKTIV.affekt=b.getAttribute('data-a');Array.prototype.forEach.call(document.querySelectorAll('#seg-affekt button'),function(x){x.className=x===b?'on':''})}});
@@ -1520,7 +1558,7 @@ function tegnMnd(){
   $('mnd-hist').innerHTML=h+'</table></div><p class="lit">Midjen endrer seg sakte — 1–2 cm på tre måneder er god framgang. Styrken over er det beste målet på om treningen virker.</p>'}
 function tegnMndPaaminn(){var e=$('mnd-paaminn');if(!e)return;var d=new Date();var k=mndKey(d);
   e.innerHTML=(d.getDate()<=7&&!S.maaned[k])?'<div class="kort"><h2>Månedssjekken</h2><p class="lead" style="margin:0 0 8px">Ny måned: midjemål, energi og hvor fornøyd du er — to minutter. Bildene tar du på telefonen.</p><button class="knapp lit" id="mnd-gaa">Til månedssjekken</button></div>':'';
-  var b=$('mnd-gaa');if(b)b.onclick=function(){vis('frem');tegnFrem();var c=$('k-mnd');if(c)c.scrollIntoView({block:'start'})}}
+  var b=$('mnd-gaa');if(b)b.onclick=function(){vis('frem');tegnFrem();var c=$('k-mnd');if(c&&c.querySelector('details'))c.querySelector('details').open=true;if(c)c.scrollIntoView({block:'start'})}}
 function tegnHovedTabell(ids){
   var hh='';ids.forEach(function(id){var o=finnOv(id);if(!o)return;var ll=okterMed(id).slice(-6).reverse();var f=forslag(o);
     hh+='<h3>'+esc(o.navn)+' <span class="mut" style="font-weight:600">· neste '+(f.kg!==null&&f.kg!==undefined?f.kg+(o.vekt&&o.vekt.enhet?' '+o.vekt.enhet:' kg'):'—')+'</span></h3>';
@@ -1687,19 +1725,29 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b
 
 /* ---------- v1.53.0: tittelen øverst følger siden, og «I dag» deles i ett kort per ting ---------- */
 function toppTittel(){var v=document.querySelector('.view.on'),id=v?v.id.slice(2):'idag',d=new Date(),U=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
-  var t={idag:U[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.',uka:'Uka',okt:'Økt '+(AKTIV?AKTIV.type:''),frem:'Fremgang',mer:'Mer'}[id]||'Livskraft',e=$('topptittel');if(e.textContent!==t)e.textContent=t}
+  var t={idag:U[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.',uka:'Uka',okt:AKTIV&&AKTIV.type==='H'?'Hjemmeøkt':'Økt '+(AKTIV?AKTIV.type:''),frem:'Fremgang',mer:'Mer'}[id]||'Livskraft',e=$('topptittel');if(e.textContent!==t)e.textContent=t}
 (function(){var k=$('idag-kort'),o=new MutationObserver(del);
+  function knapp(n){var s=n.querySelector('summary'),r=n.querySelector(':scope>.rad'),st=r&&r.querySelector('[data-mstart],[data-qstart]');if(!s||!st)return;st.textContent='▶ Start';st.classList.add('lit');
+    var t=document.createElement('span');t.className='rt';Array.prototype.slice.call(s.childNodes).forEach(function(x){t.appendChild(x)});s.appendChild(t);s.appendChild(st);st.addEventListener('click',function(e){e.preventDefault()});
+    Array.prototype.forEach.call(n.querySelectorAll(':scope>p.lit'),function(p){p.classList.add('klamp');p.setAttribute('role','button');p.setAttribute('aria-expanded','false')})}
   function del(){o.disconnect();try{if(!k.querySelector(':scope>.kort')){var cur=null;Array.prototype.slice.call(k.childNodes).forEach(function(n){
       var egen=n.nodeType===1&&((n.tagName==='DETAILS'&&n.hasAttribute('style'))||n.classList.contains('ta-igjen')||(n.tagName==='DIV'&&/dashed/.test(n.getAttribute('style')||'')));
       if(!egen&&cur){cur.appendChild(n);return}
+      if(egen&&n.tagName==='DETAILS'&&k.querySelector(':scope>.kort.rutiner')){var rk=k.querySelector(':scope>.kort.rutiner');rk.appendChild(n);knapp(n);return}
       var c=document.createElement('div');c.className='kort';k.insertBefore(c,n);c.appendChild(n);cur=egen?null:c;
-      if(egen&&n.tagName==='DETAILS'){var r=n.querySelector(':scope>.rad'),s=n.querySelector('summary');if(r&&s)s.after(r);
-        Array.prototype.forEach.call(n.querySelectorAll(':scope>p.lit'),function(p){p.classList.add('klamp');p.setAttribute('role','button');p.setAttribute('aria-expanded','false')})}});
+      if(egen&&n.tagName==='DETAILS'){c.classList.add('rutiner');knapp(n)}});
     Array.prototype.slice.call(k.children).forEach(function(c){if(!c.textContent.trim()||(c.children.length===1&&c.firstElementChild.tagName==='H2'))c.remove();else if(!c.querySelector('b,h2,input,details')&&c.querySelectorAll('button').length===1)c.classList.add('lett')});
     Array.prototype.forEach.call(k.querySelectorAll('summary>.lit'),function(x){var t=x.firstChild;if(t&&t.nodeType===3)t.nodeValue=t.nodeValue.replace(/^—\s*/,'').replace(/^./,function(q){return q.toUpperCase()})})}}catch(e){}
+    (function(){var B=['start-annen','start-kort','start-hjemme'].map(function(i){return $(i)}).filter(function(x){return x&&k.contains(x)&&x.classList.contains('sek')&&!x.closest('.ta-igjen')&&!x.closest('.like')});if(!B.length)return;
+      var g=document.createElement('div');g.className='rad like';B[0].parentNode.before(g);B.forEach(function(x){var r=x.parentNode,t=x.textContent.split(' · ');x.textContent=t[0];if(t[1]){var m=document.createElement('small');m.textContent=t[1].replace('~','');x.appendChild(m)}g.appendChild(x);if(!r.children.length)r.remove()})})();
     toppTittel();o.observe(k,{childList:true})}
   del();
   var p=$('dbpill');function pille(){p.classList.toggle('skjul',/^(delt lagring|laster)$/.test(p.textContent.trim()))}pille();new MutationObserver(pille).observe(p,{childList:true,characterData:true,subtree:true})})();
+
+/* v1.54.0: trykk på et øvelsesbilde for å se det stort (knipezoom er av) */
+document.addEventListener('click',function(e){var i=e.target;if(!i||i.tagName!=='IMG'||!(i.classList.contains('ovbilde')||i.classList.contains('bilde')))return;
+  var d=document.createElement('div');d.id='stortbilde';d.setAttribute('role','dialog');d.setAttribute('aria-label',i.alt);var m=new Image();m.src=i.src;m.alt=i.alt;d.appendChild(m);d.onclick=function(){d.remove()};document.body.appendChild(d)});
+(function(){var c=$('k-mnd');if(!c)return;var d=document.createElement('details');d.className='foldet';d.open=new Date().getDate()<=7;var s=document.createElement('summary');s.textContent='Månedssjekken';var h=c.querySelector('h2');if(h)h.remove();d.appendChild(s);while(c.firstChild)d.appendChild(c.firstChild);c.appendChild(d)})();
 
 /* ---------- oppstart ---------- */
 /* v1.15 (Thor 16.10.2026): proteinkortet — hva lunsj og kvelds må gi for å nå dagsmålet. Innholdet ligger i data/program.json (protein), så tall og eksempler endres uten ny appversjon. */
@@ -1743,7 +1791,7 @@ function leggInnBilder(kart){
   var n=0;
   (function walk(o){
     if(!o||typeof o!=='object')return;
-    if(typeof o.id==='string'&&kart[o.id]){if(kart[o.id].d){o.bilde=kart[o.id].d;n++}else if(kart[o.id].lenke&&/^https:\/\//.test(kart[o.id].lenke)){o.lenke=kart[o.id].lenke;n++}}
+    var bi=o.bilde_id||o.id;if(typeof bi==='string'&&kart[bi]){if(kart[bi].d){o.bilde=kart[bi].d;n++}else if(kart[bi].lenke&&/^https:\/\//.test(kart[bi].lenke)){o.lenke=kart[bi].lenke;n++}}
     for(var k in o)if(Object.prototype.hasOwnProperty.call(o,k))walk(o[k]);
   })(tre);
   return n;
@@ -1751,7 +1799,7 @@ function leggInnBilder(kart){
 function hentBilder(){
   if(!KODE)return;
   try{var c=JSON.parse(localStorage.getItem('lk-bilder-'+PERSON)||'null');
-    if(c&&c.kart&&(Date.now()-c.ts)<43200000&&leggInnBilder(c.kart))tegnAlt();
+    if(c&&c.kart&&leggInnBilder(c.kart))tegnAlt();
   }catch(e){}
   fetch(FIREBASE.databaseURL+'/fam/'+KODE+'/livskraft/bilder/'+PERSON+'.json')
     .then(function(r){return r.ok?r.json():null})
