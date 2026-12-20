@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.116.2'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.116.3'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -80,7 +80,7 @@ function dagerIUka0(o,man){
   if(o.int==='hverdag') return (erFerie(key)&&o.iFerie!==true)?[]:[0,1,2,3,4]; /* v1.16: skoleferie = ingen skolerutiner */
   if(o.int==='daglig') return [0,1,2,3,4,5,6];
   if(o.kunFerie===true&&!erFerie(key)) return []; /* v1.82: kunFerie — ferieøkter vises bare i ferieukene (Thor 21.11.2026) */
-  if(o.int==='dager') return (o.ferieFri===true&&erFerie(key))?[]:(o.dager||[]); /* v1.81: ferieFri — treningsøkter og pakkelapper hviler i ferieukene (Thor 21.11.2026) */
+  if(o.int==='dager') return o.ferieFri===true?(o.dager||[]).filter(function(d){return !erFerie(o.kveldenFor===true?ukeKey(addDays(man,d+1)):key)}):(o.dager||[]); /* v1.116.3 (Thor 20.12.2026): kveldenFor — pakkelapper kvelden før følger dagen de pakker til: stille søndag før ferien, tilbake siste feriesøndag */ /* v1.81: ferieFri — treningsøkter og pakkelapper hviler i ferieukene (Thor 21.11.2026) */
   if(o.int==='annenhver') return annenhverDager(o,man);
   if(o.int==='folger') return folgerDager(o,man); /* v1.78: rullerende — se annenhverDager */
   var dag=(o.unntak&&o.unntak[key]!==undefined)?o.unntak[key]:(o.dag===undefined?3:o.dag);
