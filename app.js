@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.116.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.116.2'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1517,7 +1517,7 @@ function synkTurOppg(){ /* pakkeslagene blir ekte oppgaver p\u00e5 tavla til hve
   OPPG=OPPG.filter(function(o){return !o.tur});
   turListe().forEach(function(t){ var hv=(t.hvem&&t.hvem.length)?t.hvem:['thor','anniken'];
     pakkeslag(t).forEach(function(sl){ if(sl.n===3) return;
-      OPPG.push({id:'tur-'+t.id+'-'+sl.n,navn:'\uD83E\uDDF3 '+sl.navn+': '+t.navn,ikon:'\uD83E\uDDF3',kat:'Dagen',int:'dato',dato:sl.dato,hvem:hv,poeng:2,min:sl.min||15,aktiv:true,tur:t.id,notat:sl.tekst+'\n\n'+(TUR_BAG[t.type]?'Bag: '+TUR_BAG[t.type]+'.':'')+(t.type==='solo'||t.type==='par'?' Pakk lett: 3 topper, 2 bukser, 1 jakke i \u00e9n fargefamilie \u2014 toalettmappa som alltid st\u00e5r ferdig \u2014 ett par sko p\u00e5, maks ett i bagen.':'')}); }); });
+      OPPG.push({id:'tur-'+t.id+'-'+sl.n,navn:'\uD83E\uDDF3 '+sl.navn+': '+t.navn,ikon:'\uD83E\uDDF3',kat:'Dagen',int:'dato',dato:sl.dato,hvem:sl.n>3?hv.filter(function(p){return p==='thor'||p==='anniken'}):hv,poeng:2,min:sl.min||15,aktiv:true,tur:t.id,notat:sl.tekst+'\n\n'+(TUR_BAG[t.type]?'Bag: '+TUR_BAG[t.type]+'.':'')+(t.type==='solo'||t.type==='par'?' Pakk lett: 3 topper, 2 bukser, 1 jakke i \u00e9n fargefamilie \u2014 toalettmappa som alltid st\u00e5r ferdig \u2014 ett par sko p\u00e5, maks ett i bagen.':'')}); }); });
   /* dyne-registeret peker p\u00e5 hvilken dyne som skal hjem neste tur */
   var hd=OPPG.filter(function(o){return o.id==='hy-dyne'})[0]; if(hd&&Object.keys(DYNER).length){var hj=dyneHjemme(); hd.navn=hj.length?'Hytta: dyne nr '+hj.join(' og ')+' opp igjen (vasket) \u2014 ingen hjem denne turen':'Hytta: dyne nr '+dyneNeste()+' hjem til vask'}
 }
@@ -1699,7 +1699,7 @@ function ryddGjort(){
     turListe().forEach(function(tu){ pakkeslag(tu).forEach(function(sl){ if(sl.n===3) return;
       var hm=sl.tid.split(':'), dag=new Date(sl.dato+'T00:00:00'), t=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate(),+hm[0],+hm[1]||0,0);
       jobb.push({sti:sl.dato+'_pakk_'+tu.id+'_'+sl.n, t:t, seq:function(p){return ntfySeq('ft',sl.dato,'pakk',tu.id,sl.n,p)},
-        ferdig:function(){return function(p){return pakkGjort(tu,sl,p)}},
+        ferdig:function(){return function(p){return (sl.n>3&&p!=='thor'&&p!=='anniken')||pakkGjort(tu,sl,p)}}, /* v1.116.2: handling på tur varsles bare til de voksne */
         post:function(p){return ntfyPost(n[p],'Pakkelista \u00b7 '+sl.navn,sl.tekst,'luggage',Math.floor(t.getTime()/1000),4,appLenke(p)+(sl.n<4||sl.n===9?'#pakk-'+sl.n:''),ntfySeq('ft',sl.dato,'pakk',tu.id,sl.n,p))}}); }); });
     jobb.forEach(function(j){ var igjen=j.t.getTime()-naa.getTime(); if(igjen<60000||igjen>3*86400000) return;
       var ref=db.child('varsler/sendt/'+j.sti);
