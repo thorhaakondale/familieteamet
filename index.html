@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* Dynamisk tekst (10.11.2026, Thor): følger Tekststørrelse i iPhone-innstillingene. Standardvalget gir samme utseende som før; skalaen holdes i 15–20 px så oppsettet aldri sprenges. All tekst er i rem. */
 (function(){function s(){try{var d=document.documentElement,f=16;if(window.CSS&&CSS.supports&&CSS.supports('font','-apple-system-body')){var p=document.createElement('span');p.style.cssText='font:-apple-system-body;position:absolute;visibility:hidden';(document.body||d).appendChild(p);var px=parseFloat(getComputedStyle(p).fontSize);p.parentNode.removeChild(p);if(px>0)f=Math.min(20,Math.max(15,Math.round(px*16/17*2)/2))}if(d.style.fontSize!==f+'px')d.style.fontSize=f+'px'}catch(e){}}s();document.addEventListener('DOMContentLoaded',s);document.addEventListener('visibilitychange',function(){if(!document.hidden)s()});window.addEventListener('pageshow',s)})();</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Familieteamet</title>
 <meta name="theme-color" content="#f1efe8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -453,7 +453,7 @@ dialog#ark{width:calc(100% - 16px)}
 #ark .sl-vare.ok span{text-decoration:line-through;color:var(--muted)}
 #ark .sl-txt{margin:8px 0 2px;font-size:0.9375rem;color:var(--ink2);line-height:1.45}
 /* v1.60.1: iOS-zoom — skrivefelt ≥16px (Safari zoomer ved fokus under 16px), ingen dobbelttrykk-zoom, fast telefonbredde */
-html,body{touch-action:manipulation}
+html,body{touch-action:pan-x pan-y;overscroll-behavior-x:none}
 input,select,textarea,button{font-size:1rem!important}
 /* v1.61: handlelista */
 #handle ul{list-style:none;margin:6px 0 0;padding:0}
@@ -886,7 +886,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=1109b"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=1110"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>
 if('scrollRestoration' in history) history.scrollRestoration='manual';

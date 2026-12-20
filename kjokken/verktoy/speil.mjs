@@ -8,7 +8,7 @@
    Uten --skriv vises bare hva som ville blitt endret. Mangler det bilder, skrives «MANGLER BILDER: …» —
    hent dem fra fotobank/<nøkkel>, legg dem i fotobank-ekstra.txt og kjør på nytt.
    Familiekoden står aldri i repoet: den kommer inn med KJOKKEN_BASE. Skriver bare til kjokken/meny, kjokken/bilder
-   og kjokken/status — aldri til kjokken/haker, som er familiens egne kryss. */
+   og kjokken/status — aldri til kjokken/haker og kjokken/skap, som er familiens egne kryss (de ryddes bare når perioden er over). */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -61,8 +61,22 @@ const menyer = JSON.parse(vm.runInContext(`(function(){
       var egne=egneFor(u).filter(function(e){ return T.length<2||(e.tur||T[0].k)===t.k; });
       if(egne.length) soner.unshift({navn:'✏️ Egne varer',varer:egne.map(function(e){ return {navn:e.t,mg:'',skap:false,notat:'',dager:'',kjopt:e.k==='kurv'}; })});
       return {k:t.k,navn:t.navn,soner:soner}; });
+    /* skapsjekken tas i appen (Thor 20.12.2026): alle varelinjer med det Ukesmenyen mener dere har. Ikke for jule- og ferielistene (basisAv). */
+    var sett={}, gn={}; grupperFor(u).forEach(function(g){ gn[g.k]=g.navn; });
+    var subn={}; [PERSUB,UKESUB,HUSSUB].forEach(function(l){ l.forEach(function(x){ subn[x.k+'|'+(l===PERSUB?'per':l===UKESUB?'uke':'hus')]=x.n.replace(/&shy;/g,''); }); });
+    var skap=items(u).filter(function(it){ return BASIS[0]&&it.sone&&it.navn&&(it.grp!=='uke'&&it.grp!=='per'&&it.grp!=='hus'&&it.grp!=='til'||GRUPPER.some(function(g){return g.k===it.grp;})); }).map(function(it){
+      var L=delLinje(it.navn), a=antFor(u,it), k=it.grp+'_'+L.navn.toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60), k0=k;
+      for(var i=2;sett[k];i++) k=k0+'-'+i; sett[k]=1;
+      var o=it.o, ut={k:k,id:it.id,g:it.grp,z:it.sone,t:it.tur||T[0].k,nv:L.navn,bn:basNavn(it.navn),mg:(L.mg||'')+(!it.fast&&L.ford?(L.mg?' ('+L.ford+')':L.ford):''),har:vstate(u,it)==='har'};
+      if(st(u).varer[it.id]==='kurv') ut.kj=1; if(/skapet/.test(L.kilde||'')) ut.sk=1; if(L.kilde) ut.ki=L.kilde; if(L.notat) ut.no=L.notat; if(it.merk) ut.me=it.merk;
+      if(it.sub&&subn[it.sub+'|'+it.grp]) ut.s=subn[it.sub+'|'+it.grp];
+      var dg=DAGKODER.filter(function(x){return String(it.dag||'').split('+').indexOf(x)>=0;}).map(function(x){return DAGKORT[x];}).join(', '); if(it.fast&&dg) ut.d=dg;
+      if((it.grp==='per'||it.grp==='hus')&&it.iv){ var ps=perStatus(it,u); if(ps&&ps.k==='tom') ut.tom=1; }
+      if(o){ ut.n0=o.n; ut.e=o.mid?(o.rest||''):(String(o.txt).replace(/^[\\d.,]+\\s*/,'')||'stk'); ut.oe=o.e; if(a&&a.endret) ut.n=a.n; }
+      return ut; });
     var tt=tidType(u);
     return {id:u.id,start:u.start,slutt:slutt(u),tittel:tt?tt.ik+' '+spenn(u):'Uke '+u.uke,type:tt?tt.k:'',tips:(u.handel&&u.handel.tips)||'',liste:liste,
+      skap:u.basisAv?null:skap,gn:gn,soner:ZONEORD.map(function(z){return [z,ZONER[z]];}),
       dessert:u.dessert?{navn:u.dessert.navn||'',iMiddag:!!u.dessert.iMiddag}:null,
       dager:u.dager.map(function(d){ var r=d.rec, lages=!!(r&&r.tid&&r.tid!=='—'); return {d:d.d,dt:d.dt,navn:kortNavn(d),rett:d.rett,tid:lages?(r.tid_alene||fmtTid(r.tid)):'',start:lages?(d.start||'Middag kl. 16:30'):'',ikon:(r&&r.ikon)||'🍽️',hytte:(d.tags||[]).indexOf('hytte')>=0,
         rec:lages?r:null}; })};
@@ -73,6 +87,25 @@ const menyer = JSON.parse(vm.runInContext(`(function(){
 const REC = ['mal', 'temp', 'utstyr', 'deler', 'flyt', 'frem', 'husk', 'fordeling', 'utenDelnr', 'porsj', 'tid_to'];
 const fraDato = new Date(Date.parse(iDag) - 7 * 864e5).toISOString().slice(0, 10);
 const med = menyer.filter(u => u.slutt >= fraDato);
+for (const u of med) if (!u.skap) { delete u.skap; delete u.gn; delete u.soner; }
+
+/* skapsjekken fra appen → tilbake til Ukesmenyen. Skriptet kan ikke skrive dit selv: det legger endringene i <mappe>/tilbake.json,
+   og den som kjører, skriver hver av dem med db_write (op merge, path uker/<uke>, data = feltet «data»). */
+const skapApp = await (await fetch(BASE + '/kjokken/skap.json')).json() || {};
+const tilbake = [];
+for (const u of med) {
+  const inn = skapApp[u.id]; if (!inn || !u.skap) continue;
+  const varer = {}, ant = {}, naa = uker[u.id] || {};
+  for (const x of u.skap) { const s = inn[x.k]; if (!s) continue;
+    const gml = (naa.varer || {})[x.id];
+    if (typeof s.h === 'boolean') { if (s.h && gml !== 'har') varer[x.id] = 'har'; if (!s.h && gml !== 'trenger' && gml !== 'kurv') varer[x.id] = 'trenger'; }
+    if (typeof s.n === 'number' && x.n0) { const g = ((naa.ant || {})[x.id] || {}).n; if (s.n === x.n0 ? g != null : g !== s.n) ant[x.id] = s.n === x.n0 ? null : { n: s.n, e: x.oe }; }
+  }
+  const data = {}; if (Object.keys(varer).length) data.varer = varer; if (Object.keys(ant).length) data.ant = ant;
+  if (Object.keys(data).length) tilbake.push({ path: 'uker/' + u.id, data });
+}
+fs.writeFileSync(path.join(mappe, 'tilbake.json'), JSON.stringify(tilbake, null, 1));
+console.log('Skapsjekk tilbake til Ukesmenyen: ' + (tilbake.map(t => t.path + ' (' + (Object.keys(t.data.varer || {}).length + Object.keys(t.data.ant || {}).length) + ')').join(' ') || 'ingenting nytt'));
 const kart = foto._kart.kart || {}, bilder = {}, mangler = new Set();
 const stiBilder = await (await fetch(BASE + '/kjokken/bilder.json?shallow=true')).json() || {};
 const finnes = Object.keys(stiBilder), brukt = new Set();
@@ -104,7 +137,7 @@ const send = async (sti, metode, body) => { const r = await fetch(BASE + '/kjokk
 for (const k of nyeB) await send('bilder/' + encodeURIComponent(k), 'PUT', bilder[k]);
 const p = {}; endret.forEach(k => { p[k] = meny[k]; }); bort.forEach(k => { p[k] = null; });
 if (Object.keys(p).length) await send('meny', 'PATCH', p);
-if (bort.length) await send('haker', 'PATCH', Object.fromEntries(bort.map(k => [k, null])));
+if (bort.length) for (const g of ['haker', 'skap']) await send(g, 'PATCH', Object.fromEntries(bort.map(k => [k, null])));
 for (const k of bortB) await send('bilder/' + encodeURIComponent(k), 'DELETE');
 await send('status', 'PUT', { ts: new Date().toISOString() });
 const les = await (await fetch(BASE + '/kjokken/meny.json')).json() || {};
