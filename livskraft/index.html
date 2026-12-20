@@ -356,6 +356,22 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
 .fyll details summary::before,.fyll details[open] summary::before{content:none!important}.fyll details summary::after{content:'';width:7px;height:7px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.fyll details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .fyllrad:not(:has([data-fyllkg])){display:inline-grid;grid-template-columns:1fr auto;width:calc(50% - 6px);margin-right:4px}.fyllrad:not(:has([data-fyllkg]))>.nr,.fyllrad:not(:has([data-fyllkg]))>span:empty{display:none}
 #idag-kort>.kort.rutiner>details[style]{padding:6px 0!important}#idag-kort>.kort.rutiner>details[style]+details[style]{border-top:1px solid var(--kant2)!important}
+/* v1.55.0 (Thor 20.12.2026): ukelista — det som gjenstår øverst, resten under, med ikon for målet */
+.maal-i{--mc:var(--gro);--mb:var(--grobg);flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--mb);color:var(--mc)}.maal-i svg{width:23px;height:23px}
+.maal-bev{--mc:#1d5fa8;--mb:#e6effa}.maal-kje{--mc:var(--lil);--mb:var(--lilbg)}.maal-kon{--mc:var(--ora);--mb:var(--orabg)}.maal-syk{--mc:var(--mut);--mb:var(--kant2)}
+@media (prefers-color-scheme:dark){.maal-bev{--mc:#9cc5f3;--mb:#1d2d40}}
+.plan .maal-i{width:46px;height:46px;border-radius:14px}.plan .maal-i svg{width:27px;height:27px}
+.mt{font-weight:700;color:var(--mc,var(--gro))}.mt.bev{color:#1d5fa8}.mt.kje{color:var(--lil)}.mt.kon{color:var(--ora)}@media (prefers-color-scheme:dark){.mt.bev{color:#9cc5f3}}
+.hstart{display:flex;gap:8px;margin-top:8px}.hstart .knapp{flex:1;width:auto}.hstart .knapp.lit{flex:0 0 auto;flex-direction:column;gap:0;line-height:1.15;min-width:72px;padding:4px 12px}.hstart .knapp small{font-weight:500;font-size:.8125rem;color:var(--mut)}
+.ukel{padding:0}.ukel .uh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 2px}.ukel .uh b{font:700 1.125rem/1.3 var(--serif)}.ukel .uh .ant{font-weight:700;color:var(--ag)}
+.ukel .uh.to{margin-top:10px;padding-top:10px;border-top:1px solid var(--kant)}
+.ur{border-top:1px solid var(--kant2)}.uh+.ur{border-top:0}
+.ur>summary,.ur.turr{list-style:none;display:flex;align-items:center;gap:11px;min-height:54px;padding:6px 0;cursor:pointer}.ur.turr{cursor:default}.ur>summary::-webkit-details-marker{display:none}
+.ur .ut{flex:1;min-width:0;line-height:1.3}.ur .ut b{display:block;font-size:1rem;font-weight:700}.ur .ut span{font-size:.875rem;color:var(--mut)}
+#idag-kort .ur .knapp.lit{flex:none;width:auto;min-height:42px;padding:8px 14px}.ur.gjort .maal-i{background:var(--ag);color:#fff}
+.ur .ui{padding:0 0 10px 51px;font-size:.9375rem;line-height:1.45;color:var(--tx2)}.ur .ui ol{margin:0 0 8px;padding-left:18px}.ur .ui p{margin:0 0 6px}
+.ur.turr input{width:50px;max-width:50px;min-height:42px;padding:4px;font-size:1rem}.ur.turr{gap:7px}.ur.turr .ut{margin-left:4px}#idag-kort .ur.turr .knapp.lit{padding:8px 11px}
+.ur .ut .mt{color:var(--gro)}.ur .ut .mt.bev{color:#1d5fa8}.ur .ut .mt.kje{color:var(--lil)}.ur .ut .mt.kon{color:var(--ora)}@media (prefers-color-scheme:dark){.ur .ut .mt.bev{color:#9cc5f3}}
 
 /* iPad og PC: to kolonner */
 .kol{display:contents}
@@ -579,7 +595,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.54.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.55.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -661,7 +677,7 @@ function ukeskontekst(){
 }
 function ukeModus(k){return ukeInfo(k).modus||'normal'}
 function sykKnapp(erSyk){return '<div class="rad" style="margin-top:14px"><button class="knapp sek lit" id="syk-bytt">'+(erSyk?'Jeg er frisk igjen — tilbake til vanlig uke':'🤒 Jeg er syk denne uka')+'</button></div>'}
-function koblSyk(){var b=$('syk-bytt');if(!b)return;b.onclick=function(){var k=ukeKey(new Date());var o=ukeInfo(k);o.modus=ukeModus(k)==='syk'?'normal':'syk';o.uke=k;lagre('uke/'+k,o);tegnIdag();tegnUka();if(typeof tegnFrem==='function')tegnFrem()}}
+function koblSyk(){var b=$('syk-bytt');if(!b)return;b.onclick=function(){var k=ukeKey(new Date());var o=ukeInfo(k);if(ukeModus(k)==='syk'){o.modus=o.modusFoer&&o.modusFoer!=='syk'?o.modusFoer:'normal';o.modusFoer=null}else{o.modusFoer=ukeModus(k);o.modus='syk'}window.scrollTo(0,0);o.uke=k;lagre('uke/'+k,o);tegnIdag();tegnUka();if(typeof tegnFrem==='function')tegnFrem()}}
 /* v1.28 (Thor 4.11.2026): prosjektuker — korte A og B i uker med mye prosjektarbeid. Maks 4 per kalenderår; når kvoten er brukt, forsvinner knappen til 1. januar. Teller uker merket «prosjekt» i S.uke. */
 function prosjektMaks(){return (PROG.prosjektuker&&PROG.prosjektuker.maks_per_aar)||4}
 function prosjektBrukt(aar){return Object.keys(S.uke||{}).filter(function(k){return k.slice(0,4)===String(aar)&&S.uke[k]&&S.uke[k].modus==='prosjekt'}).length}
@@ -828,6 +844,56 @@ function turRad(gj,type){var t=gj.filter(function(o){return o.type==='T'||o.type
   h+='<div class="rad tur"><input class="tall" id="tur-min" type="text" inputmode="numeric" placeholder="60" style="max-width:72px"><span class="lit">min</span><button class="knapp lit'+(t.length?' sek':'')+'" data-tur="'+type+'" data-oscar="0">'+(t.length?'+ tur':'Tur')+'</button><button class="knapp sek lit" data-tur="'+type+'" data-oscar="1">'+(t.length?'+ Oscar':'Med Oscar')+'</button></div>';
   return h}
 function gjortDag(iso){return okterSortert().filter(function(o){return o.dato===iso})}
+/* v1.55.0 (Thor 20.12.2026): hver økt har ett mål med eget ikon, likt for Thor og Anniken */
+var MAAL={sty:['Styrke','','<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>'],bev:['Bevegelighet','bev','<circle cx="16.4" cy="6.8" r="1.9"/><path d="M7.500 21.500l3.300-7.300 3.700 7.300M10.800 14.200c-.3-2.700.6-4.600 2.700-6M13.300 8.300C11.800 4.700 14.500 1.900 20 3.300M11 10.800l-3.700 1.400 2.700 2.400"/>'],kje:['Kjerne','kje','<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".6"/>'],kon:['Kondisjon','kon','<circle cx="13.5" cy="4.3" r="1.9"/><path d="m8 21 3-5.5L9.5 12l1-4.5 3 1L16 12l3 1M13 13l2 3.5L16 21M10.500 7.500 7 9.500 6 13"/>'],syk:['','syk','<path d="M14 14.800V5a2 2 0 0 0-4 0v9.800a4 4 0 1 0 4 0zM12 9v7"/>']};
+var OKTMAAL={A:'sty',B:'sty',H:'sty',K:'sty',M:'bev',Q:'kje',T:'kon',S:'kon',G:'kon',F:'kon'};
+function maalIkon(m){var x=MAAL[m];return '<span class="maal-i maal-'+(x[1]||'sty')+'" role="img" aria-label="'+x[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg></span>'}
+function maalTekst(t){var x=MAAL[OKTMAAL[t]||'sty'];return '<span class="mt '+x[1]+'">'+x[0]+'</span>'}
+var OKTGIR={M:'Hofter, rygg og ankler',Q:'Mage og korsrygg'};
+function ukeListe(bok,modus,hjem,gj){
+  var k=ukeKey(new Date()),ok=okterSortert().filter(function(o){return o.uke===k});function ant(t){return ok.filter(function(o){return o.type===t}).length}
+  var O=PP().okter,syk=modus==='syk',kort=modus==='prosjekt',fast=modus==='normal';
+  var gym=ant('A')+ant('B')+ant('H'),gm=syk?0:gymMaalUke(modus),tur=ant('T')+ant('S'),tm=syk?0:(kort||modus==='minimum')?1:2;
+  var pl=(PP().ukeplan||[['M'],['M']]).filter(function(x){return x[0]==='M'}).length,mm=fast&&O.M?pl:0,qm=fast&&O.Q?[].concat(O.Q.dager||[]).length:0;
+  var rest=Math.max(0,gm-gym),nb=nesteGymBokstav(),rekke=hjem?['H']:[nb,nb==='A'?'B':'A'],gjen=[],kan=[];
+  /* dagens økt står i kortet over; er den ikke gjort, teller den som én av dem som gjenstår */
+  var heroStyrke=(bok==='A'||bok==='B'||bok==='H')&&!gj.some(function(o){return o.type===bok});
+  if(heroStyrke)rest=Math.max(0,rest-1);
+  var vil=rekke.filter(function(t){return hjem||!(heroStyrke&&t===bok)}).slice(0,hjem?(rest?1:0):rest);
+  ['A','B','H'].forEach(function(t){if(!O[t]||(heroStyrke&&t===bok&&!(hjem&&rest)))return;(vil.indexOf(t)>=0?gjen:kan).push(t)});
+  gjen.sort(function(a,c){return vil.indexOf(a)-vil.indexOf(c)});
+  if(O.M&&!(bok==='M'&&!gj.some(function(o){return o.type==='M'})))(ant('M')<mm?gjen:kan).push('M');
+  if(O.Q)(ant('Q')<qm?gjen:kan).push('Q');
+  var heroTur=bok==='T'||bok==='S';if(!heroTur||gj.some(function(o){return o.type==='T'||o.type==='S'})&&false)(tur<tm?gjen:kan).push('TUR');
+  function status(n,m){return m?(n>=m?'✓ '+n+' av '+m:n+' av '+m):n?(n>1?'✓ '+n+' ganger':'✓ tatt'):''}
+  function rad(t){
+    if(t==='TUR')return '<div class="ur turr">'+maalIkon('kon')+'<div class="ut"><b>Tur</b><span>'+(status(tur,tm)||'Kondisjon')+'</span></div><input class="tall" id="tur-min" type="text" inputmode="numeric" placeholder="60" aria-label="Minutter"><button class="knapp lit" data-tur="T" data-oscar="0">Tur</button><button class="knapp sek lit" data-tur="T" data-oscar="1">Oscar</button></div>';
+    var o=O[t],st=t==='M'?status(ant('M'),mm):t==='Q'?status(ant('Q'),qm):ant(t)?(ant(t)>1?'✓ '+ant(t)+' ganger':'✓ tatt'):hjem&&t==='H'&&heroStyrke?'én til':'',idag=gj.some(function(x){return x.type===t});
+    var navn=t==='H'?'Hjemmeøkt':t==='A'||t==='B'?o.navn.replace(/\s*—\s*/,' · '):o.navn,tid0=navn.length>27&&(navn=navn.split(',')[0]),tid=erStyrke(t)?estMin(o,kort&&t!=='H'):t==='M'?10:6;
+    var inn=erStyrke(t)?'<p>'+o.ovelser.map(function(v){return esc(v.navn)}).join(' · ')+'</p>':'<ol>'+o.steg.map(function(x){return '<li>'+esc(x[0])+' — '+esc(x[1])+'</li>'}).join('')+'</ol>'+(t==='M'&&o.tillegg?'<p>Tillegg hvis du vil: '+o.tillegg.map(function(x){return esc(x[0])}).join(' · ')+'</p>':'')+'<button class="knapp sek lit" id="gjort-'+(t==='M'?'m-ekstra':'q')+'">'+(idag?'Gjort ✓':'Marker som gjort')+'</button>';
+    var kn=erStyrke(t)?'data-fristart="'+t+'"':t==='M'?'data-mstart="1"':'data-qstart="1"',mt=MAAL[OKTMAAL[t]];
+    return '<details class="ur'+(idag?' gjort':'')+'"><summary>'+maalIkon(OKTMAAL[t])+'<div class="ut"><b>'+esc(navn)+'</b><span>'+maalTekst(t)+' · '+tid+' min'+(st?' · '+st:'')+'</span></div><button class="knapp lit'+(gjen.indexOf(t)>=0?'':' sek')+'" '+kn+' aria-label="Start '+esc(navn)+'">Start</button></summary><div class="ui">'+(OKTGIR[t]?'<p><b>'+mt[0]+':</b> '+OKTGIR[t].toLowerCase()+'</p>':'')+inn+'</div></details>'}
+  var maal=gm+tm+mm+qm,gjort=Math.min(gym,gm)+Math.min(tur,tm)+Math.min(ant('M'),mm)+Math.min(ant('Q'),qm),t2=syk?'':nesteTest();
+  return '<div class="ta-igjen ukel">'+(syk?'':'<div class="uh"><b>'+(gjen.length?'Gjenstår denne uka':gjort>=maal?'Uka er i mål':'Denne uka')+'</b><span class="ant">'+gjort+' av '+maal+'</span></div>'+gjen.map(rad).join(''))+(kan.length?'<div class="uh'+(syk||!gjen.length&&false?'':' to')+'"><b>Kan også tas</b></div>'+kan.map(rad).join(''):'')+(t2?'<p class="lit" style="margin:8px 0 0">'+esc(t2)+'</p>':'')+'</div>'}
+
+function koblIdag(){
+  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort button[data-fristart]'),function(x){x.onclick=function(e){e.preventDefault();var t=x.getAttribute('data-fristart');startOkt(t,t!=='H'&&erProsjekt())}});
+  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort button[data-angre]'),function(b){b.onclick=function(){var id=b.getAttribute('data-angre');if(ANGRE!==id){ANGRE=id;tegnIdag();return}ANGRE=null;slettOkt(id);tegnIdag();tegnUka();tegnFrem()}});
+  var bn=$('start-neste');if(bn)bn.onclick=function(){startOkt(bn.getAttribute('data-t'),erProsjekt())};
+  var ba=$('start-annen');if(ba)ba.onclick=function(){startOkt(ba.getAttribute('data-t'),erProsjekt())};
+  var b=$('start-okt');if(b)b.onclick=function(){startOkt(b.getAttribute('data-t'),false)};
+  var bk=$('start-kort');if(bk)bk.onclick=function(){startOkt(bk.getAttribute('data-t'),true)};
+  var bh=$('start-hjemme');if(bh)bh.onclick=function(){startOkt('H',false)};
+  var br=$('start-reserve');if(br)br.onclick=function(){startOkt('H',false)};
+  var mi=$('in-middag');if(mi)mi.onchange=function(){if(this.value)settMiddag(this.value)};
+  var mn=$('middag-naa');if(mn)mn.onclick=function(){settMiddag(naaHHMM())};
+  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort button[data-tur]'),function(tb){tb.onclick=function(){var mi=tall(($('tur-min')||{}).value)||60;var ob=tb.getAttribute('data-oscar')==='1';var o={id:nyId(),person:PERSON,dato:idag(),uke:ukeKey(new Date()),type:tb.getAttribute('data-tur'),min:mi};if(ob){o.oscar=true;o.kommentar='Med Oscar'}lagre('okter/'+o.id,o);tegnIdag();tegnUka()}});
+  var g=$('gjort-enkel');if(g)g.onclick=function(){var t=g.getAttribute('data-t');if(!gjortDag(idag()).some(function(o){return o.type===t}))loggEnkel(t,null);tegnIdag();tegnUka()};
+  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort [data-mstart]'),function(x){x.onclick=function(e){e.preventDefault();mgStart()}});
+  var gm=$('gjort-m-ekstra');if(gm)gm.onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type==='M'}))loggEnkel('M',null);tegnIdag();tegnUka()};
+  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort [data-qstart]'),function(x){x.onclick=function(e){e.preventDefault();mgStart('Q')}});
+  var gq=$('gjort-q');if(gq)gq.onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type==='Q'}))loggEnkel('Q',null);tegnIdag();tegnUka()};
+}
 function tegnIdag(){
   var p=PROG.personer[PERSON];
   $('anniken-melding').innerHTML=p.har_program?'':'<div class="kort"><h2>Hei '+esc(p.navn)+'</h2><p class="lead" style="margin:0">'+esc(p.melding)+'</p></div>';
@@ -844,82 +910,24 @@ function tegnIdag(){
   var erGjort=gj.some(function(o){return o.type===bok});
   var modus=ukeModus(ukeKey(d)),ps=pauseStatus();
   /* v1.33.0 (Thor 14.11.2026): syk-knappen ligger på I dag, og 10-minutteren står som bonus når uka er syk */
-  if(modus==='syk'){h+='<div class="plan"><div class="bokstav" style="background:#9ca3af">–</div><div><b>Syk</b><div class="lit">Uka teller ikke. Ingenting å ta igjen.</div></div></div><p class="lit" style="margin:8px 0 0">'+esc(PROG.ukemodus.syk)+'</p>';
-    if(PP().okter.M){var mo2=PP().okter.M,mG2=gj.some(function(o){return o.type==='M'});
-      h+='<details'+(mG2?'':' open')+' style="margin:14px 0 4px;border-top:1px dashed var(--kant);padding-top:12px"><summary style="cursor:pointer"><b>'+esc(mo2.navn)+'</b> <span class="lit">— bonus når du er syk: bare hvis det kjennes godt, teller ikke'+(mG2?' · ✓ gjort i dag':'')+'</span></summary>'+
-        '<ol class="steg" style="margin:10px 0">'+mo2.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol>'+
-        '<div class="rad">'+(mo2.guide?'<button class="knapp" data-mstart="1">▶ Start 10-minutteren</button>':'')+'<button class="knapp sek lit" id="gjort-m-ekstra">'+(mG2?'Gjort ✓':'10-minutteren gjort')+'</button></div></details>'}
-    h+=sykKnapp(true);
-    $('idag-kort').innerHTML='<h2>'+dagTittel+'</h2>'+h;$('raad-kort').hidden=true;
-    Array.prototype.forEach.call(document.querySelectorAll('#idag-kort [data-mstart]'),function(x){x.onclick=function(){mgStart()}});
-    var gm2=$('gjort-m-ekstra');if(gm2)gm2.onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type==='M'}))loggEnkel('M',null);tegnIdag();tegnUka()};
-    koblSyk();tegnUkeKort();tegnSeier();tegnFem();return}
-  h+='<div class="plan"><div class="bokstav" style="background:'+okt.farge+'">'+bok+'</div><div><b>'+esc(okt.navn)+'</b><div class="lit">'+esc(okt.dag)+(okt.ovelser?' · ca. '+estMin(okt,false)+' min med pauser':(okt.varighet?' · '+esc(okt.varighet):''))+'</div></div></div>'+byttet;
+  if(modus==='syk'){h+='<div class="plan">'+maalIkon('syk')+'<div><b>Syk denne uka</b><div class="lit">Uka teller ikke. Ingenting å ta igjen.</div></div></div><button class="knapp" id="syk-bytt">Frisk igjen</button>'+ukeListe('',modus,hjemmePeriode(d),gj);
+    $('idag-kort').innerHTML='<h2>'+dagTittel+'</h2>'+h;$('raad-kort').hidden=true;$('uka-kort').hidden=true;koblIdag();koblSyk();tegnUkeKort();tegnSeier();tegnFem();return}
+  h+='<div class="plan">'+maalIkon(OKTMAAL[bok])+'<div><b>'+esc(bok==='H'?'Hjemmeøkt':okt.navn)+'</b><div class="lit">'+(bok==='F'?'':maalTekst(bok)+' · ')+(okt.ovelser?estMin(okt,false)+' min':bok==='M'?'10 min':esc(okt.varighet||'ingen plan i dag'))+'</div></div></div>'+byttet;
   if(erGjort)h+='<div class="ok">Gjort i dag.</div>';
   if(erStyrke(bok)){var lett=ps.nivaa>0||modus==='minimum'||modus==='prosjekt';
     if(ps.nivaa===2)h+='<div class="varsel">'+esc(PROG.tilbakefall.tre_uker)+'</div>';else if(ps.nivaa===1)h+='<div class="varsel">'+esc(PROG.tilbakefall.to)+'</div>';if(modus==='minimum')h+='<div class="varsel">Minimumsuke: én kort økt og én tur teller som gjort.</div>';if(modus==='prosjekt')h+='<div class="varsel">Prosjektuke: kort A og kort B — ett arbeidssett per hovedløft — og én tur. Det holder styrken; prosjektet får resten.</div>';
     if(!erGjort&&bok!=='H'&&(d.getHours()>=15||dagInfo(iso).middag))h+=middagBoks();
-    h+='<div class="rad" style="margin-top:12px"><button class="knapp'+(lett?' sek':'')+'" id="start-okt" data-t="'+bok+'">'+(erGjort?'Start '+(bok==='H'?'hjemmeøkta':bok)+' en gang til':bok==='H'?'Start hjemmeøkta':'Start økt '+bok+(lett?' — full':''))+' · ~'+estMin(PP().okter[bok],false)+' min</button></div>';
-    if(bok==='A'||bok==='B'){var altB=bok==='A'?'B':'A';var PKa=modus==='prosjekt';h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-annen" data-t="'+altB+'">'+(erGjort?'Start '+(PKa?'kort ':'')+'økt '+altB:'Heller '+(PKa?'kort ':'')+'økt '+altB)+' · ~'+estMin(PP().okter[altB],PKa)+' min</button></div>'}
-    h+='<div class="rad" style="margin-top:8px"><button class="knapp'+(lett?'':' sek lit')+'" id="start-kort" data-t="'+bok+'">'+(lett?'Kort økt '+bok:'Kort')+' · ~'+estMin(PP().okter[bok],true)+' min</button></div>';
-    if(bok!=='H'&&PP().okter.H&&!erGjort)h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-hjemme">Hjemme · ~'+estMin(PP().okter.H,false)+' min</button></div>';
+    h+='<div class="hstart"><button class="knapp'+(lett?' sek':'')+'" id="start-okt" data-t="'+bok+'">'+(erGjort?'En gang til':bok==='H'?'Start hjemmeøkta':'Start økt '+bok)+'</button><button class="knapp lit'+(lett?'':' sek')+'" id="start-kort" data-t="'+bok+'">Kort<small>'+estMin(PP().okter[bok],true)+' min</small></button></div>';
     var m=new Date();if(PP().regler.maanedlig_tungt_sett&&bok==='A'&&m.getDate()<=7&&m.getDay()===1&&!lett)h+='<div class="varsel">Første mandag i måneden: '+esc(PROG.thor.regler.maanedlig_tungt_sett)+'</div>'}
   else if(bok==='M'){h+='<details class="stegliste"><summary>Se stegene ('+okt.steg.length+')</summary><ol class="steg" style="margin:8px 0">'+okt.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol><p class="lit">+ tillegget (valgfritt): '+okt.tillegg.map(function(s){return esc(s[0])+' '+esc(s[1])}).join(' · ')+'</p></details><div class="rad">'+(okt.guide?'<button class="knapp" data-mstart="1">▶ Start 10-minutteren</button>':'')+'<button class="knapp'+(okt.guide?' sek lit':'')+'" id="gjort-enkel" data-t="M">'+(erGjort?'Gjort ✓':'10-minutteren gjort')+'</button></div>'}
   else if(bok==='T'||bok==='S'){h+=turRad(gj,bok)+(okt.tekst&&okt.tekst.length>120?'<details class="mer"><summary>Om turen</summary><p class="lit">'+esc(okt.tekst)+'</p></details>':'')}
   else{h+='<p class="lit" style="margin:8px 0">'+esc(okt.tekst)+'</p>'}
-  /* v1.24.1 (Thor 31.10.2026): 10-minutteren (het 8-minutteren) kan åpnes og logges hvilken dag som helst — ikke bare tir/fre. */
-  if(bok!=='M'&&PP().okter.M){var mo=PP().okter.M /* v1.37.0: også Anniken */,mG=gj.some(function(o){return o.type==='M'});
-    var mDag=[].concat(mo.dager||[]).indexOf(DAGKEY[(d.getDay()||7)-1])>-1;
-    h+='<details style="margin:14px 0 4px;border-top:1px dashed var(--kant);padding-top:12px"><summary style="cursor:pointer"><b>'+esc(mo.navn)+'</b> <span class="lit">'+(mG?'✓ Gjort i dag':(mDag?'På planen i dag':'Når du vil')+' · 10 min')+'</span></summary>'+
-      '<ol class="steg" style="margin:10px 0">'+mo.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol>'+
-      (mo.tillegg?'<p class="lit">+ tillegget (valgfritt): '+mo.tillegg.map(function(s){return esc(s[0])+' '+esc(s[1])}).join(' · ')+'</p>':'')+
-      '<div class="rad">'+(mo.guide?'<button class="knapp" data-mstart="1">▶ Start 10-minutteren</button>':'')+'<button class="knapp sek lit" id="gjort-m-ekstra">'+(mG?'Gjort ✓':'10-minutteren gjort')+'</button></div></details>'}
-  /* v1.45.0 (Thor 8.12.2026, manuellterapeuten): Kjernen hver kveld, ca. 5–6 min — egen guidet økt (type Q) */
-  if(PP().okter.Q){var qo=PP().okter.Q,qG=gj.some(function(o){return o.type==='Q'}),qDag=[].concat(qo.dager||[]).indexOf(DAGKEY[(d.getDay()||7)-1])>-1;
-    h+='<details style="margin:14px 0 4px;border-top:1px dashed var(--kant);padding-top:12px"><summary style="cursor:pointer"><b style="color:'+qo.farge+'">'+esc(qo.navn)+'</b> <span class="lit">'+(qG?'✓ Gjort i dag':(qDag?'På planen i dag':'Når du vil')+' · 6 min')+'</span></summary>'+
-      '<p class="lit" style="margin:8px 0">'+esc(qo.tekst)+'</p><ol class="steg" style="margin:10px 0">'+qo.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol>'+
-      '<div class="rad"><button class="knapp" data-qstart="1">▶ Start Kjernen</button><button class="knapp sek lit" id="gjort-q">'+(qG?'Gjort ✓':'Kjernen gjort')+'</button></div></details>'}
-  if(hjem&&bok!=='H'&&gymDenneUka()<gymMaalUke(modus)){h+='<div class="ta-igjen"><b>Hjemmeøkt</b><div class="lit">'+gymDenneUka()+' av '+gymMaalUke(modus)+' styrkeøkter denne uka</div><div class="rad" style="margin-top:8px"><button class="knapp sek" id="start-reserve">Start hjemmeøkta · ~'+estMin(PP().okter.H,false)+' min</button></div></div>'}
-  if(!hjem&&bok!=='A'&&bok!=='B'&&gymDenneUka()<gymMaalUke(modus)&&!gj.some(function(o){return o.type==='A'||o.type==='B'||o.type==='H'})){
-    /* v1.16–1.17 (Thor 17.10.2026): reserveøkta hjemme — overskudd, ikke krav. Tilgjengelig dagene i visDag (tor–søn); på utenGym-dager (søndag) står den alene under turen. */
-    var hr=PP().okter.H,dk=DAGKEY[(d.getDay()||7)-1],resDag=!!(hr&&hr.visDag&&[].concat(hr.visDag).indexOf(dk)>-1),resAlene=resDag&&[].concat(hr.utenGym||[]).indexOf(dk)>-1;
-    var turForan=(bok==='T'||bok==='S')?'<li><b>'+esc(okt.navn)+' går foran.</b> Har du bare overskudd til én ting, ta turen.</li>':'';
-    if(resAlene){
-      h+='<div class="ta-igjen" style="border-bottom:0;border-top:1px dashed var(--kant);padding:14px 0 0;margin:14px 0 4px"><b>Hjemmeøkt</b><div class="lit">Uka mangler en styrkeøkt. Bare hvis du har lyst.</div>';
-            h+='<div class="rad" style="margin-top:10px"><button class="knapp sek" id="start-reserve">Start hjemmeøkta · ~'+estMin(hr,false)+' min</button></div></div>'}
-    else{
-    var nb=nesteGymBokstav(),ab=nb==='A'?'B':'A';var h0=h;h='';
-    h+='<div class="ta-igjen"><b>Styrkeøkt gjenstår</b><div class="lit">'+gymDenneUka()+' av '+gymMaalUke(modus)+' denne uka</div>';
-    if(ps.nivaa===2)h+='<div class="varsel">'+esc(PROG.tilbakefall.tre_uker)+'</div>';else if(ps.nivaa===1)h+='<div class="varsel">'+esc(PROG.tilbakefall.to)+'</div>';
-    var PKn=modus==='prosjekt';h+='<div class="rad" style="margin-top:10px"><button class="knapp" id="start-neste" data-t="'+nb+'">'+(PKn?'Kort økt ':'Start økt ')+nb+' · '+esc(PP().okter[nb].navn.replace(/^[A-ZÆØÅ]\s*—\s*/,''))+' · ~'+estMin(PP().okter[nb],PKn)+' min</button></div>';
-    h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-annen" data-t="'+ab+'">Eller '+(PKn?'kort ':'')+'økt '+ab+' · ~'+estMin(PP().okter[ab],PKn)+' min</button></div>';
-    if(resDag){h+='<div class="rad" style="margin-top:8px"><button class="knapp sek lit" id="start-reserve">Hjemmeøkt · ~'+estMin(hr,false)+' min</button></div>';
-      }
-    h+='</div>'+h0}}
-  if(bok!=='T'&&bok!=='S'&&planForDag(d)!=='T'&&planForDag(d)!=='S')h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Tur</b>'+turRad(gj,'T')+'</div>';
-  /* v1.25: A og B kan alltid startes — også på hviledager, turdager og etter at dagens økt er gjort */
-  if(bok!=='A'&&bok!=='B'&&modus!=='syk'&&PP().okter.A&&PP().okter.B){var fl=(h.indexOf('id="start-neste"')<0&&h.indexOf('id="start-annen"')<0)?['A','B']:[];if(PP().okter.H&&bok!=='H'&&h.indexOf('id="start-hjemme"')<0&&h.indexOf('id="start-reserve"')<0)fl.push('H');
-    if(fl.length)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Andre økter</b><div class="rad like" style="margin-top:8px">'+fl.map(function(t){var pk=modus==='prosjekt'&&t!=='H';return '<button class="knapp sek lit" data-fristart="'+t+'">'+(t==='H'?'Hjemme':(pk?'Kort ':'Økt ')+t)+'<small>'+estMin(PP().okter[t],pk)+' min</small></button>'}).join('')+'</div></div>'}
+  if(ps.nivaa&&!erStyrke(bok))h+='<div class="varsel">'+esc(ps.nivaa===2?PROG.tilbakefall.tre_uker:PROG.tilbakefall.to)+'</div>';
+  h+=ukeListe(bok,modus,hjem,gj);
   var gjIdag=gjortDag(idag()).filter(function(o){return o.type!=='T'&&o.type!=='S'});
   if(gjIdag.length)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--kant)"><b>Trykket feil?</b><div class="rad" style="margin-top:6px">'+gjIdag.map(function(o){var nv=(PP().okter[o.type]&&PP().okter[o.type].navn)||o.type;return '<button class="knapp sek lit" data-angre="'+o.id+'">'+(ANGRE===o.id?'Trykk igjen for å slette':'Angre: '+esc(nv)+(o.kort?' (kort)':''))+'</button>'}).join('')+'</div></div>';
   h+=sykKnapp(false);
-  $('idag-kort').innerHTML='<h2>'+dagTittel+'</h2>'+h;koblSyk();
-  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort button[data-fristart]'),function(x){x.onclick=function(){var t=x.getAttribute('data-fristart');startOkt(t,t!=='H'&&erProsjekt())}});
-  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort button[data-angre]'),function(b){b.onclick=function(){var id=b.getAttribute('data-angre');if(ANGRE!==id){ANGRE=id;tegnIdag();return}ANGRE=null;slettOkt(id);tegnIdag();tegnUka();tegnFrem()}});
-  var bn=$('start-neste');if(bn)bn.onclick=function(){startOkt(bn.getAttribute('data-t'),erProsjekt())};
-  var ba=$('start-annen');if(ba)ba.onclick=function(){startOkt(ba.getAttribute('data-t'),erProsjekt())};
-  var b=$('start-okt');if(b)b.onclick=function(){startOkt(b.getAttribute('data-t'),false)};
-  var bk=$('start-kort');if(bk)bk.onclick=function(){startOkt(bk.getAttribute('data-t'),true)};
-  var bh=$('start-hjemme');if(bh)bh.onclick=function(){startOkt('H',false)};
-  var br=$('start-reserve');if(br)br.onclick=function(){startOkt('H',false)};
-  var mi=$('in-middag');if(mi)mi.onchange=function(){if(this.value)settMiddag(this.value)};
-  var mn=$('middag-naa');if(mn)mn.onclick=function(){settMiddag(naaHHMM())};
-  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort button[data-tur]'),function(tb){tb.onclick=function(){var mi=tall(($('tur-min')||{}).value)||60;var ob=tb.getAttribute('data-oscar')==='1';var o={id:nyId(),person:PERSON,dato:idag(),uke:ukeKey(new Date()),type:tb.getAttribute('data-tur'),min:mi};if(ob){o.oscar=true;o.kommentar='Med Oscar'}lagre('okter/'+o.id,o);tegnIdag();tegnUka()}});
-  var g=$('gjort-enkel');if(g)g.onclick=function(){var t=g.getAttribute('data-t');if(!gjortDag(idag()).some(function(o){return o.type===t}))loggEnkel(t,null);tegnIdag();tegnUka()};
-  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort [data-mstart]'),function(x){x.onclick=function(){mgStart()}});
-  var gm=$('gjort-m-ekstra');if(gm)gm.onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type==='M'}))loggEnkel('M',null);tegnIdag();tegnUka()};
-  Array.prototype.forEach.call(document.querySelectorAll('#idag-kort [data-qstart]'),function(x){x.onclick=function(){mgStart('Q')}});
-  var gq=$('gjort-q');if(gq)gq.onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type==='Q'}))loggEnkel('Q',null);tegnIdag();tegnUka()};
+  $('idag-kort').innerHTML='<h2>'+dagTittel+'</h2>'+h;$('uka-kort').hidden=true;koblSyk();koblIdag();
   /* råd */
   var ctx=ukeskontekst(),rs=ryggsjekk();var r='';
   if(rs.stopp)r+='<div class="rodt">'+esc(rs.tekst)+'</div>';else if(rs.hold)r+='<div class="varsel">'+esc(rs.tekst)+'</div>';
@@ -1738,7 +1746,7 @@ function toppTittel(){var v=document.querySelector('.view.on'),id=v?v.id.slice(2
       if(egen&&n.tagName==='DETAILS'){c.classList.add('rutiner');knapp(n)}});
     Array.prototype.slice.call(k.children).forEach(function(c){if(!c.textContent.trim()||(c.children.length===1&&c.firstElementChild.tagName==='H2'))c.remove();else if(!c.querySelector('b,h2,input,details')&&c.querySelectorAll('button').length===1)c.classList.add('lett')});
     Array.prototype.forEach.call(k.querySelectorAll('summary>.lit'),function(x){var t=x.firstChild;if(t&&t.nodeType===3)t.nodeValue=t.nodeValue.replace(/^—\s*/,'').replace(/^./,function(q){return q.toUpperCase()})})}}catch(e){}
-    (function(){var B=['start-annen','start-kort','start-hjemme'].map(function(i){return $(i)}).filter(function(x){return x&&k.contains(x)&&x.classList.contains('sek')&&!x.closest('.ta-igjen')&&!x.closest('.like')});if(!B.length)return;
+    (function(){var B=[].map(function(i){return $(i)}).filter(function(x){return x&&k.contains(x)&&x.classList.contains('sek')&&!x.closest('.ta-igjen')&&!x.closest('.like')});if(!B.length)return;
       var g=document.createElement('div');g.className='rad like';B[0].parentNode.before(g);B.forEach(function(x){var r=x.parentNode,t=x.textContent.split(' · ');x.textContent=t[0];if(t[1]){var m=document.createElement('small');m.textContent=t[1].replace('~','');x.appendChild(m)}g.appendChild(x);if(!r.children.length)r.remove()})})();
     toppTittel();o.observe(k,{childList:true})}
   del();
