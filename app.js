@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.117.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.118.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1965,7 +1965,9 @@ function tegnIdag(){ try{pkKort()}catch(e){}
     var fl=(fv.linjer||[]).map(function(l){if(!l)return '';var tx=esc(l.x||'');if(l.l)tx='<a href="'+esc(l.l)+'" target="_blank" rel="noopener">'+tx+' ↗</a>';
       return '<li class="'+(l.hard?'hard':'')+'">'+(l.t?'<span class="t">'+(l.hard?'⏰ ':'')+esc(l.t)+'</span> ':'')+tx+'</li>'}).join('');
     var fb2=fv.lenke?'<a href="'+esc(fv.lenke)+'" target="_blank" rel="noopener">Hele planen ↗</a> · ':'';
-    html='<div class="frav"><h3>'+esc(fv.navn||'Borte')+'</h3>'+(fl?'<ul>'+fl+'</ul>':'<p class="tom">Ingen plan lagt inn — bare fri.</p>')+'<div class="fravfot">'+fb2+'Husoppgavene dine er satt på pause i dag. <button type="button" class="edit" id="frav-av">Ikke borte likevel</button>'+(fv.kilde==='manuell'?' <button type="button" class="edit" id="frav-av-alle">Hjemme igjen — ta bort resten</button>':'')+'</div></div>'+html;
+    var fls=(fv.linjer||[]).filter(Boolean), kl=('0'+NAA.getHours()).slice(-2)+':'+('0'+NAA.getMinutes()).slice(-2), nx=FRAM?fls[0]:(fls.filter(function(l){return l.t&&l.t>=kl})[0]||fls.filter(function(l){return !l.t})[0]||fls[fls.length-1]);
+    /* v1.118.0 (Thor 21.12.2026): turkortet er to linjer — navn + det neste som skjer; resten bak ett trykk */
+    html='<details class="frav"><summary><b>'+esc(fv.navn||'Borte')+'</b>'+(nx?' · '+(nx.t?esc(nx.t)+' ':'')+esc(nx.x||''):'')+'<span>'+(fls.length>1?'Hele dagen ('+fls.length+') ›':fls.length?'Mer ›':'Bare fri ›')+'</span></summary>'+(fl?'<ul>'+fl+'</ul>':'<p class="tom">Ingen plan lagt inn — bare fri.</p>')+'<div class="fravfot">'+fb2+'Husoppgavene dine er satt på pause i dag. <button type="button" class="edit" id="frav-av">Ikke borte likevel</button>'+(fv.kilde==='manuell'?' <button type="button" class="edit" id="frav-av-alle">Hjemme igjen — ta bort resten</button>':'')+'</div></details>'+html;
   } else if(!valgt){ var borte=PERS.filter(function(p){return fravFor(NAA,p.id)}); if(borte.length) html='<div class="fravchip">🧳 Borte i dag: '+borte.map(function(p){var f=fravFor(NAA,p.id);return p.dyr+' '+esc(p.navn)+(f.navn?' ('+esc(f.navn)+')':'')}).join(' · ')+'</div>'+html; }
   if(!html) html='<p class="tom">Ingen oppgaver '+(FRAM?'denne dagen':'i dag')+' — fri! 🎉</p>';
   else if(!/class="grp/.test(html)) html='<p class="tom">Alt er gjort — fri! 🎉</p>'+html;
