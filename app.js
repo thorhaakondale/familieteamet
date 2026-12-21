@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.118.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.119.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1829,7 +1829,7 @@ function tegnIdag(){ try{pkKort()}catch(e){}
   var pv=valgt?PMAP[valgt]:null;
   var fv=valgt?fravFor(NAA,valgt):null;
   document.getElementById('idag-h').innerHTML=(pv?pv.dyr+' '+esc(pv.navn)+'s dag':'Hele laget 👨‍👩‍👧‍👦')+(fv?' · '+esc(fv.navn||'Borte'):'')+' <span class="small">· '+DAGER[dIdx].toLowerCase()+' '+datoNorsk(NAA)+(erFerie(key)?' · ferieuke':'')+'</span>';
-  var dsub=document.getElementById('dn-sub'); if(dsub) dsub.textContent=(pv?pv.dyr+' '+pv.navn+'s dag':'Hele laget')+' · '+DAGER[dIdx].toLowerCase()+(fv?' · '+(fv.navn||'borte'):'')+(erFerie(key)?' · ferieuke':''); /* v1.71: overskrifta er flyttet inn i dagvelgeren for å spare høyde */
+  var dsub=document.getElementById('dn-sub'); if(dsub) dsub.textContent=DAGER[dIdx].toLowerCase()+(pv?'':' · hele laget')+(erFerie(key)?' · ferieuke':''); /* v1.119.0: kort — personen står i pillen, turen i turkortet */ /* v1.71: overskrifta er flyttet inn i dagvelgeren for å spare høyde */
   if(!KODE){document.getElementById('idag-liste').innerHTML='<p class="small" style="padding:10px 0;line-height:1.5"><b>Denne fanen mangler familiekoden</b>, så den kan ikke se hva som er huket av — listene her ville vært gamle. Åpne Familieteamet fra hjem-skjermen, eller lenka dere fikk med koden i seg.</p>';return} /* v1.21: aldri vis haker uten delt lagring */
   document.getElementById('dagplan').innerHTML=''; /* ingen dagsplan: tavla er ikke en kalender — det viktigste er at det blir gjort i løpet av dagen */
   var slots=planUke(man).filter(function(s){return s.dag===dIdx&&(!valgt||s.person===valgt)});
@@ -1970,7 +1970,7 @@ function tegnIdag(){ try{pkKort()}catch(e){}
     html='<details class="frav"><summary><b>'+esc(fv.navn||'Borte')+'</b>'+(nx?' · '+(nx.t?esc(nx.t)+' ':'')+esc(nx.x||''):'')+'<span>'+(fls.length>1?'Hele dagen ('+fls.length+') ›':fls.length?'Mer ›':'Bare fri ›')+'</span></summary>'+(fl?'<ul>'+fl+'</ul>':'<p class="tom">Ingen plan lagt inn — bare fri.</p>')+'<div class="fravfot">'+fb2+'Husoppgavene dine er satt på pause i dag. <button type="button" class="edit" id="frav-av">Ikke borte likevel</button>'+(fv.kilde==='manuell'?' <button type="button" class="edit" id="frav-av-alle">Hjemme igjen — ta bort resten</button>':'')+'</div></details>'+html;
   } else if(!valgt){ var borte=PERS.filter(function(p){return fravFor(NAA,p.id)}); if(borte.length) html='<div class="fravchip">🧳 Borte i dag: '+borte.map(function(p){var f=fravFor(NAA,p.id);return p.dyr+' '+esc(p.navn)+(f.navn?' ('+esc(f.navn)+')':'')}).join(' · ')+'</div>'+html; }
   if(!html) html='<p class="tom">Ingen oppgaver '+(FRAM?'denne dagen':'i dag')+' — fri! 🎉</p>';
-  else if(!/class="tile(?![^"]*\b(?:done|turtile)\b)/.test(html)) html='<p class="tom">Alt er gjort — fri! 🎉</p>'+html; /* v1.118.1 (Thor 21.12.2026): bare når ingen rute står igjen — før holdt det at ingen gruppe hadde overskrift (Dagen og Morgen har ingen) */
+  /* v1.119.0 (Thor 21.12.2026): «Alt er gjort — fri!» er tatt bort — fremdriftsbarene viser det */
   /* v1.28 (Thor 17.10): «Jeg er borte» — glemt å legge inn i kalenderen? Én knapp, foreslått dato, så er husoppgavene på pause til og med den dagen */
   var merB=document.getElementById('mer-borte'); if(merB) merB.innerHTML='';
   var bbtn=document.getElementById('borte-btn'); if(bbtn) bbtn.hidden=!(valgt&&erVoksen()&&!fv&&!FRAM);
