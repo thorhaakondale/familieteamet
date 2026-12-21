@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.119.3'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.119.4'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1884,7 +1884,7 @@ function tegnIdag(){ try{pkKort()}catch(e){}
      Alt annet uten tidspunkt (vask, etterslep, vedlikehold, huskelapper) står etter lunsj, så det tidlige aldri drukner. Helga er som før. */
   function segFor(o,g){ if(erHelg) return segForG(o,g); if(g==='Kveld') return 'kv'; if(g==='Henger igjen') return 'em';
     var t=(o.minn&&o.minn.tid)||''; if(t) return t<'10:00'?'fm':t<'19:00'?'em':'kv'; return (g==='Morgen'||g==='Trening')?'fm':g==='Fritid'?'kv':'em'; }
-  var turer=turListe().filter(function(t){return t.fra<=ydag&&(t.til||t.fra)>=ydag&&(!valgt||!(t.hvem&&t.hvem.length)||t.hvem.indexOf(valgt)>=0)});
+  var turer=turListe().filter(function(t){return t.fra<=ydag&&(t.til||t.fra)>=ydag&&(t.type==='dag'||(t.til||t.fra)===t.fra)&&/* v1.119.4: turer over flere dager står ikke som rute — Pakking-blokka og turkortet dekker dem */(!valgt||!(t.hvem&&t.hvem.length)||t.hvem.indexOf(valgt)>=0)});
   /* v1.70.1 (Thor 7.11): turen er en vanlig rute i samme størrelse som de andre — trykk åpner turen (plan, pakkeliste) i Pakkelistene */
   var turK=turer.map(function(t){var L=PAKKL[t.type]||{}, med=((t.info||[]).filter(function(i){return i&&i.v&&/^med$/i.test(i.k||'')})[0]||{}).v||'';
     return '<div class="tile turtile" style="--pc:var(--accent)"><button class="tmain" type="button" data-tur="'+esc(t.id)+'" data-tt="'+esc(t.type||'')+'"><span class="ik">'+(t.ikon||L.ikon||'\uD83E\uDDF3')+'</span><span class="tx"><span class="nm">'+esc(t.navn)+'</span><span class="mt">'+esc(med?'Med: '+med:'Trykk for plan og pakkeliste')+'</span></span></button></div>'}).join('');
@@ -1961,7 +1961,12 @@ function tegnIdag(){ try{pkKort()}catch(e){}
       ? '<details class="glemt"><summary>Ikke huket i går ('+gl.length+') — trykk for å se</summary>'+gkn+gsm+'</details>'
       : '<div class="glemt">Ikke huket i går: '+gkn+gsm+'</div>';
   }
-  if(fv){ /* v1.17: fraværsdag — dagens plan øverst, harde tidspunkt i fet, resten flyter */
+  var fvVis=fv&&(function(){ /* v1.119.4 (Thor 21.12.2026): turkortet bare første og siste dag av turen — dagene imellom gir ikke noe nytt */
+    var d0=new Date(NAA), d1=new Date(NAA); d0.setDate(d0.getDate()-1); d1.setDate(d1.getDate()+1);
+    var f0=fravFor(d0,valgt), f1=fravFor(d1,valgt);
+    return !(f0&&f1&&(f0.navn||'')===(fv.navn||'')&&(f1.navn||'')===(fv.navn||''));
+  })();
+  if(fv&&fvVis){ /* v1.17: fraværsdag — dagens plan øverst, harde tidspunkt i fet, resten flyter */
     var kl0=('0'+NAA.getHours()).slice(-2)+':'+('0'+NAA.getMinutes()).slice(-2), igjen=function(l){return l&&(FRAM||!l.t||l.t>=kl0)}; /* v1.119.3 (Thor 21.12.2026): linjer med passert klokkeslett forsvinner i dag */
     var fl=(fv.linjer||[]).filter(igjen).map(function(l){if(!l)return '';var tx=esc(l.x||'');if(l.l)tx='<a href="'+esc(l.l)+'" target="_blank" rel="noopener">'+tx+' ↗</a>';
       return '<li class="'+(l.hard?'hard':'')+'">'+(l.t?'<span class="t">'+(l.hard?'⏰ ':'')+esc(l.t)+'</span> ':'')+tx+'</li>'}).join('');
