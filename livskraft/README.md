@@ -104,3 +104,7 @@ Pausevarselet kom ikke i ekte økter (testvarselet virket). Årsak (min feil): �
 
 ## v1.48.1 — 18.12.2026
 «Sjekk varslene» under Mer → Varsler fra Livskraft: viser versjon, om telefonen er abonnert, neste planlagte varsel og de siste 12 hendelsene hos tjenesten (plan, avlys, alarm, sendt → status fra Apple). For å finne hvor pausevarselet stopper. `VERSJON=1.48.1`, SW lk-v65.
+
+## v1.57.0 · program v1.54 (21.12.2026, Thor/Liv)
+
+Tillegget ligger rett under 10-minutteren på ferdigskjermen, foran Kjernen. Thors tillegg er 5 øvelser (ca. 6½ min). Nye øvelser legges bare inn ved å ta ut en annen: over ca. 8 min blir det ikke gjennomført.
