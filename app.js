@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.119.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.119.2'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1559,9 +1559,9 @@ function pkData(t){ /* alt som trengs for å tegne én liste */
   var kort=!!tur&&turDager(tur)<=4; if(kort) alle.forEach(function(l){if(l.xk) l.x=l.xk}); /* helgetur: færre klær */
   var delt=alle.some(function(l){return l.p});
   alle.forEach(function(l){ if(delt&&!l.p) l.p='felles'; if(!l.steg&&l.kat==='Egne') l.steg='ekstra'; });
-  var passer=function(s){return !s||s.split(' ').some(function(x){return x===ses||(x==='jul'&&jul)||(x==='fest'&&!!tur&&!!tur.fest)|| /* v1.119.1 (Thor 21.12.2026): turer/<id>.fest=true viser pent antrekk og pensko */ (x==='utenjul'&&ses==='vinter'&&!jul)})};
+  var passer=function(s){return !s||s.split(' ').some(function(x){return x===ses||(x==='jul'&&jul)||(x==='fest'&&!!tur&&!!tur.fest)||(!!tur&&(tur.merk||[]).indexOf(x)>=0)|| /* v1.119.1 (Thor 21.12.2026): turer/<id>.fest=true viser pent antrekk og pensko */ (x==='utenjul'&&ses==='vinter'&&!jul)})};
   var hjem=!!tur&&t!=='dag'&&naaY>tur.fra&&naaY>=ymd(addDays(new Date((tur.til||tur.fra)+'T00:00:00'),-1))&&harHjem(t); /* mot slutten av turen viser lista bare hjemreisen */
-  var med=tur&&tur.hvem&&tur.hvem.length?tur.hvem:null, vis=alle.filter(function(l){return passer(l.ses)&&(!med||!PMAP[l.p]||med.indexOf(l.p)>=0)&&(!l.sted||l.sted===sted)&&(l.steg==='hjem')===hjem});
+  var med=tur&&tur.hvem&&tur.hvem.length?tur.hvem:null, vis=alle.filter(function(l){return passer(l.ses)&&(!med||!PMAP[l.p]||med.indexOf(l.p)>=0)&&(!l.sted||l.sted===sted)&&(l.steg==='hjem')===hjem&&!(l.steg==='plass'&&tur&&(tur.merk||[]).indexOf('dyner')>=0)}); /* v1.119.2 (Thor 21.12.2026): turer/<id>.merk=['dyner'] — dyneturer pakkes lett: «Hvis det er plass» vises ikke, linjer med ses «dyner» vises */
   var sen=function(l){return !!(l.tas&&tur&&l.tas>naaY&&l.tas>tur.fra&&l.tas<=(tur.til||tur.fra)&&!hk[l.id])};
   return {t:t,L:L,hjem:hjem,kort:kort,st:st,tur:tur,gml:gml,hk:hk,ses:ses,sted:sted,jul:jul,delt:delt,alle:alle,passer:passer,vis:vis.filter(function(l){return !sen(l)}),senere:vis.filter(sen)};
 }

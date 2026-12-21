@@ -99,4 +99,4 @@ if SKRIV:
     kall(f'historikk/pakkeklar/{I_DAG.isoformat()}', 'PUT', linje)
     for k, x in nye.items(): kall(f'historikk/turer/{k}', 'PUT', x)
 print(json.dumps({'dato': I_DAG.isoformat(), **linje, 'varsel': v if varsle else None, 'nye_turer': nye,
-                  'turer_i_historikken': {**(hist.get('turer') or {}), **nye}, 'skrevet': SKRIV}, ensure_ascii=False, indent=1))
+                  'turer_i_historikken': {**(hist.get('turer') or {}), **nye}, 'laering': hist.get('laering') or {}, 'skrevet': SKRIV}, ensure_ascii=False, indent=1))
