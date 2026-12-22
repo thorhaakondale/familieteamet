@@ -65,7 +65,7 @@ main{max-width:1080px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)
 .dag b{font:600 1.25rem/1.22 var(--serif);margin:1px 0 3px}
 .dag small{font-size:.9375rem;color:var(--mut)}
 .dag .merk{color:var(--mut)}
-.nb{color:#b3261e;background:#fdecea;border:1px solid #f3c1bc;border-radius:12px;padding:8px 12px;margin:4px 0 12px;font-size:.875rem;line-height:1.35}.lag{display:inline-block;margin:4px 0 0;padding:3px 9px;border-radius:10px;background:var(--agbg);color:var(--agm);font-size:.8125rem;font-weight:700}.kort .lag{display:table;margin-top:6px}.perh{margin:26px 4px 10px;font-size:1.05rem;display:flex;align-items:center;gap:10px;padding-top:14px;border-top:2px solid var(--kant)}.perh.forst{margin-top:6px;border-top:0;padding-top:0}.perh span{background:var(--agbg);color:var(--agm);border-radius:10px;padding:3px 9px;font-size:.85rem}.knapp.videre{display:block;text-align:center;margin:16px 0 4px;text-decoration:none}.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
+.nb{color:#b3261e;background:#fdecea;border:1px solid #f3c1bc;border-radius:12px;padding:8px 12px;margin:4px 0 12px;font-size:.875rem;line-height:1.35}.lag{display:inline-block;margin:4px 0 0;padding:3px 9px;border-radius:10px;background:var(--agbg);color:var(--agm);font-size:.8125rem;font-weight:700}.kort .lag{display:table;margin-top:6px}.nyver{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:14px;padding:14px;background:var(--ag);color:#fff;font-weight:700;font-size:1rem}.perh{margin:26px 4px 10px;font-size:1.05rem;display:flex;align-items:center;gap:10px;padding-top:14px;border-top:2px solid var(--kant)}.perh.forst{margin-top:6px;border-top:0;padding-top:0}.perh span{background:var(--agbg);color:var(--agm);border-radius:10px;padding:3px 9px;font-size:.85rem}.knapp.videre{display:block;text-align:center;margin:16px 0 4px;text-decoration:none}.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
 .dag.forbi{opacity:.62}
 .dag.fri{box-shadow:none;background:transparent;border-style:dashed}
 .dag.fri .bi{background:transparent}
@@ -196,7 +196,7 @@ nav.tab button.on{color:var(--agm);background:var(--agbg)}
 /* Kjøkken v1.1.0 (20.12.2026: skapsjekk i appen, ingen utilsiktet zoom) — middager, oppskrifter og handleliste på kjøkkenet. Ukesmenyen på claude.ai er originalen;
    verktoy/speil.mjs speiler den til fam/<kode>/kjokken/{meny,bilder}. Familiens kryss ligger i kjokken/haker (handlelista) og kjokken/skap (skapsjekken).
    Familiekoden (ft-kode) deles med Familieteamet og Livskraft, og står aldri i repoet. */
-var VERSJON='1.3.2';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var VERSJON='1.3.3';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var URLDB='https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app';
 var KODE=null,M=[],H={},VENT={},SK={},valgtVis={},STATUS='',db=null,valgtTur=null,valgtPer=null,LAAS=null;
 var $=function(id){return document.getElementById(id)};
@@ -268,7 +268,7 @@ function hentBilder(){if(!window.caches||!KODE)return;var alle=[];M.forEach(func
     c.keys().then(function(ks){ks.forEach(function(r){if(alle.indexOf(decodeURIComponent(r.url.split('/bilde/')[1]||''))<0)c.delete(r)})})}).catch(function(){})}
 
 /* ---- visningene ---- */
-function fot(){if(!STATUS)return '';var d=STATUS.slice(0,10),gml=d<pluss(idag(),-8);return '<p class="fot'+(gml?' gml':'')+'">'+(gml?'Menyen er ikke oppdatert siden '+kort(d):'Oppdatert fra Ukesmenyen '+(d===idag()?'i dag':kort(d)))+'</p>'}
+function fot(){if(!STATUS)return '';var d=STATUS.slice(0,10),gml=d<pluss(idag(),-8);return '<p class="fot'+(gml?' gml':'')+'">'+(gml?'Menyen er ikke oppdatert siden '+kort(d):'Oppdatert fra Ukesmenyen '+(d===idag()?'i dag':kort(d)))+' · versjon '+VERSJON+'</p>'}
 var NB='<p class="nb"><b>NB:</b> Endringer i Ukesmenyen på PC kommer først inn her når menyen oppdateres, og haker her går ikke tilbake til PC-en. Bruk enten appen eller PC-en for samme handletur.</p>';
 function hode(t,u){return NB+'<div class="hode"><h1>'+t+'</h1>'+(u?'<span class="u">'+u+'</span>':'')+'</div>'}
 function tomKort(a,b){return '<div class="kort tom"><b>'+a+'</b>'+b+'</div>'}
@@ -417,7 +417,7 @@ function koble(){if(!KODE||KODE.length<12||db||!(window.firebase&&firebase.initi
   pakkUt(les('kj-meny',null));H=les('kj-haker',{});SK=les('kj-skap',{});VENT=les('kj-vent',{});STATUS=les('kj-status','');tegn();hentBilder();
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('kj-h-')===0&&Date.now()-(les(k,{}).t||0)>2*864e5)localStorage.removeItem(k)})}catch(e){}
   var a=document.createElement('script'),u='https://www.gstatic.com/firebasejs/10.14.1/firebase-';a.src=u+'app-compat.js';a.onload=function(){var b=document.createElement('script');b.src=u+'database-compat.js';b.onload=koble;document.head.appendChild(b)};document.head.appendChild(a);
-  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='ny-versjon'&&performance.now()<6000)location.reload()})})})();
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='ny-versjon'){if(performance.now()<6000)location.reload();else{var x=document.createElement('button');x.className='nyver';x.textContent='Ny versjon av appen — trykk for å oppdatere';x.onclick=function(){location.reload()};document.body.appendChild(x)}}})})})();
 </script>
 </body>
 </html>
