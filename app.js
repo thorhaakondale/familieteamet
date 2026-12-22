@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.122.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.123.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -2426,6 +2426,15 @@ function tegnMidlenke(){var a=document.getElementById('midlenke');if(!a)return;v
 /* v1.104.0 (Thor 18.12.2026): widget «Dagens fokus» på hjemskjermen. Tavla regner ut dagens og morgendagens liste for den som har lese-id
    (innstillinger/push/les/<person>) og sender den til varseltjenesten med personens kanal. Widgeten leser den med lese-id-en — familiekoden forlater aldri appen. */
 var FOKUS_T=null;
+/* v1.123.0 (Thor 22.12.2026): widgeten viser også dagens hendelser og belastningen. kalender/ skrives av Claude (leser familiekalenderen) hver morgen:
+   {ts, dager:{'ÅÅÅÅ-MM-DD':[{t,s,n}]}} — t = start, s = slutt, tom t = hele dagen. Er personen på tur, tas dagsprogrammet (fravaer/<dato>/<person>/linjer) med. */
+var KALENDER={};
+function fokusKal(p,dag){ var yd=ymd(dag), ut=[], sett={};
+  function legg(t,s,n){ n=String(n||'').trim().slice(0,80); var k=n.toLowerCase(); if(!n||sett[k]) return; sett[k]=1; ut.push({t:/^\d{1,2}:\d{2}$/.test(t||'')?t:'',s:/^\d{1,2}:\d{2}$/.test(s||'')?s:'',n:n}); }
+  var K=(KALENDER&&KALENDER.dager)||{}; Object.keys(K[yd]||{}).forEach(function(i){var h=K[yd][i]; if(h) legg(h.t,h.s,h.n)});
+  var f=FRAVAER&&FRAVAER[yd]&&FRAVAER[yd][p]; if(f){ var L=f.linjer||[]; Object.keys(L).forEach(function(i){ if(L[i]) legg(L[i].t,'',L[i].x) }); if(!ut.length&&f.navn) legg('','',f.navn); }
+  ut.sort(function(a,b){ var x=a.t?('0'+a.t).slice(-5):'', y=b.t?('0'+b.t).slice(-5):''; return x<y?-1:x>y?1:0 });
+  return ut.slice(0,12) }
 function fokusRader(p,dag,medHenger){var man=mandag(dag),key=ukeKey(man),di=(dag.getDay()+6)%7,yd=ymd(dag),ut=[],gjort=0;
   planUke(man).forEach(function(s){ if(s.dag!==di||s.person!==p||!s.o) return; if(s.o.bonus) return;
     if(erGjort(key,s.key)){gjort++;return}
@@ -2434,12 +2443,14 @@ function fokusRader(p,dag,medHenger){var man=mandag(dag),key=ukeKey(man),di=(dag
   if(medHenger){ var v0=valgt; try{ valgt=p; forfalte().forEach(function(s){ ut.push({n:String(s.o.navn||'').slice(0,80),t:'',i:String(s.o.ikon||'').slice(0,4),g:'Henger',m:+s.o.min||0,h:1}) }) }catch(e){} finally{ valgt=v0 } }
   var rek=['Morgen','Dagen','Huskelapper','Etter skolen','Trening','Måltider','Rydding','Vask','Grovvask','Vedlikehold','Hytta','Sesong','Sikkerhet','Fritid','Kveld','Henger'];
   ut.sort(function(a,b){ if(a.t&&b.t) return a.t<b.t?-1:a.t>b.t?1:0; if(a.t!==b.t) return a.t?-1:1; return rek.indexOf(a.g)-rek.indexOf(b.g) });
-  return {dato:yd,gjort:gjort,rader:ut.slice(0,30)} }
+  var Z={g:90,o:150}, last=0; try{ last=dagLast(p,yd); Z=soner(yd) }catch(e){}
+  return {dato:yd,gjort:gjort,rader:ut.slice(0,30),last:last,gronn:Z.g,oransje:Z.o} }
 function fokusSync(){ clearTimeout(FOKUS_T); FOKUS_T=setTimeout(function(){ try{
   var x=INNST&&INNST.push; if(!x||!x.url||!x.les||!UKER_LASTET||!OPPG_LASTET||!window.fetch) return; var n=lesNtfy(INNST.ntfy)||{};
   Object.keys(x.les).forEach(function(p){ var les=x.les[p]; if(!les||!n[p]) return; var i=new Date();
-    var data={person:(PMAP[p]&&PMAP[p].navn)||p,laget:Date.now(),dager:[fokusRader(p,new Date(i.getFullYear(),i.getMonth(),i.getDate()),true),fokusRader(p,addDays(new Date(i.getFullYear(),i.getMonth(),i.getDate()),1),false)]};
-    var sig=JSON.stringify(data.dager), lk='ft-fokus-'+p, gml=null; try{gml=JSON.parse(localStorage.getItem(lk)||'null')}catch(e){}
+    var data={person:(PMAP[p]&&PMAP[p].navn)||p,laget:Date.now(),dager:[fokusRader(p,new Date(i.getFullYear(),i.getMonth(),i.getDate()),true),fokusRader(p,addDays(new Date(i.getFullYear(),i.getMonth(),i.getDate()),1),false)],kal:[]};
+    for(var q=0;q<8;q++){ var dg=addDays(new Date(i.getFullYear(),i.getMonth(),i.getDate()),q), hl=fokusKal(p,dg); if(hl.length) data.kal.push({dato:ymd(dg),h:hl}); }
+    var sig=JSON.stringify([data.dager,data.kal]), lk='ft-fokus-'+p, gml=null; try{gml=JSON.parse(localStorage.getItem(lk)||'null')}catch(e){}
     if(gml&&gml.sig===sig&&Date.now()-gml.t<30*60000) return;
     fetch(String(x.url).replace(/\/$/,'')+'/k/'+encodeURIComponent(n[p])+'/fokus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({les:les,data:data})})
       .then(function(r){ if(r.ok) try{localStorage.setItem(lk,JSON.stringify({sig:sig,t:Date.now()}))}catch(e){} }).catch(function(){});
@@ -2680,6 +2691,7 @@ function slaaSammenOppg(liste){
     db.child('pakkelister').on('value',function(snap){PAKKL=snap.val()||{};tegnPakk()});
     db.child('pengeplan').on('value',function(snap){PENGE=snap.val()||{};tegnPenger()}); /* v1.68 */
     db.child('turer').on('value',function(snap){TURER=snap.val()||{};TURER_LASTET=true;synkTurOppg();tegn();VARSLET_NAA=false;planleggVarsler()});
+    db.child('kalender').on('value',function(snap){KALENDER=snap.val()||{};try{fokusSync()}catch(e){}}); /* v1.123.0 */
     db.child('dyner').on('value',function(snap){DYNER=snap.val()||{};synkTurOppg();tegn()});
     db.child('pakk').on('value',function(snap){PAKK=snap.val()||{};tegnPakk()});
     db.child('fravaer').on('value',function(snap){FRAVAER=snap.val()||{};FRAV_LASTET=true;setTimeout(planleggBackup,0);try{localStorage.setItem('ft-fravaer',JSON.stringify(FRAVAER))}catch(e){};tegn();planleggVarsler();ryddMinn()}); /* v1.39: nytt fravær kan avbestille lapp-varsler */
