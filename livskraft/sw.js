@@ -1,12 +1,12 @@
 /* Livskraft — appskallet caches så siden åpner uten dekning på gymmet; data/program.json hentes nettverk først */
-var C='lk-v75';
-self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','img/birddog.webp','img/sideplanke.webp','img/deadhang.webp','img/suitcase.webp','img/goblet.webp','img/hoftehev.webp','img/rdlmanual.webp'])}).then(function(){self.skipWaiting()}))});
+var C='lk-v76';
+self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','img/birddog.webp','img/sideplanke.webp','img/deadhang.webp','img/suitcase.webp','img/goblet.webp','img/hoftehev.webp','img/rdlmanual.webp'].map(function(u){return new Request(u,{cache:'reload'})}))}).then(function(){self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C&&k.indexOf('lk-')===0}) /* rydder BARE egne cacher — Familieteamet (ft-*) bor på samme origin */.map(function(k){return caches.delete(k)}))}).then(function(){return clients.claim()}))});
 /* v1.51.0 (Thor 18.12.2026): appen åpner fra lageret med en gang; ny versjon hentes i bakgrunnen og lastes inn av seg selv.
    Programmet (data/) hentes fortsatt fra nettet først, så endringer i øktene alltid er ferske. Firebase-biblioteket har fast versjon og hentes fra lageret. */
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);
   if(u.href.indexOf('gstatic.com/firebasejs/')>=0){e.respondWith(caches.match(r).then(function(h){return h||fetch(r).then(function(res){var c=res.clone();caches.open(C).then(function(ca){ca.put(r,c)});return res})}));return}
-  if(u.origin!==location.origin)return;
+  if(u.origin!==location.origin)return; if(/\/sw\.js$/.test(u.pathname))return; /* versjonssjekken leser sw.js rett fra nettet */
   if(u.pathname.indexOf('/data/')>=0){e.respondWith(fetch(r).then(function(res){var c=res.clone();caches.open(C).then(function(ca){ca.put(r,c)});return res}).catch(function(){return caches.match(r,{ignoreSearch:true})}));return}
   var side=r.mode==='navigate',nk=side?new Request(u.origin+u.pathname):r;
   e.respondWith(caches.match(nk,{ignoreSearch:!side}).then(function(h){

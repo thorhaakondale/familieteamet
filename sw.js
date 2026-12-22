@@ -3,12 +3,12 @@ self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});
 /* v1.108.0 (Thor 18.12.2026): appen hang ved åpning fordi hver åpning ventet på nettet (index og Firebase-biblioteket) før noe ble vist.
    Nå vises lagret versjon med en gang; ny versjon hentes i bakgrunnen, og appen får beskjed når den er klar. Firebase-biblioteket har fast
    versjonsnummer i adressen og hentes fra lageret. Varseltjenesten og databasen caches aldri. */
-var LAGER='ft-v11194';
+var LAGER='ft-v11195';
 function tilLager(req,res){ if(res&&res.ok&&res.type==='basic'){ var c=res.clone(); return caches.open(LAGER).then(function(ca){return ca.put(req,c)}) } return Promise.resolve(); }
 self.addEventListener('fetch',function(e){ var r=e.request; if(r.method!=='GET') return; var u=r.url;
   if(u.indexOf('ntfy.sh')>=0||u.indexOf('workers.dev')>=0||u.indexOf('firebasedatabase.app')>=0||u.indexOf('firebaseio.com')>=0) return;
   if(u.indexOf('gstatic.com/firebasejs/')>=0){ e.respondWith(caches.match(r).then(function(h){ return h||fetch(r).then(function(res){var c=res.clone();caches.open(LAGER).then(function(ca){ca.put(r,c)});return res}) })); return; }
-  if(u.indexOf(self.location.origin)!==0) return;
+  if(u.indexOf(self.location.origin)!==0) return; if(/\/sw\.js$/.test(u.split('?')[0]))return; /* versjonssjekken leser sw.js rett fra nettet */
   var side=r.mode==='navigate', nokkel=side?new Request(u.split('?')[0]):r;
   e.respondWith(caches.match(nokkel).then(function(h){
     var nett=fetch(r,{cache:'no-cache'}).then(function(res){

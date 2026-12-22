@@ -982,7 +982,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11194"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11195"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
@@ -1039,5 +1039,23 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     <p class="ark-hint" id="ark-hint"></p>
   </div>
 </dialog>
+<script>/* Rask oppdatering (Thor 22.12.2026): appen spør selv om det finnes en ny versjon hver gang den åpnes eller hentes fram igjen.
+   Den leser cachenavnet i sw.js rett fra nettet; er det nytt, tømmes appens eget lager og siden lastes på nytt — med en gang hvis du ikke
+   har begynt å trykke, ellers neste gang appen legges bort. Dataene (haker, skapsjekk, økter) ligger i databasen/telefonen og blir med. */
+(function(PRE,TRYGT){if(!('serviceWorker' in navigator)||!window.caches||!window.fetch)return;
+  var SIST=0,T0=Date.now(),RORT=false,VENTER=false;
+  ['pointerdown','keydown'].forEach(function(t){addEventListener(t,function(){RORT=true},true)});
+  function tom(){return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf(PRE)===0}).map(function(n){return caches.delete(n)}))})}
+  function last(){tom().then(function(){return navigator.serviceWorker.getRegistration()}).then(function(r){return r&&r.update()}).catch(function(){}).then(function(){location.reload()})}
+  function ny(){try{var g=+localStorage.getItem(PRE+'tving')||0;if(Date.now()-g<5*60000)return;localStorage.setItem(PRE+'tving',String(Date.now()))}catch(e){}
+    if(!RORT&&Date.now()-T0<8000&&TRYGT()){last();return}
+    if(VENTER)return;VENTER=true;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')last()})}
+  function sjekk(){if(Date.now()-SIST<15000)return;SIST=Date.now();
+    fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+      var m=t.match(new RegExp("'("+PRE+"[0-9]+)'"));if(!m)return;
+      return caches.keys().then(function(k){if(k.length&&k.indexOf(m[1])<0)ny()})}).catch(function(){})}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){T0=Date.now();RORT=false;sjekk()}});
+  addEventListener('load',function(){setTimeout(sjekk,1500)});
+})('ft-v',function(){var a=document.activeElement;return !document.querySelector('dialog[open]')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))});</script>
 </body>
 </html>

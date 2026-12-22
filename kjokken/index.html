@@ -196,7 +196,7 @@ nav.tab button.on{color:var(--agm);background:var(--agbg)}
 /* Kjøkken v1.1.0 (20.12.2026: skapsjekk i appen, ingen utilsiktet zoom) — middager, oppskrifter og handleliste på kjøkkenet. Ukesmenyen på claude.ai er originalen;
    verktoy/speil.mjs speiler den til fam/<kode>/kjokken/{meny,bilder}. Familiens kryss ligger i kjokken/haker (handlelista) og kjokken/skap (skapsjekken).
    Familiekoden (ft-kode) deles med Familieteamet og Livskraft, og står aldri i repoet. */
-var VERSJON='1.4.0';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var VERSJON='1.4.1';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var URLDB='https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app';
 var FE={},FS={},FV={},KODE=null,M=[],H={},VENT={},SK={},valgtVis={},STATUS='',db=null,valgtTur=null,valgtPer=null,LAAS=null;
 var $=function(id){return document.getElementById(id)};
@@ -455,5 +455,23 @@ function koble(){if(!KODE||KODE.length<12||db||!(window.firebase&&firebase.initi
   var a=document.createElement('script'),u='https://www.gstatic.com/firebasejs/10.14.1/firebase-';a.src=u+'app-compat.js';a.onload=function(){var b=document.createElement('script');b.src=u+'database-compat.js';b.onload=koble;document.head.appendChild(b)};document.head.appendChild(a);
   if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='ny-versjon'){if(performance.now()<6000)location.reload();else{var x=document.createElement('button');x.className='nyver';x.textContent='Ny versjon av appen — trykk for å oppdatere';x.onclick=function(){location.reload()};document.body.appendChild(x)}}})})})();
 </script>
+<script>/* Rask oppdatering (Thor 22.12.2026): appen spør selv om det finnes en ny versjon hver gang den åpnes eller hentes fram igjen.
+   Den leser cachenavnet i sw.js rett fra nettet; er det nytt, tømmes appens eget lager og siden lastes på nytt — med en gang hvis du ikke
+   har begynt å trykke, ellers neste gang appen legges bort. Dataene (haker, skapsjekk, økter) ligger i databasen/telefonen og blir med. */
+(function(PRE,TRYGT){if(!('serviceWorker' in navigator)||!window.caches||!window.fetch)return;
+  var SIST=0,T0=Date.now(),RORT=false,VENTER=false;
+  ['pointerdown','keydown'].forEach(function(t){addEventListener(t,function(){RORT=true},true)});
+  function tom(){return caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf(PRE)===0}).map(function(n){return caches.delete(n)}))})}
+  function last(){tom().then(function(){return navigator.serviceWorker.getRegistration()}).then(function(r){return r&&r.update()}).catch(function(){}).then(function(){location.reload()})}
+  function ny(){try{var g=+localStorage.getItem(PRE+'tving')||0;if(Date.now()-g<5*60000)return;localStorage.setItem(PRE+'tving',String(Date.now()))}catch(e){}
+    if(!RORT&&Date.now()-T0<8000&&TRYGT()){last();return}
+    if(VENTER)return;VENTER=true;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')last()})}
+  function sjekk(){if(Date.now()-SIST<15000)return;SIST=Date.now();
+    fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+      var m=t.match(new RegExp("'("+PRE+"[0-9]+)'"));if(!m)return;
+      return caches.keys().then(function(k){if(k.length&&k.indexOf(m[1])<0)ny()})}).catch(function(){})}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){T0=Date.now();RORT=false;sjekk()}});
+  addEventListener('load',function(){setTimeout(sjekk,1500)});
+})('kj-v',function(){var a=document.activeElement;return !(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))});</script>
 </body>
 </html>
