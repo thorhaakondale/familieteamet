@@ -61,10 +61,10 @@ const menyer = JSON.parse(vm.runInContext(`(function(){
       var egne=egneFor(u).filter(function(e){ return T.length<2||(e.tur||T[0].k)===t.k; });
       if(egne.length) soner.unshift({navn:'✏️ Egne varer',varer:egne.map(function(e){ return {navn:e.t,mg:'',skap:false,notat:'',dager:'',kjopt:e.k==='kurv'}; })});
       return {k:t.k,navn:t.navn,soner:soner}; });
-    /* skapsjekken tas i appen (Thor 20.12.2026): alle varelinjer med det Ukesmenyen mener dere har. Ikke for jule- og ferielistene (basisAv). */
+    /* skapsjekken tas i appen (Thor 20.12.2026): alle varelinjer med det Ukesmenyen mener dere har. Jule- og ferielistene får den også (Thor 22.12.2026), uten basisvarene når de ikke kjøpes (basisAv). */
     var sett={}, gn={}; grupperFor(u).forEach(function(g){ gn[g.k]=g.navn; });
     var subn={}; [PERSUB,UKESUB,HUSSUB].forEach(function(l){ l.forEach(function(x){ subn[x.k+'|'+(l===PERSUB?'per':l===UKESUB?'uke':'hus')]=x.n.replace(/&shy;/g,''); }); });
-    var skap=items(u).filter(function(it){ return BASIS[0]&&it.sone&&it.navn&&(it.grp!=='uke'&&it.grp!=='per'&&it.grp!=='hus'&&it.grp!=='til'||GRUPPER.some(function(g){return g.k===it.grp;})); }).map(function(it){
+    var skap=items(u).filter(function(it){ return BASIS[0]&&it.sone&&it.navn&&!(u.basisAv&&['uke','per','hus','til'].indexOf(it.grp)>=0)&&(it.grp!=='uke'&&it.grp!=='per'&&it.grp!=='hus'&&it.grp!=='til'||GRUPPER.some(function(g){return g.k===it.grp;})); }).map(function(it){
       var L=delLinje(it.navn), a=antFor(u,it), k=it.grp+'_'+L.navn.toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60), k0=k;
       for(var i=2;sett[k];i++) k=k0+'-'+i; sett[k]=1;
       var o=it.o, ut={k:k,id:it.id,g:it.grp,z:it.sone,t:it.tur||T[0].k,nv:L.navn,bn:basNavn(it.navn),mg:(L.mg||'')+(!it.fast&&L.ford?(L.mg?' ('+L.ford+')':L.ford):''),har:vstate(u,it)==='har'};
@@ -76,7 +76,7 @@ const menyer = JSON.parse(vm.runInContext(`(function(){
       return ut; });
     var tt=tidType(u);
     return {id:u.id,start:u.start,slutt:slutt(u),tittel:tt?tt.ik+' '+spenn(u):'Uke '+u.uke,type:tt?tt.k:'',tips:(u.handel&&u.handel.tips)||'',liste:liste,
-      skap:u.basisAv?null:skap,gn:gn,soner:ZONEORD.map(function(z){return [z,ZONER[z]];}),
+      skap:skap.length?skap:null,gn:gn,soner:ZONEORD.map(function(z){return [z,ZONER[z]];}),
       dessert:u.dessert?{navn:u.dessert.navn||'',iMiddag:!!u.dessert.iMiddag}:null,
       dager:u.dager.map(function(d){ var r=d.rec, lages=!!(r&&r.tid&&r.tid!=='—'); return {d:d.d,dt:d.dt,navn:kortNavn(d),rett:d.rett,tid:lages?(r.tid_alene||fmtTid(r.tid)):'',start:lages?(d.start||'Middag kl. 16:30'):'',ikon:(r&&r.ikon)||'🍽️',hytte:(d.tags||[]).indexOf('hytte')>=0,
         rec:lages?r:null}; })};

@@ -65,7 +65,7 @@ main{max-width:1080px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)
 .dag b{font:600 1.25rem/1.22 var(--serif);margin:1px 0 3px}
 .dag small{font-size:.9375rem;color:var(--mut)}
 .dag .merk{color:var(--mut)}
-.perh{margin:22px 4px 8px;font-size:1.05rem}.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
+.perh{margin:26px 4px 10px;font-size:1.05rem;display:flex;align-items:center;gap:10px;padding-top:14px;border-top:2px solid var(--kant)}.perh.forst{margin-top:6px;border-top:0;padding-top:0}.perh span{background:var(--agbg);color:var(--agm);border-radius:10px;padding:3px 9px;font-size:.85rem}.knapp.videre{display:block;text-align:center;margin:16px 0 4px;text-decoration:none}.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
 .dag.forbi{opacity:.62}
 .dag.fri{box-shadow:none;background:transparent;border-style:dashed}
 .dag.fri .bi{background:transparent}
@@ -196,7 +196,7 @@ nav.tab button.on{color:var(--agm);background:var(--agbg)}
 /* Kjøkken v1.1.0 (20.12.2026: skapsjekk i appen, ingen utilsiktet zoom) — middager, oppskrifter og handleliste på kjøkkenet. Ukesmenyen på claude.ai er originalen;
    verktoy/speil.mjs speiler den til fam/<kode>/kjokken/{meny,bilder}. Familiens kryss ligger i kjokken/haker (handlelista) og kjokken/skap (skapsjekken).
    Familiekoden (ft-kode) deles med Familieteamet og Livskraft, og står aldri i repoet. */
-var VERSJON='1.2.0';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var VERSJON='1.3.0';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var URLDB='https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app';
 var KODE=null,M=[],H={},VENT={},SK={},valgtVis={},STATUS='',db=null,valgtTur=null,valgtPer=null,LAAS=null;
 var $=function(id){return document.getElementById(id)};
@@ -218,6 +218,7 @@ var IK={
   idag:S('<path d="M5 11h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M2.5 11h19M9.5 3.5c-1 1.2 1 2.3 0 3.7M14.5 3.5c-1 1.2 1 2.3 0 3.7"/>'),
   uka:S('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/>'),
   neste:S('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6M9 15.2h6M12.8 12.9l2.3 2.3-2.3 2.3"/>'),
+  skap:S('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M8.5 12.5l2.3 2.3 4.7-4.8"/>'),
   handle:S('<path d="M2.5 4h2.2l2.4 11.2h10.8L20.3 8H5.6"/><circle cx="8.6" cy="19.4" r="1.3"/><circle cx="16.4" cy="19.4" r="1.3"/>'),
   hake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
   pil:'<svg class="pil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
@@ -288,25 +289,39 @@ function ukeKort(u){var t=idag();return '<div class="uke">'+u.dager.map(function
   return '<'+T+' class="kort dag'+(d.dt===t?' idag':'')+(d.dt<t?' forbi':'')+(d.rec?'':' fri')+'"'+rute(u,d)+'>'+bi(d)+'<span class="in"><span class="merk">'+(d.dt===t?'I dag · ':'')+esc(d.d)+' '+kort(d.dt)+'</span><b>'+esc(d.navn)+'</b>'+(d.tid||d.hytte?'<small>'+esc(tidKort(d))+(d.hytte?(d.tid?' · ':'')+'på hytta':'')+'</small>':'')+'</span></'+T+'>'}).join('')+'</div>'}
 function ikon(u){var m=/^(\S+)\s/.exec(u.tittel||'');return u.type&&m?m[1]+' ':''}
 function perTittel(u){return u.type?ikon(u)+spenn(u.start,u.slutt):esc(u.tittel)}
-function visUka(){var u=perNaa();if(!u)return hode('Uka','')+tomKort('Ingen meny for denne uka','Den legges inn i Ukesmenyen.');
-  /* Thor 22.12.2026: i jul og ferier viser Uka alle periodene som er planlagt framover, ikke bare den som går nå */
-  var h=hode('Uka',u.type?ikon(u)+spenn(u.start,u.slutt):esc(u.tittel)+' · '+spenn(u.start,u.slutt))+ukeKort(u);
-  if(u.type)perNeste().forEach(function(x){h+='<h3 class="perh">'+perTittel(x)+(x.type?'':' · '+spenn(x.start,x.slutt))+'</h3>'+ukeKort(x)});
-  return h+fot()}
+function ukeNr(d){var t=new Date(d+'T12:00:00'),x=new Date(t);x.setDate(t.getDate()+3-(t.getDay()+6)%7);var j=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-j)/864e5-3+(j.getDay()+6)%7)/7)}
+/* Thor 22.12.2026: én meny som rulles nedover, med et skille per uke/periode, i stedet for egen knapp for neste uke */
+function visUka(){var t=idag(),L=M.filter(function(u){return u.slutt>=t});if(!L.length)return hode('Meny','')+tomKort('Ingen meny ennå','Den legges inn i Ukesmenyen.')+fot();
+  return hode('Meny','')+L.map(function(u,i){return '<h2 class="perh'+(i?'':' forst')+'"><span>Uke '+ukeNr(u.start)+'</span>'+(u.type?ikon(u):'')+spenn(u.start,u.slutt)+'</h2>'+ukeKort(u)}).join('')+fot()}
 function visNeste(){var L=perNeste();if(!L.length)return hode('Neste uke','')+tomKort('Neste ukes meny er ikke klar ennå','Den kommer av seg selv søndag ettermiddag.')+fot();
   var u=L.filter(function(x){return x.id===valgtPer})[0]||L[0];
   return hode('Neste uke',L.length<2?(u.type?'':esc(u.tittel)+' · ')+spenn(u.start,u.slutt):'')+(L.length>1?'<div class="chips" role="group" aria-label="Velg periode">'+L.map(function(x){return '<button class="chip'+(x===u?' on':'')+'" data-per="'+esc(x.id)+'" aria-pressed="'+(x===u)+'">'+perTittel(x)+'</button>'}).join('')+'</div>':'')+ukeKort(u)+fot()}
 function turNavn(t){var n=String(t.l.navn||'').replace(/^[^\wÆØÅæøå]+/,'');if(!n)return{kort:t.u.tittel,lang:'Handel for '+t.u.tittel.toLowerCase()};
   var d=n.split(' — ');return{kort:stor(ukedag(t.dt)).slice(0,3)+' '+kort(t.dt),lang:stor((d[1]||d[0]).trim())}}
-function visHandle(){var L=turer(),t=idag();if(!L.length)return hode('Handleliste','')+tomKort('Ingen handleliste nå','Den kommer når neste meny er klar.')+fot();
-  var tur=L.filter(function(x){return x.id===valgtTur})[0]||L.filter(function(x){return x.dt>=t})[0]||L[L.length-1],G=varer(tur),hjemme=[],ant=0,kj=0,ut='',harSk=!!tur.u.skap,vis=harSk?(valgtVis[tur.id]||(tur.dt>t?'skap':'handle')):'handle';
+function velgTur(L){var t=idag();return L.filter(function(x){return x.id===valgtTur})[0]||L.filter(function(x){return x.dt>=t})[0]||L[L.length-1]}
+function visSkapFane(){valgtVis.v='skap';var h=visHandle();valgtVis.v='handle';return h.replace(/<h1>Handleliste<\/h1>/,'<h1>Skapsjekk</h1>')}
+/* Handle i Familieteamet (Thor 22.12.2026): alt som skal kjøpes, står der. Dagligvarene derfra vises her, live, og haken er den samme */
+var HL_ORD={apotek:['plaster','paracet','ibux','medisin','vitamin','tran','kreatin','omega','linse','solkrem','kompress','termometer','nesespray','hostesaft','apotek','reseptfri','zink','magnesium'],
+  jernvare:['batteri','lyspære','pære','skrue','spiker','maling','pensel','tape','lim','verktøy','strøsand','strøsalt','spylervæske','sikring','røykvarsler','ledning','skjøte','silikon','slange','biltema','jernvare','motorolje','frostvæske','vindusvisker','plugg','sandpapir','bensin'],
+  klaer:['sokk','bukse','genser','jakke','sko','støvl','lue','votter','vott','hansk','bokser','t-skjorte','skjorte','undertøy','klær','regntøy','truse','bh','tights','belte'],
+  elektronikk:['lader','kabel','usb','hdmi','datamus','tastatur','hodetelefon','øreplugg','airpods','minnekort','skriver','blekk','toner','adapter','powerbank'],
+  hjem:['antisklimatte','matte','håndkle','sengetøy','laken','putetrekk','dynetrekk','dyne','pute','glass','kopp','tallerken','stearinlys','telys','kronelys','gardin','oppbevaring','kurv','boks','teppe','pledd','vase'],
+  dagligvare:['melk','brød','ost','egg','smør','kaffe','frukt','eple','banan','grønnsak','kjøtt','kylling','fisk','laks','pasta','ris','mel','sukker','salt','yoghurt','juice','brus','vann','dopapir','tørkerull','oppvask','vaskemiddel','tøymykner','såpe','tannkrem','tannbørste','sjampo','balsam','bleie','klut','pose','folie','bakepapir','snacks','sjokolade','pizza','taco','saus','krydder','smoothie','agurk','tomat','løk','potet','gulrot','salat','skinke','pålegg','syltetøy','müsli','havre','gryn','rømme','fløte','is']};
+var FT={},ftDb=null,FTL={};
+function ftGjett(t){var k=String(t||'').toLowerCase(),l=FTL[k.replace(/[0-9.,()×%*+-]+/g,' ').replace(/\s+/g,' ').trim()];if(l)return l;var x=' '+k+' ',rek=['apotek','jernvare','klaer','elektronikk','hjem','dagligvare'];for(var i=0;i<rek.length;i++){var o=HL_ORD[rek[i]]||[];for(var j=0;j<o.length;j++){var w=o[j];if(w.length<=3?x.indexOf(' '+w)>=0:x.indexOf(w)>=0)return rek[i]}}return 'annet'}
+/* dagligvare og apotek vises alltid; «annet» bare når varen er lagt inn de siste 14 dagene (gamle byggevarer o.l. hører ikke hjemme på Kiwi) */
+function ftMed(x,t){var b=x.butikk||ftGjett(x.tekst);return b==='dagligvare'||b==='apotek'||(b==='annet'&&String(x.ts||'').slice(0,10)>=pluss(t,-14))}
+function fraFT(){var t=idag(),L=Object.keys(FT).map(function(k){return FT[k]}).filter(function(x){return x&&x.tekst&&ftMed(x,t)&&(!x.ok||String(x.ok).slice(0,10)===t)});if(!L.length)return '';
+  var k=L.filter(function(x){return x.ok}).length;return '<section class="kort sone'+(k===L.length?' ferdig':'')+'"><h3>🏠 Fra Handle i Familieteamet<small>'+(k===L.length?'Ferdig':k?k+' av '+L.length:L.length)+'</small></h3>'+L.map(function(x){return '<button class="vare" aria-pressed="'+!!x.ok+'" data-ft="'+esc(x.id)+'"><span class="boks">'+IK.hake+'</span><span class="n">'+esc(x.tekst)+'</span><span class="m"></span></button>'}).join('')+'</section>'}
+function visHandle(){var L=turer(),t=idag();if(!L.length)return hode('Handleliste','')+fraFT()+tomKort('Ingen handleliste nå','Den kommer når neste meny er klar.')+fot();
+  var tur=velgTur(L),G=varer(tur),hjemme=[],ant=0,kj=0,ut='',vis=valgtVis.v||'handle';
   G.forEach(function(s){var v=s.varer.filter(function(x){if(x.v.skap)hjemme.push(x);return !x.v.skap});if(!v.length)return;var k=v.filter(function(x){return x.on}).length;ant+=v.length;kj+=k;ut+=sone(s.navn,v,k)});
   var N=turNavn(tur);
   return hode('Handleliste','')+(L.length>1?'<div class="chips" role="group" aria-label="Velg handletur">'+L.map(function(x){return '<button class="chip'+(x===tur?' on':'')+'" data-tur="'+esc(x.id)+'" aria-pressed="'+(x===tur)+'">'+(x.dt===t?'I dag':esc(turNavn(x).kort))+'</button>'}).join('')+'</div>':'')+
-    (harSk?'<div class="bryter" role="group" aria-label="Visning">'+[['skap','Skapsjekk'],['handle','Handle']].map(function(x){return '<button data-vis="'+x[0]+'" data-t="'+esc(tur.id)+'"'+(x[0]===vis?' class="on"':'')+' aria-pressed="'+(x[0]===vis)+'">'+x[1]+'</button>'}).join('')+'</div>':'')+(vis==='skap'?visSkap(tur,ant)+fot():
+    (vis==='skap'?(tur.u.skap?visSkap(tur,ant)+'<a class="knapp videre" href="#handle" data-gaa="#handle">Skapsjekken er ferdig → handlelista</a>':tomKort('Ingen skapsjekk for denne turen','Gå rett til handlelista.'))+fot():
     '<div class="kort frem"><div class="rad"><b>'+esc(N.lang)+'</b><span>'+kj+' av '+ant+'</span></div><div class="bar"><i style="width:'+(ant?Math.round(100*kj/ant):0)+'%"></i></div></div>'+
     (tur.u.tips?'<details class="kort not"><summary>Notater til handelen</summary><p>'+esc(tur.u.tips)+'</p></details>':'')+
-    '<div class="soner">'+ut+(hjemme.length?sone('🏠 Sjekk at dere har hjemme',hjemme,hjemme.filter(function(x){return x.on}).length):'')+'</div>'+fot());
+    '<div class="soner">'+ut+fraFT()+(hjemme.length?sone('🏠 Sjekk at dere har hjemme',hjemme,hjemme.filter(function(x){return x.on}).length):'')+'</div>'+fot());
   function sone(n,v,k){return '<section class="kort sone'+(k===v.length?' ferdig':'')+'"><h3>'+esc(n)+'<small>'+(k===v.length?'Ferdig':k?k+' av '+v.length:v.length)+'</small></h3>'+v.map(function(x){return '<button class="vare" aria-pressed="'+x.on+'" data-v="'+esc(x.k)+'" data-u="'+esc(tur.u.id)+'"><span class="boks">'+IK.hake+'</span><span class="n">'+esc(x.v.navn)+(x.v.notat||x.v.dager?'<small>'+esc([x.v.dager,x.v.notat].filter(Boolean).join(' · '))+'</small>':'')+'</span><span class="m">'+esc(x.v.mg)+'</span></button>'}).join('')+'</section>'}}
 
 function visSkap(tur,ant){var u=tur.u,S0=skap(u),gn=u.gn||{},rad=function(s){var x=s.x,e=x.n0&&s.n!==x.n0,d=[x.d,x.no,x.ki].filter(Boolean).join(' · ');
@@ -350,22 +365,22 @@ function visOppskrift(uid,dt){var u=M.filter(function(x){return x.id===uid})[0],
     (r.porsj?'<details class="kort porsj"><summary>Porsjoner og mengder</summary><p>'+esc(r.porsj)+'</p></details>':'')+'<p class="vaken" id="vaken"></p>'}
 
 /* ---- ramme ---- */
-var FANER=[['idag','I dag'],['uka','Uka'],['neste','Neste uke'],['handle','Handleliste']],RULL={},SISTE='';
+var FANER=[['idag','I dag'],['uka','Meny'],['skap','Skapsjekk'],['handle','Handle']],RULL={},SISTE='';
 function ruten(){return (location.hash||'#idag').slice(1)}
 function tegn(){var r=ruten(),f=r.split('/')[0],ny=r!==SISTE;if(ny&&SISTE)RULL[SISTE]=window.scrollY;
   if(!KODE){$('tab').hidden=true;$('tab').style.display='none';$('app').innerHTML=hode('Kjøkken','')+'<form class="kort tom kode" id="kodef"><b>Skriv inn familiekoden</b>Den samme som i Familieteamet. Trengs bare én gang.<input id="kodei" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Familiekode"><button class="knapp">Åpne</button></form>';return}
   $('tab').style.display='';
   var aapne=Array.prototype.map.call(document.querySelectorAll('#app details'),function(e){return e.open});
-  $('app').innerHTML=f==='r'?visOppskrift(r.split('/')[1],r.split('/')[2]):f==='uka'?visUka():f==='neste'?visNeste():f==='handle'?visHandle():visIdag();
+  $('app').innerHTML=f==='r'?visOppskrift(r.split('/')[1],r.split('/')[2]):f==='uka'||f==='neste'?visUka():f==='skap'?visSkapFane():f==='handle'?visHandle():visIdag();
   if(!ny)Array.prototype.forEach.call(document.querySelectorAll('#app details'),function(e,i){e.open=!!aapne[i]});
-  var akt=f==='r'?FRA:(f||'idag');
+  var akt=f==='r'?FRA:f==='neste'?'uka':(f||'idag');
   $('tab').innerHTML=FANER.map(function(x){return '<button data-gaa="#'+x[0]+'"'+(x[0]===akt?' class="on" aria-current="page"':'')+'>'+IK[x[0]]+x[1]+'</button>'}).join('');
-  if(f!=='r')FRA=f;if(ny){window.scrollTo(0,f==='r'?0:(RULL[r]||0));var c=document.querySelector('.chip.on');if(c)c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-60)}SISTE=r;vaak(f==='r')}
+  if(f!=='r')FRA=f;if(ny){var dI=f==='uka'&&!RULL[r]&&document.querySelector('.dag.idag');window.scrollTo(0,f==='r'?0:dI?Math.max(0,dI.getBoundingClientRect().top+window.scrollY-90):(RULL[r]||0));var c=document.querySelector('.chip.on');if(c)c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-60)}SISTE=r;vaak(f==='r')}
 var FRA='idag';
 function vaak(on){if(!on){if(LAAS){LAAS.release().catch(function(){});LAAS=null}return}
   var vis=function(){var e=$('vaken');if(e&&LAAS)e.textContent='Skjermen holder seg på mens oppskriften er åpen.'};if(LAAS){vis();return}
   if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(l){LAAS=l;l.addEventListener('release',function(){if(LAAS===l)LAAS=null});if(ruten().charAt(0)!=='r'||ruten().charAt(1)!=='/')vaak(false);else vis()}).catch(function(){})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gaa],[data-tur],[data-per],[data-v],[data-h],[data-s],[data-bak],[data-vis],[data-har],[data-n]');if(!b)return;var a=function(n){return b.getAttribute(n)};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ft],[data-gaa],[data-tur],[data-per],[data-v],[data-h],[data-s],[data-bak],[data-vis],[data-har],[data-n]');if(!b)return;var a=function(n){return b.getAttribute(n)};
   if(b.hasAttribute('data-bak')){if(history.state&&history.state.inne)history.back();else location.hash='#'+FRA;return}
   if(a('data-gaa')){if(a('data-gaa')==='#'+ruten()){window.scrollTo({top:0,behavior:'smooth'});return}history.pushState({inne:1},'',location.pathname+location.search+a('data-gaa'));tegn();return}
   if(a('data-vis')){valgtVis[a('data-t')]=a('data-vis');tegn();window.scrollTo(0,0);return}
@@ -373,7 +388,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     if(a('data-har')){hh=a('data-har')==='1';if(!hh&&nn===0)nn=vs.x.n0}
     else{var st=/^g\b/.test(vs.x.e)?50:/^(kg|l)$/.test(vs.x.e)?.5:1;if(hh&&a('data-n')==='1'&&nn===vs.x.n0)hh=false;else{nn=Math.max(0,Math.round((nn+st*a('data-n'))*100)/100);hh=nn===0}}
     var sv={h:hh};if(vs.x.n0&&nn!==(vs.x.n!==undefined?vs.x.n:vs.x.n0))sv.n=nn;settSkap(per,vs.x.k,sv);tegn();return}
-  if(a('data-tur')){valgtTur=a('data-tur');if(ruten()!=='handle'){history.pushState({inne:1},'',location.pathname+location.search+'#handle')}tegn();return}
+  if(a('data-tur')){valgtTur=a('data-tur');if(ruten()!=='handle'&&ruten()!=='skap'){history.pushState({inne:1},'',location.pathname+location.search+'#handle')}tegn();return}
+  if(a('data-ft')){var x=FT[a('data-ft')];if(x&&ftDb){var on=!x.ok;ftDb.child(x.id).update(on?{ok:new Date().toISOString(),okAv:'kjokken'}:{ok:null,okAv:null}).catch(function(){})}return}
   if(a('data-per')){valgtPer=a('data-per');tegn();return}
   if(a('data-v')){kryss(a('data-u'),a('data-v'),a('aria-pressed')!=='true');tegn();var n=document.querySelector('[data-v="'+a('data-v')+'"]');if(n)n.focus({preventScroll:true});return}
   var k=a('data-h')||a('data-s'),r=ruten().split('/'),id=r[1]+'-'+r[2],v=huk(id),paa=a('aria-pressed')!=='true';if(paa)v[k]=1;else delete v[k];skriv('kj-h-'+id,{t:Date.now(),v:v});b.setAttribute('aria-pressed',paa);if(a('data-s'))b.parentNode.classList.toggle('ok',paa)});
@@ -384,6 +400,8 @@ document.addEventListener('visibilitychange',friskt);setInterval(friskt,60000);
 
 function koble(){if(!KODE||KODE.length<12||db||!(window.firebase&&firebase.initializeApp))return;
   try{firebase.initializeApp({databaseURL:URLDB,projectId:'familieteamet-edf81'});db=firebase.database().ref('fam/'+KODE+'/kjokken')}catch(e){return}
+  ftDb=firebase.database().ref('fam/'+KODE+'/handleliste');ftDb.on('value',function(s){FT=s.val()||{};if(ruten()==='handle')tegn()});
+  firebase.database().ref('fam/'+KODE+'/handlelaer').on('value',function(s){FTL=s.val()||{};if(ruten()==='handle')tegn()});
   db.child('meny').on('value',function(s){var v=s.val();if(!v)return;skriv('kj-meny',v);pakkUt(v);tegn();hentBilder()});
   db.child('haker').on('value',function(s){H=s.val()||{};skriv('kj-haker',H);if(ruten().indexOf('r/')!==0)tegn()});
   db.child('skap').on('value',function(s){SK=s.val()||{};skriv('kj-skap',SK);if(ruten().indexOf('r/')!==0)tegn()});
