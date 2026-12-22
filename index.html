@@ -755,6 +755,7 @@ body[data-fane=mer] .card{margin-bottom:8px}body[data-fane=mer] .card>h2{font:70
 .pk form.ny{flex-wrap:nowrap;margin:2px 0 10px}.pk form.ny input[type=text]{flex:1 1 auto;min-width:0;font-size:1rem;min-height:46px;border-radius:14px;padding:8px 14px}.pk form.ny button{flex:0 0 46px;min-height:46px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:1.25rem;cursor:pointer}
 .pk details.pkm{border:0;background:none;padding:0;margin:0}.pk .pkm>summary{font-size:.9375rem;font-weight:600;color:var(--muted);min-height:44px;display:flex;align-items:center}.pk .pkm input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 /* v1.120.0 (Thor 22.12.2026): bilder på oppgaver og huskelapper */
+.jfk{display:flex;align-items:center;gap:10px;min-height:46px;margin:2px 0 10px;padding:6px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:1rem;text-decoration:none}.jfk[hidden]{display:none}.jfk i{margin-left:auto;font-style:normal;color:var(--muted)} /* v1.121.0 (Thor 22.12.2026): julefilmer */
 .bl{display:flex;flex-direction:column;gap:8px}.ny-rask .bl{margin:8px 0 10px}.bl[hidden]{display:none}
 .bl-rad{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.bl-rad:empty,.bl-kn:empty{display:none}
 .bl-rad .bl-m,.bl-vent{flex:none;width:92px;height:92px;min-height:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line2);position:relative;cursor:pointer}
@@ -789,6 +790,7 @@ dialog#bildedlg[open]{display:flex;flex-direction:column}
   <div class="dagnav" id="dagnav"></div>
   <div id="dagplan"></div>
   <div class="pkkort" id="pk-kort" hidden></div>
+  <a class="jfk" id="jfk" href="julefilm/" hidden>🎬 Julefilmer og serier <i>›</i></a><script>/* v1.121.0: vises til og med 3. januar 2027, så borte av seg selv */(function(){var a=document.getElementById('jfk');if(new Date()<new Date(2027,0,4)){a.hidden=false;a.href='julefilm/'+location.search;a.addEventListener('click',function(){a.href='julefilm/'+location.search})}})()</script>
   <div id="idag-liste"></div><script>/* v1.108.0: viser forrige bilde av dagens liste før appens kode er lastet (bare samme dag og samme person), så noe er på skjermen med en gang */
 try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');if(!b)return;var d=new Date(),y=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var p=(new URLSearchParams(location.search).get('p')||localStorage.getItem('ft-person')||'').toLowerCase();if(b.d!==y||(p&&b.p!==p))return;var el=document.getElementById('idag-liste');el.innerHTML=b.h;el.style.opacity='.92';
   /* v1.108.3: haken kan trykkes med en gang — den vises grønn straks og utføres når koden er klar (normalt under et halvt sekund) */
@@ -1003,7 +1005,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11200"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11210"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
