@@ -65,7 +65,7 @@ main{max-width:1080px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)
 .dag b{font:600 1.25rem/1.22 var(--serif);margin:1px 0 3px}
 .dag small{font-size:.9375rem;color:var(--mut)}
 .dag .merk{color:var(--mut)}
-.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
+.perh{margin:22px 4px 8px;font-size:1.05rem}.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
 .dag.forbi{opacity:.62}
 .dag.fri{box-shadow:none;background:transparent;border-style:dashed}
 .dag.fri .bi{background:transparent}
@@ -196,7 +196,7 @@ nav.tab button.on{color:var(--agm);background:var(--agbg)}
 /* Kjøkken v1.1.0 (20.12.2026: skapsjekk i appen, ingen utilsiktet zoom) — middager, oppskrifter og handleliste på kjøkkenet. Ukesmenyen på claude.ai er originalen;
    verktoy/speil.mjs speiler den til fam/<kode>/kjokken/{meny,bilder}. Familiens kryss ligger i kjokken/haker (handlelista) og kjokken/skap (skapsjekken).
    Familiekoden (ft-kode) deles med Familieteamet og Livskraft, og står aldri i repoet. */
-var VERSJON='1.1.0';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var VERSJON='1.2.0';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var URLDB='https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app';
 var KODE=null,M=[],H={},VENT={},SK={},valgtVis={},STATUS='',db=null,valgtTur=null,valgtPer=null,LAAS=null;
 var $=function(id){return document.getElementById(id)};
@@ -288,7 +288,11 @@ function ukeKort(u){var t=idag();return '<div class="uke">'+u.dager.map(function
   return '<'+T+' class="kort dag'+(d.dt===t?' idag':'')+(d.dt<t?' forbi':'')+(d.rec?'':' fri')+'"'+rute(u,d)+'>'+bi(d)+'<span class="in"><span class="merk">'+(d.dt===t?'I dag · ':'')+esc(d.d)+' '+kort(d.dt)+'</span><b>'+esc(d.navn)+'</b>'+(d.tid||d.hytte?'<small>'+esc(tidKort(d))+(d.hytte?(d.tid?' · ':'')+'på hytta':'')+'</small>':'')+'</span></'+T+'>'}).join('')+'</div>'}
 function ikon(u){var m=/^(\S+)\s/.exec(u.tittel||'');return u.type&&m?m[1]+' ':''}
 function perTittel(u){return u.type?ikon(u)+spenn(u.start,u.slutt):esc(u.tittel)}
-function visUka(){var u=perNaa();return u?hode('Uka',u.type?ikon(u)+spenn(u.start,u.slutt):esc(u.tittel)+' · '+spenn(u.start,u.slutt))+ukeKort(u)+fot():hode('Uka','')+tomKort('Ingen meny for denne uka','Den legges inn i Ukesmenyen.')}
+function visUka(){var u=perNaa();if(!u)return hode('Uka','')+tomKort('Ingen meny for denne uka','Den legges inn i Ukesmenyen.');
+  /* Thor 22.12.2026: i jul og ferier viser Uka alle periodene som er planlagt framover, ikke bare den som går nå */
+  var h=hode('Uka',u.type?ikon(u)+spenn(u.start,u.slutt):esc(u.tittel)+' · '+spenn(u.start,u.slutt))+ukeKort(u);
+  if(u.type)perNeste().forEach(function(x){h+='<h3 class="perh">'+perTittel(x)+(x.type?'':' · '+spenn(x.start,x.slutt))+'</h3>'+ukeKort(x)});
+  return h+fot()}
 function visNeste(){var L=perNeste();if(!L.length)return hode('Neste uke','')+tomKort('Neste ukes meny er ikke klar ennå','Den kommer av seg selv søndag ettermiddag.')+fot();
   var u=L.filter(function(x){return x.id===valgtPer})[0]||L[0];
   return hode('Neste uke',L.length<2?(u.type?'':esc(u.tittel)+' · ')+spenn(u.start,u.slutt):'')+(L.length>1?'<div class="chips" role="group" aria-label="Velg periode">'+L.map(function(x){return '<button class="chip'+(x===u?' on':'')+'" data-per="'+esc(x.id)+'" aria-pressed="'+(x===u)+'">'+perTittel(x)+'</button>'}).join('')+'</div>':'')+ukeKort(u)+fot()}
