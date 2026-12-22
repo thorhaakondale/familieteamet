@@ -30,7 +30,7 @@ const samling = navn => {
     }
   return ut;
 };
-const menyuker = samling('menyuker'), uker = samling('uker'), menyvarer = samling('menyvarer'), foto = samling('fotobank');
+const menyuker = samling('menyuker'), uker = samling('uker'), menyvarer = samling('menyvarer'), foto = samling('fotobank'), vurdering = samling('vurdering');
 if (!Object.keys(menyuker).length) { console.error('Fant ingen menyuker — stopper uten å skrive'); process.exit(2); }
 if (!foto._kart) { console.error('Fant ikke fotobank/_kart — stopper uten å skrive'); process.exit(2); }
 
@@ -40,16 +40,19 @@ const fra = html.indexOf('/* ============ DATA'), til = html.indexOf('/* =======
 if (fra < 0 || til < fra) { console.error('Ukesmenyen er bygget om — finner ikke regnereglene. Stopper uten å skrive'); process.exit(2); }
 const iDag = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' }).format(new Date());
 process.env.TZ = 'Europe/Oslo';
-const ctx = vm.createContext({ console, Intl });
-vm.runInContext(html.slice(fra, til), ctx, { timeout: 5000 });
-ctx.inn = JSON.stringify({ menyuker, uker, menyvarer });
-const menyer = JSON.parse(vm.runInContext(`(function(){
+function beregn(ukerX) {
+  const ctx = vm.createContext({ console, Intl, document: {} });
+  vm.runInContext(html.slice(fra, til), ctx, { timeout: 5000 });
+  ctx.inn = JSON.stringify({ menyuker, uker: ukerX, menyvarer, vurdering });
+  return JSON.parse(vm.runInContext(`(function(){
   var I=JSON.parse(inn);
   Object.keys(I.menyuker).forEach(function(id){ var w=normUke(id,I.menyuker[id]); if(w) settInnUke(w); });
   var pr=(I.menyvarer.basis||{}).priser||{}; BASIS.forEach(function(b){ if(typeof pr[b[0]]==='number') b[2]=pr[b[0]]; });
   FERIER=((I.menyvarer.ferie||{}).perioder||[]).filter(function(x){return x&&x.fra&&x.til;});
   UKER.forEach(function(u){ fromDoc(u,I.uker[u.id]||null); });
-  return JSON.stringify(UKER.filter(function(u){ return I.menyuker[u.id]; }).map(function(u){
+  VURD=I.vurdering||{};
+  var BR=null; try{ var bo={hidden:true,innerHTML:''}; document.getElementById=function(){return bo;}; brukesFoer(); if(!bo.hidden&&bo.innerHTML) BR={u:(ukeFor(isoToday())||{}).id,h:bo.innerHTML}; }catch(e){}
+  return JSON.stringify({brukes:BR,menyer:UKER.filter(function(u){ return I.menyuker[u.id]; }).map(function(u){
     cur=u; var T=turer(u);
     var need=items(u).filter(function(it){ return vstate(u,it)!=='har'; });
     var liste=T.map(function(t){
@@ -68,7 +71,7 @@ const menyer = JSON.parse(vm.runInContext(`(function(){
       var L=delLinje(it.navn), a=antFor(u,it), k=it.grp+'_'+L.navn.toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60), k0=k;
       for(var i=2;sett[k];i++) k=k0+'-'+i; sett[k]=1;
       var o=it.o, ut={k:k,id:it.id,g:it.grp,z:it.sone,t:it.tur||T[0].k,nv:L.navn,bn:basNavn(it.navn),mg:(L.mg||'')+(!it.fast&&L.ford?(L.mg?' ('+L.ford+')':L.ford):''),har:vstate(u,it)==='har'};
-      if(st(u).varer[it.id]==='kurv') ut.kj=1; if(/skapet/.test(L.kilde||'')) ut.sk=1; if(L.kilde) ut.ki=L.kilde; if(L.notat) ut.no=L.notat; if(it.merk) ut.me=it.merk;
+      if(st(u).varer[it.id]==='kurv') ut.kj=1; ut.p=it.pris||0; if(/skapet/.test(L.kilde||'')) ut.sk=1; if(L.kilde) ut.ki=L.kilde; if(L.notat) ut.no=L.notat; if(it.merk) ut.me=it.merk;
       if(it.sub&&subn[it.sub+'|'+it.grp]) ut.s=subn[it.sub+'|'+it.grp];
       var dg=DAGKODER.filter(function(x){return String(it.dag||'').split('+').indexOf(x)>=0;}).map(function(x){return DAGKORT[x];}).join(', '); if(it.fast&&dg) ut.d=dg;
       if((it.grp==='per'||it.grp==='hus')&&it.iv){ var ps=perStatus(it,u); if(ps&&ps.k==='tom') ut.tom=1; }
@@ -76,36 +79,64 @@ const menyer = JSON.parse(vm.runInContext(`(function(){
       return ut; });
     var tt=tidType(u);
     return {id:u.id,start:u.start,slutt:slutt(u),tittel:tt?tt.ik+' '+spenn(u):'Uke '+u.uke,type:tt?tt.k:'',tips:(u.handel&&u.handel.tips)||'',liste:liste,
-      skap:skap.length?skap:null,gn:gn,soner:ZONEORD.map(function(z){return [z,ZONER[z]];}),
+      skap:skap.length?skap:null,egne:egneFor(u),steg:{bestilt:(st(u).steg&&st(u).steg.bestilt)||null,meny:menyFor(u)},tak:u.basisAv?0:3400,gn:gn,soner:ZONEORD.map(function(z){return [z,ZONER[z]];}),
       dessert:u.dessert?{navn:u.dessert.navn||'',iMiddag:!!u.dessert.iMiddag}:null,
-      dager:u.dager.map(function(d){ var r=d.rec, lages=!!(r&&r.tid&&r.tid!=='—'); return {d:d.d,dt:d.dt,navn:kortNavn(d),rett:d.rett,tid:lages?(r.tid_alene||fmtTid(r.tid)):'',start:lages?(d.start||'Middag kl. 16:30'):'',ikon:(r&&r.ikon)||'🍽️',hytte:(d.tags||[]).indexOf('hytte')>=0,lag:d.lag||'',
+      dager:u.dager.map(function(d){ var r=d.rec, lages=!!(r&&r.tid&&r.tid!=='—'); return {d:d.d,dt:d.dt,navn:kortNavn(d),rett:d.rett,tid:lages?(r.tid_alene||fmtTid(r.tid)):'',start:lages?(d.start||'Middag kl. 16:30'):'',ikon:(r&&r.ikon)||'🍽️',hytte:(d.tags||[]).indexOf('hytte')>=0,lag:d.lag||'',vk:slug(d),vu:(VURD[slug(d)]&&VURD[slug(d)].av)||null,
         rec:lages?r:null}; })};
-  }));
+  })});
 })()`, ctx, { timeout: 10000 }));
+}
+let { menyer, brukes } = beregn(uker);
+
+
+/* ---- det familien har gjort i appen → tilbake til Ukesmenyen (Thor 22.12.2026: appen erstatter PC-dashbordet) ----
+   Skapsjekk (kjokken/skap), egne varer (kjokken/egne), «bestilt» og Meny-sum (kjokken/steg) og vurderinger (kjokken/vurd).
+   Endringene regnes inn med en gang (menyen regnes på nytt med dem), og legges i <mappe>/tilbake.json. Den som kjører,
+   skriver hver av dem med db_write (op merge, path og data som i fila) — ellers mister Ukesmenyen læringen. */
+const hent = async sti => (await (await fetch(BASE + '/kjokken/' + sti + '.json')).json()) || {};
+const [skapApp, egneApp, stegApp, vurdApp] = await Promise.all(['skap', 'egne', 'steg', 'vurd'].map(hent));
+const tilbake = [];
+for (const u of menyer) {
+  const naa = uker[u.id] || {}, data = {};
+  const inn = skapApp[u.id];
+  if (inn && u.skap) {
+    const varer = {}, ant = {};
+    for (const x of u.skap) { const s = inn[x.k]; if (!s) continue;
+      const gml = (naa.varer || {})[x.id];
+      if (typeof s.h === 'boolean') { if (s.h && gml !== 'har') varer[x.id] = 'har'; if (!s.h && gml !== 'trenger' && gml !== 'kurv') varer[x.id] = 'trenger'; }
+      if (typeof s.n === 'number' && x.n0) { const g = ((naa.ant || {})[x.id] || {}).n; if (s.n === x.n0 ? g != null : g !== s.n) ant[x.id] = s.n === x.n0 ? null : { n: s.n, e: x.oe }; }
+    }
+    if (Object.keys(varer).length) data.varer = varer; if (Object.keys(ant).length) data.ant = ant;
+  }
+  const eg = egneApp[u.id];
+  if (eg) { const ut = {}; for (const [id, e] of Object.entries(eg)) { if (!e || !e.t) continue; const g = (naa.egne || {})[id] || {};
+      if (g.t !== e.t || (g.k || 'trenger') !== (e.k || 'trenger') || !!g.off !== !!e.off || (g.tur || '') !== (e.tur || '')) ut[id] = { t: String(e.t).slice(0, 80), tur: e.tur || '', k: e.k === 'kurv' ? 'kurv' : 'trenger', off: !!e.off }; }
+    if (Object.keys(ut).length) data.egne = ut; }
+  const sg = stegApp[u.id];
+  if (sg) { const gb = ((naa.steg || {}).bestilt) || null;
+    if (sg.bestilt && sg.bestilt.ts && !(gb && gb.ts)) data.steg = { bestilt: { ts: sg.bestilt.ts, av: sg.bestilt.av || 'app' } };
+    if (sg.bestilt === false && gb && gb.ts) data.steg = { bestilt: { off: true, ts: 0 } };
+    if (typeof sg.meny === 'number' && sg.meny >= 0 && naa.meny !== sg.meny) data.meny = sg.meny; }
+  if (Object.keys(data).length) tilbake.push({ path: 'uker/' + u.id, data });
+}
+for (const [k, v] of Object.entries(vurdApp)) { if (!v || !v.av) continue; const g = vurdering[k] || {}, av = { ...(g.av || {}) }; let ny = false;
+  for (const [h, sc] of Object.entries(v.av)) if ([1, 2, 3].includes(sc) && av[h] !== sc) { av[h] = sc; ny = true; }
+  if (!ny) continue;
+  tilbake.push({ path: 'vurdering/' + k, data: { av, score: Math.min(...Object.values(av)), navn: v.navn || g.navn || '', ikon: v.ikon || g.ikon || '🍽️', uke: v.uke || g.uke || 0, ts: v.ts || Date.now() } }); }
+if (tilbake.length) { /* regn menyen på nytt med det familien har gjort i appen, så anslag og «trolig tomt» stemmer */
+  const ny = JSON.parse(JSON.stringify(uker)), dyp = (m, d) => { for (const [k, v] of Object.entries(d)) { if (v && typeof v === 'object' && !Array.isArray(v)) { m[k] = m[k] && typeof m[k] === 'object' ? m[k] : {}; dyp(m[k], v); } else if (v === null) delete m[k]; else m[k] = v; } };
+  for (const t of tilbake) { const [samling, id] = t.path.split('/'); if (samling === 'uker') { ny[id] = ny[id] || {}; dyp(ny[id], t.data); } else vurdering[id] = { ...(vurdering[id] || {}), ...t.data }; }
+  for (const id of Object.keys(ny)) { const b = (ny[id].steg || {}).bestilt; if (b && b.off) delete ny[id].steg.bestilt; }
+  ({ menyer, brukes } = beregn(ny));
+}
+fs.writeFileSync(path.join(mappe, 'tilbake.json'), JSON.stringify(tilbake, null, 1));
+console.log('Fra appen tilbake til Ukesmenyen: ' + (tilbake.map(t => t.path + ' (' + Object.keys(t.data).join(', ') + ')').join(' · ') || 'ingenting nytt') + (tilbake.length ? ' — SKRIV tilbake.json MED db_write (merge)!' : ''));
 
 /* ---- ta med det appen trenger, ikke mer ---- */
 const REC = ['mal', 'temp', 'utstyr', 'deler', 'flyt', 'frem', 'husk', 'fordeling', 'utenDelnr', 'porsj', 'tid_to'];
 const fraDato = new Date(Date.parse(iDag) - 7 * 864e5).toISOString().slice(0, 10);
 const med = menyer.filter(u => u.slutt >= fraDato);
-for (const u of med) if (!u.skap) { delete u.skap; delete u.gn; delete u.soner; }
-
-/* skapsjekken fra appen → tilbake til Ukesmenyen. Skriptet kan ikke skrive dit selv: det legger endringene i <mappe>/tilbake.json,
-   og den som kjører, skriver hver av dem med db_write (op merge, path uker/<uke>, data = feltet «data»). */
-const skapApp = await (await fetch(BASE + '/kjokken/skap.json')).json() || {};
-const tilbake = [];
-for (const u of med) {
-  const inn = skapApp[u.id]; if (!inn || !u.skap) continue;
-  const varer = {}, ant = {}, naa = uker[u.id] || {};
-  for (const x of u.skap) { const s = inn[x.k]; if (!s) continue;
-    const gml = (naa.varer || {})[x.id];
-    if (typeof s.h === 'boolean') { if (s.h && gml !== 'har') varer[x.id] = 'har'; if (!s.h && gml !== 'trenger' && gml !== 'kurv') varer[x.id] = 'trenger'; }
-    if (typeof s.n === 'number' && x.n0) { const g = ((naa.ant || {})[x.id] || {}).n; if (s.n === x.n0 ? g != null : g !== s.n) ant[x.id] = s.n === x.n0 ? null : { n: s.n, e: x.oe }; }
-  }
-  const data = {}; if (Object.keys(varer).length) data.varer = varer; if (Object.keys(ant).length) data.ant = ant;
-  if (Object.keys(data).length) tilbake.push({ path: 'uker/' + u.id, data });
-}
-fs.writeFileSync(path.join(mappe, 'tilbake.json'), JSON.stringify(tilbake, null, 1));
-console.log('Skapsjekk tilbake til Ukesmenyen: ' + (tilbake.map(t => t.path + ' (' + (Object.keys(t.data.varer || {}).length + Object.keys(t.data.ant || {}).length) + ')').join(' ') || 'ingenting nytt'));
+for (const u of med) { if (!u.skap) { delete u.skap; delete u.gn; delete u.soner; } if (brukes && brukes.u === u.id) u.brukes = brukes.h; }
 const kart = foto._kart.kart || {}, bilder = {}, mangler = new Set();
 const stiBilder = await (await fetch(BASE + '/kjokken/bilder.json?shallow=true')).json() || {};
 const finnes = Object.keys(stiBilder), brukt = new Set();
@@ -137,7 +168,7 @@ const send = async (sti, metode, body) => { const r = await fetch(BASE + '/kjokk
 for (const k of nyeB) await send('bilder/' + encodeURIComponent(k), 'PUT', bilder[k]);
 const p = {}; endret.forEach(k => { p[k] = meny[k]; }); bort.forEach(k => { p[k] = null; });
 if (Object.keys(p).length) await send('meny', 'PATCH', p);
-if (bort.length) for (const g of ['haker', 'skap']) await send(g, 'PATCH', Object.fromEntries(bort.map(k => [k, null])));
+if (bort.length) for (const g of ['haker', 'skap', 'egne', 'steg']) await send(g, 'PATCH', Object.fromEntries(bort.map(k => [k, null])));
 for (const k of bortB) await send('bilder/' + encodeURIComponent(k), 'DELETE');
 await send('status', 'PUT', { ts: new Date().toISOString() });
 const les = await (await fetch(BASE + '/kjokken/meny.json')).json() || {};

@@ -1,6 +1,6 @@
 /* Kjøkken — appskallet caches, så oppskriften åpner uten dekning. Rydder BARE egne cacher (kj-v*): Familieteamet (ft-*), Livskraft (lk-*)
    og Kompasset (kp-*) bor på samme origin. Bildene ligger i kj-bilder og ryddes av appen selv. Databasen caches aldri her. */
-var C='kj-v134';
+var C='kj-v140';
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'])}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C&&k.indexOf('kj-v')===0}).map(function(k){return caches.delete(k)}))}).then(function(){return clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);
