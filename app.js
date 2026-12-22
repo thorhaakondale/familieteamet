@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.123.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.123.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -2429,18 +2429,25 @@ var FOKUS_T=null;
 /* v1.123.0 (Thor 22.12.2026): widgeten viser også dagens hendelser og belastningen. kalender/ skrives av Claude (leser familiekalenderen) hver morgen:
    {ts, dager:{'ÅÅÅÅ-MM-DD':[{t,s,n}]}} — t = start, s = slutt, tom t = hele dagen. Er personen på tur, tas dagsprogrammet (fravaer/<dato>/<person>/linjer) med. */
 var KALENDER={};
+/* v1.123.1 (Thor 22.12.2026): dagens middag fra Kjøkken står på kalendersiden når dagen har under to kalenderhendelser. Menyen er stor (ca. 220 kB),
+   så den hentes bare når Kjøkken er oppdatert, og bare navn og spisetid tas vare på. */
+var MIDDAG={ts:'',d:{}}; try{MIDDAG=JSON.parse(localStorage.getItem('ft-middag')||'null')||MIDDAG}catch(e){}
+function middagLes(meny){ var ut={}; Object.keys(meny||{}).forEach(function(k){ try{ var u=JSON.parse(meny[k].j); (u.dager||[]).forEach(function(x){ if(!x||!x.dt||!x.navn) return;
+  var m=String(x.start||'').match(/mat (\d{1,2}:\d{2})/g)||String(x.start||'').match(/kl\. (\d{1,2}:\d{2})/g), t=m?m[m.length-1].replace(/^\D+/,''):''; ut[x.dt]={n:String(x.navn).slice(0,60),t:t}; }) }catch(e){} }); return ut }
+function middagSync(ts){ if(!db||!ts||MIDDAG.ts===ts) return; db.child('kjokken/meny').once('value').then(function(s){ var d=middagLes(s.val()); if(!Object.keys(d).length) return; MIDDAG={ts:ts,d:d}; try{localStorage.setItem('ft-middag',JSON.stringify(MIDDAG))}catch(e){} fokusSync() }).catch(function(){}) }
 function fokusKal(p,dag){ var yd=ymd(dag), ut=[], sett={};
-  function legg(t,s,n){ n=String(n||'').trim().slice(0,80); var k=n.toLowerCase(); if(!n||sett[k]) return; sett[k]=1; ut.push({t:/^\d{1,2}:\d{2}$/.test(t||'')?t:'',s:/^\d{1,2}:\d{2}$/.test(s||'')?s:'',n:n}); }
-  var K=(KALENDER&&KALENDER.dager)||{}; Object.keys(K[yd]||{}).forEach(function(i){var h=K[yd][i]; if(h) legg(h.t,h.s,h.n)});
+  function legg(t,s,n,m){ n=String(n||'').trim().slice(0,80); var k=n.toLowerCase(); if(!n||sett[k]) return; sett[k]=1; ut.push({t:/^\d{1,2}:\d{2}$/.test(t||'')?t:'',s:/^\d{1,2}:\d{2}$/.test(s||'')?s:'',n:n,m:m?1:undefined}); }
+  var K=(KALENDER&&KALENDER.dager)||{}; Object.keys(K[yd]||{}).forEach(function(i){var h=K[yd][i]; if(h) legg(h.t,h.s,h.n)}); var antKal=ut.length;
   var f=FRAVAER&&FRAVAER[yd]&&FRAVAER[yd][p]; if(f){ var L=f.linjer||[]; Object.keys(L).forEach(function(i){ if(L[i]) legg(L[i].t,'',L[i].x) }); if(!ut.length&&f.navn) legg('','',f.navn); }
-  ut.sort(function(a,b){ var x=a.t?('0'+a.t).slice(-5):'', y=b.t?('0'+b.t).slice(-5):''; return x<y?-1:x>y?1:0 });
+  var M=MIDDAG.d[yd]; if(M&&antKal<2&&!ut.some(function(x){return M.t?x.t===M.t:/spis|middag|\bmat\b|invitert/i.test(x.n)})) legg(M.t,'',M.n,1);
+  ut.sort(function(a,b){ var x=a.t?('0'+a.t).slice(-5):a.m?'16:30':'', y=b.t?('0'+b.t).slice(-5):b.m?'16:30':''; return x<y?-1:x>y?1:0 });
   return ut.slice(0,12) }
 function fokusRader(p,dag,medHenger){var man=mandag(dag),key=ukeKey(man),di=(dag.getDay()+6)%7,yd=ymd(dag),ut=[],gjort=0;
   planUke(man).forEach(function(s){ if(s.dag!==di||s.person!==p||!s.o) return; if(s.o.bonus) return;
-    if(erGjort(key,s.key)){gjort++;return}
+    if(erGjort(key,s.key)){gjort++;return} if(medHenger&&pkOppgIKort(s.o.id)) return;
     var t=(s.o.minn&&s.o.minn.tid&&minnPaa(s.o,yd))?String(s.o.minn.tid):'';
     ut.push({n:String(s.o.navn||'').slice(0,80),t:t,i:String(s.o.ikon||'').slice(0,4),g:gruppeFor(s.o),m:+s.o.min||0}); });
-  if(medHenger){ var v0=valgt; try{ valgt=p; forfalte().forEach(function(s){ ut.push({n:String(s.o.navn||'').slice(0,80),t:'',i:String(s.o.ikon||'').slice(0,4),g:'Henger',m:+s.o.min||0,h:1}) }) }catch(e){} finally{ valgt=v0 } }
+  if(medHenger&&!fravFor(yd,p)){ /* v1.123.1: samme regel som tavla — på en fraværsdag vises ikke det som henger */ var v0=valgt; try{ valgt=p; forfalte().forEach(function(s){ if(pkOppgIKort(s.o.id)) return; ut.push({n:String(s.o.navn||'').slice(0,80),t:'',i:String(s.o.ikon||'').slice(0,4),g:'Henger',m:+s.o.min||0,h:1}) }) }catch(e){} finally{ valgt=v0 } }
   var rek=['Morgen','Dagen','Huskelapper','Etter skolen','Trening','Måltider','Rydding','Vask','Grovvask','Vedlikehold','Hytta','Sesong','Sikkerhet','Fritid','Kveld','Henger'];
   ut.sort(function(a,b){ if(a.t&&b.t) return a.t<b.t?-1:a.t>b.t?1:0; if(a.t!==b.t) return a.t?-1:1; return rek.indexOf(a.g)-rek.indexOf(b.g) });
   var Z={g:90,o:150}, last=0; try{ last=dagLast(p,yd); Z=soner(yd) }catch(e){}
@@ -2692,6 +2699,7 @@ function slaaSammenOppg(liste){
     db.child('pengeplan').on('value',function(snap){PENGE=snap.val()||{};tegnPenger()}); /* v1.68 */
     db.child('turer').on('value',function(snap){TURER=snap.val()||{};TURER_LASTET=true;synkTurOppg();tegn();VARSLET_NAA=false;planleggVarsler()});
     db.child('kalender').on('value',function(snap){KALENDER=snap.val()||{};try{fokusSync()}catch(e){}}); /* v1.123.0 */
+    db.child('kjokken/status').on('value',function(snap){var x=snap.val();try{middagSync(x&&x.ts)}catch(e){}}); /* v1.123.1 */
     db.child('dyner').on('value',function(snap){DYNER=snap.val()||{};synkTurOppg();tegn()});
     db.child('pakk').on('value',function(snap){PAKK=snap.val()||{};tegnPakk()});
     db.child('fravaer').on('value',function(snap){FRAVAER=snap.val()||{};FRAV_LASTET=true;setTimeout(planleggBackup,0);try{localStorage.setItem('ft-fravaer',JSON.stringify(FRAVAER))}catch(e){};tegn();planleggVarsler();ryddMinn()}); /* v1.39: nytt fravær kan avbestille lapp-varsler */
