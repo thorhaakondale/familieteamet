@@ -196,7 +196,7 @@ nav.tab button.on{color:var(--agm);background:var(--agbg)}
 /* Kjøkken v1.1.0 (20.12.2026: skapsjekk i appen, ingen utilsiktet zoom) — middager, oppskrifter og handleliste på kjøkkenet. Ukesmenyen på claude.ai er originalen;
    verktoy/speil.mjs speiler den til fam/<kode>/kjokken/{meny,bilder}. Familiens kryss ligger i kjokken/haker (handlelista) og kjokken/skap (skapsjekken).
    Familiekoden (ft-kode) deles med Familieteamet og Livskraft, og står aldri i repoet. */
-var VERSJON='1.3.3';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var VERSJON='1.3.4';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var URLDB='https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app';
 var KODE=null,M=[],H={},VENT={},SK={},valgtVis={},STATUS='',db=null,valgtTur=null,valgtPer=null,LAAS=null;
 var $=function(id){return document.getElementById(id)};
@@ -270,7 +270,7 @@ function hentBilder(){if(!window.caches||!KODE)return;var alle=[];M.forEach(func
 /* ---- visningene ---- */
 function fot(){if(!STATUS)return '';var d=STATUS.slice(0,10),gml=d<pluss(idag(),-8);return '<p class="fot'+(gml?' gml':'')+'">'+(gml?'Menyen er ikke oppdatert siden '+kort(d):'Oppdatert fra Ukesmenyen '+(d===idag()?'i dag':kort(d)))+' · versjon '+VERSJON+'</p>'}
 var NB='<p class="nb"><b>NB:</b> Endringer i Ukesmenyen på PC kommer først inn her når menyen oppdateres, og haker her går ikke tilbake til PC-en. Bruk enten appen eller PC-en for samme handletur.</p>';
-function hode(t,u){return NB+'<div class="hode"><h1>'+t+'</h1>'+(u?'<span class="u">'+u+'</span>':'')+'</div>'}
+function hode(t,u){return '<div class="hode"><h1>'+t+'</h1>'+(u?'<span class="u">'+u+'</span>':'')+'</div>'}
 function tomKort(a,b){return '<div class="kort tom"><b>'+a+'</b>'+b+'</div>'}
 function rute(u,d){return d.rec?' data-gaa="#r/'+esc(u.id)+'/'+d.dt+'"':''}
 function tidKort(d){return String(d.tid||'').split(' · ')[0]}
