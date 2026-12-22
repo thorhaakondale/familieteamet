@@ -45,7 +45,7 @@ details{margin-top:24px}summary{font-weight:700;min-height:44px;display:flex;ali
 <div id="ut" aria-live="polite"></div>
 <p class="fot">Det jeg anbefaler mest, ligger øverst. Karakteren er fra IMDb (1–10). Filmer flyttes mellom tjenestene, så søk på tittelen hvis den mangler.</p>
 </main>
-<script src="tips.js?v=1"></script><script src="sesong.js?v=1"></script>
+<script src="tips.js?v=2"></script><script src="sesong.js?v=1"></script>
 <script>
 var q=new URLSearchParams(location.search),p=q.get('p')||'',K=q.get('k')||'';
 try{p=p||localStorage.getItem('ft-person')||'';K=K||localStorage.getItem('ft-kode')||''}catch(e){}
@@ -62,7 +62,7 @@ function tvl(){return ((TVPROG[S]||[]).filter(function(t){return t&&t[0]>=IDAG})
 function kort(f,i,svar){
   return '<article class="k'+(i===0?' f':'')+'">'+(i===0?'<span class="fv">★ Førstevalg</span>':'')+'<div class="topp"><h3>'+e(f.t)+'</h3>'+(f.imdb?'<span class="im"><small>IMDb</small>'+e(f.imdb)+'</span>':'<span class="im"><small>Ingen IMDb-karakter</small></span>')+'</div><p class="m">'+e(f.m)+'</p>'+
   '<p class="rd '+e(f.r)+'"><b>'+e(RAAD[f.r]||'Grei')+'</b>'+e(f.rt)+'</p><p>'+e(f.x)+'</p><span class="h'+(f.lei?' lei':'')+'">'+e(f.h)+'</span>'+
-  '<div class="ln">'+lk(f.u,f.un||'Åpne',1)+(f.apple?lk('https://tv.apple.com/no/search?term='+encodeURIComponent(f.apple),'Apple TV'):'')+(f.i?lk(/^tt\d+$/.test(f.i)?'https://www.imdb.com/title/'+f.i+'/':'https://www.imdb.com/find/?q='+encodeURIComponent(f.i),'IMDb'):'')+(f.j?lk(JW+f.j,'JustWatch'):'')+'</div>'+
+  '<div class="ln">'+(Array.isArray(f.l)?f.l:[[f.un||'Åpne',f.u]].concat(f.apple?[['Apple TV','https://tv.apple.com/no/search?term='+encodeURIComponent(f.apple)]]:[])).map(function(a,n){return lk(a[1],a[0],n===0)}).join('')+(f.i?lk(/^tt\d+$/.test(f.i)?'https://www.imdb.com/title/'+f.i+'/':'https://www.imdb.com/find/?q='+encodeURIComponent(f.i),'IMDb'):'')+(f.j?lk(JW+f.j,'JustWatch'):'')+'</div>'+
   (svar?'<div class="ln sv"><button type="button" data-id="'+e(f.id)+'" data-v="ferdig">✓ Ferdig</button><button type="button" data-id="'+e(f.id)+'" data-v="nei">Ikke for oss</button></div>':'')+'</article>'}
 function fredag(){
   var h='<div class="rut">',rest=[];
