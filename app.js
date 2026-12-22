@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.119.5'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.120.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -406,7 +406,7 @@ function aapneArk(id,knapp){
   var d=document.getElementById('ark');
   byggDagrad(o,knapp,d);
   document.getElementById('ark-handling').innerHTML=''; /* v1.19: bytt-raden ligger i dagvelgeren */
-  byggArkMinn(o); byggArkSlett(o,arkForekomst(knapp));
+  byggArkBilder(o); byggArkMinn(o); byggArkSlett(o,arkForekomst(knapp));
   d.dataset.id=id;
   if(!d.open)d.showModal();
 }
@@ -1903,7 +1903,7 @@ function tegnIdag(){ try{pkKort()}catch(e){}
         var alleD=s.felles.every(function(x){return erGjort(fk,x.key)}), antD=s.felles.filter(function(x){return erGjort(fk,x.key)}).length;
         var av=s.felles.map(function(x){var q=PMAP[x.person];return '<span class="av'+(erGjort(fk,x.key)?' ok':'')+'" style="--pc:'+q.farge+'" title="'+esc(q.navn)+'">'+esc(q.kort)+'</span>'}).join('');
         var rkF=rytmeKort(s.o), metaF=(s.o.minn&&s.o.minn.tid?'⏰ '+esc(lukeNavn(s.o.minn.tid,ydag))+' · ':'')+(rkF?'↻ '+rkF+' · ':'')+(s.o.min?s.o.min+' min · ':'')+'alle sammen · '+antD+' av '+s.felles.length+(s.o.notat||s.o.lenke?' · trykk ⓘ for stegene':'');
-        var tF='<div class="tile'+(alleD?' done':'')+(s.o.bonus?' bonus':'')+'" style="--pc:var(--accent)"><button class="tmain" data-k="'+esc(fk)+'" data-f="'+esc(s.felles.map(function(x){return x.key}).join(','))+'" aria-pressed="'+alleD+'"><span class="chk">✓</span><span class="ik">'+s.o.ikon+'</span><span class="tx"><span class="nm">'+esc(s.o.navn)+'<span class="pt num">+'+(s.o.poeng*s.felles.length)+'</span></span><span class="mt">'+metaF+'</span><span class="avs">'+av+'</span></span></button><span class="side">'+arkKnapp(s.o)+'<button hidden class="tb" title="Utsett for alle" aria-label="Utsett for alle" data-k="'+esc(s.felles[0].ukeKey||key)+'" data-o="'+esc(s.o.id)+'" data-d="'+s.dag+'" data-dag0="'+(s.felles[0].flyttet?s.felles[0].fraDag:s.dag)+'" data-felles="'+esc(s.felles.map(function(x){return x.orig}).join(','))+'">⇄</button></span></div>';
+        var tF='<div class="tile'+(alleD?' done':'')+(s.o.bonus?' bonus':'')+'" style="--pc:var(--accent)"><button class="tmain" data-k="'+esc(fk)+'" data-f="'+esc(s.felles.map(function(x){return x.key}).join(','))+'" aria-pressed="'+alleD+'"><span class="chk">✓</span><span class="ik">'+s.o.ikon+'</span><span class="tx"><span class="nm">'+esc(s.o.navn)+bildeMerke(s.o)+'<span class="pt num">+'+(s.o.poeng*s.felles.length)+'</span></span><span class="mt">'+metaF+'</span><span class="avs">'+av+'</span></span></button><span class="side">'+arkKnapp(s.o)+'<button hidden class="tb" title="Utsett for alle" aria-label="Utsett for alle" data-k="'+esc(s.felles[0].ukeKey||key)+'" data-o="'+esc(s.o.id)+'" data-d="'+s.dag+'" data-dag0="'+(s.felles[0].flyttet?s.felles[0].fraDag:s.dag)+'" data-felles="'+esc(s.felles.map(function(x){return x.orig}).join(','))+'">⇄</button></span></div>';
         if(alleD) FERD.push(tF); else ghArr.push({h:tF,seg:segFor(s.o,g)});
         return;
       }
@@ -1919,7 +1919,7 @@ function tegnIdag(){ try{pkKort()}catch(e){}
       if(!erBarn){var tm=tidMerke(s.o,ydag); if(tm) meta=tm+(meta?' ':'')+meta;} /* v1.92.0: tidsmerket først i linja under, så det aldri kuttes bort av lange navn */
       var tk=s.ukeKey||key;
       var navnVis=s.o.navn; if(done&&lkTyper(s.o.id)){var lt=lkType(s.key,tk); navnVis+=lt?' — logget i Livskraft ('+lt+') ✓':(s.o.kat==='Trening'?' — bonusøkt (ikke logget i Livskraft)':'');}
-      var tS='<div class="tile'+(done?' done':'')+(s.forfalt?' hg':'')+(s.o.bonus?' bonus':'')+'" style="--pc:'+p.farge+'"><button class="tmain" data-k="'+esc(tk)+'" data-s="'+esc(s.key)+'" data-p="'+esc(s.person)+'" aria-pressed="'+done+'"><span class="chk">✓</span><span class="ik">'+s.o.ikon+'</span><span class="tx"><span class="nm">'+esc(navnVis)+mdTag(s.o,s.dato||NAA)+(s.o.bonus?'<span class="pt num bo">+'+s.o.poeng+' bonus</span>':'<span class="pt num">+'+s.o.poeng+'</span>')+'</span><span class="mt">'+meta+'</span></span></button><span class="side">'+arkKnapp(s.o)+'<button hidden class="tb" title="Bytt oppgaven til en annen" aria-label="Bytt til en annen" data-k="'+esc(tk)+'" data-o="'+esc(s.o.id)+'" data-d="'+s.dag+'" data-fra="'+esc(s.orig)+'" data-naa="'+esc(s.person)+'" data-dag0="'+(s.flyttet?s.fraDag:s.dag)+'"'+(s.forfalt?' data-forfalt="1"':'')+(s.utsatt?' data-uts="'+esc(s.fraUke)+'" data-utsk="'+esc(s.fraKey)+'"':'')+'>⇄</button></span></div>';
+      var tS='<div class="tile'+(done?' done':'')+(s.forfalt?' hg':'')+(s.o.bonus?' bonus':'')+'" style="--pc:'+p.farge+'"><button class="tmain" data-k="'+esc(tk)+'" data-s="'+esc(s.key)+'" data-p="'+esc(s.person)+'" aria-pressed="'+done+'"><span class="chk">✓</span><span class="ik">'+s.o.ikon+'</span><span class="tx"><span class="nm">'+esc(navnVis)+bildeMerke(s.o)+mdTag(s.o,s.dato||NAA)+(s.o.bonus?'<span class="pt num bo">+'+s.o.poeng+' bonus</span>':'<span class="pt num">+'+s.o.poeng+'</span>')+'</span><span class="mt">'+meta+'</span></span></button><span class="side">'+arkKnapp(s.o)+'<button hidden class="tb" title="Bytt oppgaven til en annen" aria-label="Bytt til en annen" data-k="'+esc(tk)+'" data-o="'+esc(s.o.id)+'" data-d="'+s.dag+'" data-fra="'+esc(s.orig)+'" data-naa="'+esc(s.person)+'" data-dag0="'+(s.flyttet?s.fraDag:s.dag)+'"'+(s.forfalt?' data-forfalt="1"':'')+(s.utsatt?' data-uts="'+esc(s.fraUke)+'" data-utsk="'+esc(s.fraKey)+'"':'')+'>⇄</button></span></div>';
       if(done) FERD.push(tS); else ghArr.push({h:tS,seg:segFor(s.o,g)});
     });
     /* v1.70: huskelapper — de tre første vises, resten bak ett trykk, så de ikke skygger for det viktige (barna ser alle sine) */
@@ -2455,6 +2455,74 @@ document.getElementById('uke-forrige').onclick=function(){visUke=addDays(visUke,
 document.getElementById('uke-neste').onclick=function(){visUke=addDays(visUke,7);tegnUke()};
 document.getElementById('uke-naa').onclick=function(){visUke=mandag(NAA);tegnUke()};
 function gaaTil(id){var m=document.getElementById(id);if(!m)return;var off=0;document.querySelectorAll('.dale-nav').forEach(function(n){var cs=getComputedStyle(n);if(cs.position==='sticky'||cs.position==='fixed'){var r=n.getBoundingClientRect();if(r.top<=1)off=Math.max(off,r.height)}});var y=m.getBoundingClientRect().top+window.pageYOffset-off-16;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
+/* ---------- v1.120.0 (Thor 22.12.2026): bilder på oppgaver og huskelapper — ta bilde med kameraet eller velg fra telefonen ----------
+   Oppgaven har bare en liste over bilde-id-er (oppgaver/<id>/bilder/<bid>=tid), så lista er like rask som før. Miniatyr og bildetekst ligger i
+   bilder/<id>/<bid>, selve bildet i bildefull/<bid> og hentes først når det åpnes. Bildene ligger bare i familiens database, aldri i repoet. */
+var BILDE_CACHE={}, BILDE_VENTER={}, NY_BILDER=[], BILDE_N=0;
+function bildeAnt(o){return o&&o.bilder?Object.keys(o.bilder).length:0}
+function bildeMerke(o){var n=bildeAnt(o);return n?'<span class="bm" aria-label="'+n+(n===1?' bilde':' bilder')+'">📷'+(n>1?' '+n:'')+'</span>':''}
+function bildeKrymp(fil){
+  return new Promise(function(ok,feil){var u=URL.createObjectURL(fil),im=new Image();im.onload=function(){ok([im,u])};im.onerror=function(){URL.revokeObjectURL(u);feil(new Error('format'))};im.src=u}).then(function(x){
+    function lag(maks,kval){var im=x[0],s=Math.min(1,maks/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+      var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',kval)}
+    var r={full:lag(1600,0.8),mini:lag(260,0.7)};URL.revokeObjectURL(x[1]);return r})}
+function bildeLagre(id,b){ /* svarer først når databasen har tatt imot bildet */
+  if(!db) return Promise.reject(new Error('nett'));
+  var bid='b'+Date.now().toString(36)+(BILDE_N++).toString(36)+Math.random().toString(36).slice(2,6), ts=Date.now(), upd={};
+  upd['oppgaver/'+id+'/bilder/'+bid]=ts; upd['bilder/'+id+'/'+bid]={mini:b.mini,by:valgt||'familie',ts:ts}; upd['bildefull/'+bid]=b.full;
+  BILDE_CACHE[bid]=b.full; return db.update(upd)}
+function bildeFiler(liste,hver){ /* ett om gangen, så telefonen ikke går tom for minne */
+  return [].slice.call(liste||[]).reduce(function(p,f){return p.then(function(){return bildeKrymp(f).then(hver,function(){toast('Kunne ikke lese bildet')})})},Promise.resolve())}
+function bildeKnapper(el,naarValgt){ /* to knapper: på Android gir bildevelgeren ikke kamera, så kameraet har sin egen */
+  el.innerHTML='<label class="bk">📷 Ta bilde<input type="file" accept="image/*" capture="environment"></label><label class="bk">🖼️ Velg bilder<input type="file" accept="image/*" multiple></label>';
+  el.querySelectorAll('input').forEach(function(i){
+    i.addEventListener('click',function(){window.FT_KAMERA=Date.now()}); /* kameraet skjuler appen: ikke last inn ny versjon mens det er åpent */
+    i.addEventListener('cancel',function(){window.FT_KAMERA=0});
+    i.onchange=function(){var f=[].slice.call(i.files||[]);i.value='';if(!f.length){window.FT_KAMERA=0;return}
+      window.FT_KAMERA=Date.now();Promise.resolve(naarValgt(f)).catch(function(){}).then(function(){window.FT_KAMERA=0})}})}
+function byggArkBilder(o){
+  var el=document.getElementById('ark-bilder'); if(!el) return; var kan=erVoksen()&&!o.tur;
+  el.innerHTML='<div class="bl-rad"></div><div class="bl-kn"></div>'; el.hidden=!(kan||bildeAnt(o)); if(el.hidden) return;
+  var rad=el.firstChild; tegnArkBilder(o,rad);
+  if(kan) bildeKnapper(el.lastChild,function(filer){
+    BILDE_VENTER[o.id]=(BILDE_VENTER[o.id]||0)+filer.length; vent();
+    function vent(){var r=arkRad(o.id);if(!r)return;r.querySelectorAll('.bl-vent').forEach(function(x){x.remove()});for(var i=0;i<(BILDE_VENTER[o.id]||0);i++){var s=document.createElement('span');s.className='bl-vent';s.textContent='Lagrer …';r.appendChild(s)}}
+    return bildeFiler(filer,function(b){return bildeLagre(o.id,b).catch(function(e){toast(e&&e.message==='nett'?'Ingen nettkontakt — prøv igjen':'Bildet ble ikke lagret')})}).then(function(){
+      BILDE_VENTER[o.id]=0; var r=arkRad(o.id); if(r) tegnArkBilder(o,r); tegn()})});
+}
+function arkRad(id){var d=document.getElementById('ark');return d&&d.open&&d.dataset.id===id?d.querySelector('#ark-bilder .bl-rad'):null}
+function tegnArkBilder(o,rad){
+  if(!bildeAnt(o)||!db){rad.innerHTML=bildeAnt(o)?'<span class="small">Bildene vises når appen har nett.</span>':'';return}
+  if(!rad.children.length) rad.innerHTML=Object.keys(o.bilder).map(function(){return '<span class="bl-vent"></span>'}).join('');
+  db.child('bilder/'+o.id).once('value').then(function(sn){var v=sn.val()||{}, L=Object.keys(v).sort(function(a,b){return (v[a].ts||0)-(v[b].ts||0)}).map(function(k){return {id:k,mini:v[k].mini,tekst:v[k].tekst||''}});
+    rad.innerHTML=L.map(function(b,i){return '<button type="button" class="bl-m" data-i="'+i+'" aria-label="Åpne bilde '+(i+1)+(b.tekst?': '+esc(b.tekst):'')+'"><img alt="" src="'+esc(b.mini)+'"></button>'}).join('');
+    rad.querySelectorAll('.bl-m').forEach(function(b){b.onclick=function(e){e.stopPropagation();bildeVis(o,L,+b.dataset.i)}});
+  }).catch(function(){rad.innerHTML='<span class="small">Fikk ikke hentet bildene.</span>'})}
+function bildeVis(o,L,i){
+  var d=document.getElementById('bildedlg'), im=d.querySelector('img'), tx=d.querySelector('.bv-tekst'), fl=d.querySelector('.bv-flate'), sl=d.querySelector('.bv-slett');
+  function vis(n){i=(n+L.length)%L.length; var b=L[i]; fl.classList.remove('stor'); fl.scrollTo(0,0); im.src=b.mini; im.alt=b.tekst||'Bilde '+(i+1);
+    tx.innerHTML=(L.length>1?'<b>'+(i+1)+' av '+L.length+'</b> ':'')+esc(b.tekst); d.querySelectorAll('.bv-nav').forEach(function(x){x.hidden=L.length<2}); sl.textContent='🗑 Slett'; sl.dataset.sikker='';
+    if(BILDE_CACHE[b.id]) im.src=BILDE_CACHE[b.id];
+    else db.child('bildefull/'+b.id).once('value').then(function(s){var v=s.val();if(!v)return;BILDE_CACHE[b.id]=v;if(L[i]===b)im.src=v}).catch(function(){toast('Fikk ikke hentet bildet')})}
+  sl.hidden=!erVoksen();
+  sl.onclick=function(){ if(!sl.dataset.sikker){sl.dataset.sikker='1';sl.textContent='Trykk igjen for å slette';return}
+    var b=L[i],upd={}; upd['oppgaver/'+o.id+'/bilder/'+b.id]=null; upd['bilder/'+o.id+'/'+b.id]=null; upd['bildefull/'+b.id]=null;
+    db.update(upd).then(function(){delete BILDE_CACHE[b.id]; if(o.bilder){delete o.bilder[b.id]; if(!bildeAnt(o)) delete o.bilder} d.close(); var r=arkRad(o.id); if(r) tegnArkBilder(o,r); tegn(); toast('Bildet er slettet')}).catch(function(){toast('Kunne ikke slette')})};
+  d.querySelector('.bv-forrige').onclick=function(){vis(i-1)}; d.querySelector('.bv-neste').onclick=function(){vis(i+1)};
+  d.querySelector('.bv-lukk').onclick=function(){d.close()};
+  im.onclick=function(e){var r=im.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height; if(fl.classList.toggle('stor')) fl.scrollTo(im.offsetWidth*x-fl.clientWidth/2,im.offsetHeight*y-fl.clientHeight/2)}; /* trykk = zoom der du trykket */
+  var sx=null; fl.ontouchstart=function(e){sx=e.touches.length===1&&!fl.classList.contains('stor')?e.touches[0].clientX:null}; fl.ontouchend=function(e){if(sx===null||L.length<2)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)vis(i+(dx<0?1:-1))};
+  d.onkeydown=function(e){if(L.length>1&&e.key==='ArrowRight')vis(i+1);if(L.length>1&&e.key==='ArrowLeft')vis(i-1)};
+  vis(i); if(!d.open) d.showModal()}
+/* bilder på en ny huskelapp: ligger klare i skjemaet og lagres sammen med lappen */
+function tegnNyBilder(){var r=document.getElementById('nr-bilder'); if(!r) return;
+  r.innerHTML=NY_BILDER.map(function(b,i){return '<button type="button" class="bl-m" data-i="'+i+'" aria-label="Fjern bilde '+(i+1)+'"><img alt="" src="'+b.mini+'"><i>✕</i></button>'}).join('');
+  r.querySelectorAll('.bl-m').forEach(function(b){b.onclick=function(){NY_BILDER.splice(+b.dataset.i,1);tegnNyBilder()}})}
+function lagreNyBilder(id){var L=NY_BILDER; NY_BILDER=[]; tegnNyBilder(); if(!L.length) return; window.FT_KAMERA=Date.now();
+  Promise.all(L.map(function(b){return bildeLagre(id,b)})).then(function(){tegn()},function(){toast('Lappen er lagret, men ikke bildene — prøv igjen med nett')}).then(function(){window.FT_KAMERA=0})}
+(function(){var k=document.getElementById('nr-bildekn'); if(k) bildeKnapper(k,function(f){return bildeFiler(f,function(b){NY_BILDER.push(b);tegnNyBilder()})})})();
+
 /* ---------- «Legg til noe jeg må huske» (voksne): egen oppgave med dato ---------- */
 (function(){
   var w=document.getElementById('ny-rask'); if(!w) return;
@@ -2503,6 +2571,7 @@ function gaaTil(id){var m=document.getElementById(id);if(!m)return;var off=0;doc
     OPPG.push(o);
     try{localStorage.setItem('ft-oppg',JSON.stringify(OPPG))}catch(e){}
     if(db){db.child('oppgaver/'+id).set(o).catch(function(){status('Kunne ikke lagre delt — ligger på denne enheten.')})}
+    lagreNyBilder(id);
     tIn.value=''; if(ki){ki.value='';ki.hidden=true} if(mt&&mt.value==='__kl'){mt.value=''} settDato(0); if(mk){mk.checked=false} if(mm){mm.checked=false} tegn(); settHvem(valgt||'thor');
     var nd2=document.getElementById('nydlg'); if(nd2&&nd2.open) nd2.close(); /* v1.31: dialogen lukker seg når du har lagt til */
     toast((person===valgt?'Lagt til ':PMAP[person].navn+': ') + (dato===ymd(NAA)?'i dag':datoNorsk(new Date(dato+'T00:00:00'))) + (o.minn?' \u00b7 minner kl. '+o.minn.tid:'') + ' \u2713');
@@ -2581,7 +2650,7 @@ status('Lagret på denne enheten. Kobler til delt lagring …');
 /* ---------- innhold fra repoet (agentstyrt) + delt database (Firebase) ---------- */
 function slaaSammenOppg(liste){
   liste.forEach(function(x){if(!x||!x.id)return;var o=OPPG.filter(function(y){return y.id===x.id})[0];
-    if(o){Object.keys(x).forEach(function(k){o[k]=x[k]});if(!x.rull)delete o.rull}else OPPG.push(x)});
+    if(o){Object.keys(x).forEach(function(k){o[k]=x[k]});if(!x.rull)delete o.rull;if(!x.bilder)delete o.bilder}else OPPG.push(x)});
   laasBonus();
 }
 (async function(){

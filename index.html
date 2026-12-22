@@ -754,6 +754,26 @@ body[data-fane=mer] .card{margin-bottom:8px}body[data-fane=mer] .card>h2{font:70
 .pk .ps .pl{border-top:1px solid var(--line2);padding:0;gap:4px;min-height:0}.pk .ps .pl button.hk{flex:1 1 auto;width:auto;height:auto;min-height:46px;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;font-size:1rem;line-height:1.3;color:var(--ink);background:none;border:0;border-radius:0;padding:7px 0;min-width:0}.pk .ps .hk i{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.9375rem;font-weight:800}.pk .ps .pl.ja button.hk{background:none;color:var(--muted)}.pk .ps .pl.ja i{background:var(--ok);border-color:var(--ok);color:#fff}.pk .ps .pl.ja span{text-decoration:line-through}.pk .ps .pl .x{width:44px;height:44px;font-size:1rem}
 .pk form.ny{flex-wrap:nowrap;margin:2px 0 10px}.pk form.ny input[type=text]{flex:1 1 auto;min-width:0;font-size:1rem;min-height:46px;border-radius:14px;padding:8px 14px}.pk form.ny button{flex:0 0 46px;min-height:46px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:1.25rem;cursor:pointer}
 .pk details.pkm{border:0;background:none;padding:0;margin:0}.pk .pkm>summary{font-size:.9375rem;font-weight:600;color:var(--muted);min-height:44px;display:flex;align-items:center}.pk .pkm input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+/* v1.120.0 (Thor 22.12.2026): bilder på oppgaver og huskelapper */
+.bl{display:flex;flex-direction:column;gap:8px}.ny-rask .bl{margin:8px 0 10px}.bl[hidden]{display:none}
+.bl-rad{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.bl-rad:empty,.bl-kn:empty{display:none}
+.bl-rad .bl-m,.bl-vent{flex:none;width:92px;height:92px;min-height:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line2);position:relative;cursor:pointer}
+.bl-vent{display:grid;place-items:center;font-size:.8125rem;color:var(--muted);cursor:default}
+.bl-m img{width:100%;height:100%;object-fit:cover;display:block}
+.bl-m i{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font:700 .8125rem/24px sans-serif;text-align:center}
+.bl-kn{display:flex;gap:8px}
+.bk{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);font-weight:700;font-size:.9375rem;cursor:pointer;position:relative}
+.bk input,.ny-rask .bk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;font-size:0}
+.bk:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.bm{margin-left:6px;font-size:.8125rem;font-weight:600;white-space:nowrap}
+dialog#bildedlg{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#111;color:#fff}
+dialog#bildedlg[open]{display:flex;flex-direction:column}
+.bv-flate{flex:1;min-height:0;display:flex;overflow:hidden;overscroll-behavior:contain;padding-top:env(safe-area-inset-top)}
+.bv-flate img{margin:auto;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.bv-flate.stor{overflow:auto;-webkit-overflow-scrolling:touch}.bv-flate.stor img{flex:none;max-width:none;max-height:none;width:250%;height:auto;cursor:zoom-out}
+.bv-tekst{margin:0;padding:10px 16px;font-size:1.0625rem;line-height:1.4}.bv-tekst:empty{display:none}
+.bv-bar{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.bv-bar button{font:inherit;font-weight:700;min-height:48px;flex:1;border:1px solid #555;border-radius:12px;background:#222;color:#fff;cursor:pointer}.bv-bar .bv-nav{font-size:1.5rem;line-height:1}.bv-bar button[hidden]{display:none}
 </style>
 </head>
 <body data-fane="idag"><div id="lastestripe" aria-hidden="true"></div>
@@ -790,6 +810,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
         </div>
         <div class="nyrad hvem" id="nr-hvem"></div>
         <div class="nyrad minn"><label><input type="checkbox" id="nr-minn"> Minn p&#xE5;</label><select id="nr-tid" aria-label="Luke eller klokkeslett"></select><input type="time" id="nr-kl" aria-label="Klokkeslett" hidden><label id="nr-megl"><input type="checkbox" id="nr-meg"> og meg</label></div>
+        <div class="bl"><div class="bl-rad" id="nr-bilder"></div><div class="bl-kn" id="nr-bildekn"></div></div>
         <button type="button" id="nr-lagre">Legg til</button>
         <p class="small" id="nr-hjelp">Velg hvem den er til og hvilken dag. Havner som en vanlig oppgave — Bjørn ser den i søndagssjekken.</p>
       </div>
@@ -982,7 +1003,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11195"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11200"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
@@ -1015,12 +1036,17 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function arkApent(){ return !!document.querySelector('dialog[open]')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); }
   navigator.serviceWorker.addEventListener('message',function(e){ if(!e.data||e.data.type!=='ny-versjon') return; if(!BERORT&&performance.now()<6000){location.reload();return}
     if(document.getElementById('nyversjon')) return; var sn=document.createElement('div'); sn.id='nyversjon'; sn.setAttribute('aria-label','Oppdaterer appen'); document.body.appendChild(sn);
-    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') location.reload() });
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'&&!window.FT_KAMERA) location.reload() });
     var iv=setInterval(function(){ if(Date.now()-SIST_TRYKK>3000&&!arkApent()){ clearInterval(iv); location.reload() } },500); });
 }
 /* v1.108.0: tynn stripe øverst til dataene fra databasen er hentet — det du ser fram til da, er siste lagrede versjon */
 (function(){ var l=document.getElementById('lastestripe'); if(!l) return; var t0=Date.now(); var iv=setInterval(function(){ if((typeof OPPG_LASTET!=='undefined'&&OPPG_LASTET&&UKER_LASTET)||Date.now()-t0>10000){ l.classList.add('ferdig'); clearInterval(iv); setTimeout(function(){l.remove()},400) } },120); })();
 </script>
+<dialog id="bildedlg" aria-label="Bilde">
+  <div class="bv-flate"><img alt=""></div>
+  <p class="bv-tekst"></p>
+  <div class="bv-bar"><button type="button" class="bv-lukk">Lukk</button><button type="button" class="bv-nav bv-forrige" aria-label="Forrige bilde">‹</button><button type="button" class="bv-nav bv-neste" aria-label="Neste bilde">›</button><button type="button" class="bv-slett">🗑 Slett</button></div>
+</dialog>
 <dialog id="ark" aria-labelledby="ark-navn">
   <div class="ark-inn">
     <div class="ark-bar"><button type="button" id="ark-avbryt">Avbryt</button><span class="ark-tittel">Detaljer</span><button type="button" id="ark-lagre" aria-label="Ferdig — lagre">Ferdig</button><button type="button" class="ark-x" id="ark-x" hidden aria-label="Lukk">✕</button></div>
@@ -1030,6 +1056,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       <div class="ark-lesboks" id="ark-lesboks"><p class="ark-notat" id="ark-les"></p></div><div class="ark-notatknapper"><button type="button" class="ark-fold" id="ark-fold" hidden aria-expanded="false">Vis hele ▾</button><button type="button" class="ark-endre" id="ark-endre" hidden>✏️ Endre</button></div>
       <textarea id="ark-notat" aria-labelledby="ark-lbl" placeholder="Slik gjøres det, hva som trengs …"></textarea>
     </div>
+    <div id="ark-bilder" class="bl" hidden></div>
     <div class="ark-meta ark-chips" id="ark-meta"></div>
     <div id="ark-lenkerad"></div>
     <div class="ark-minn" id="ark-minn" hidden></div>
@@ -1049,7 +1076,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function last(){tom().then(function(){return navigator.serviceWorker.getRegistration()}).then(function(r){return r&&r.update()}).catch(function(){}).then(function(){location.reload()})}
   function ny(){try{var g=+localStorage.getItem(PRE+'tving')||0;if(Date.now()-g<5*60000)return;localStorage.setItem(PRE+'tving',String(Date.now()))}catch(e){}
     if(!RORT&&Date.now()-T0<8000&&TRYGT()){last();return}
-    if(VENTER)return;VENTER=true;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')last()})}
+    if(VENTER)return;VENTER=true;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&!window.FT_KAMERA)last()})}
   function sjekk(){if(Date.now()-SIST<15000)return;SIST=Date.now();
     fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
       var m=t.match(new RegExp("'("+PRE+"[0-9]+)'"));if(!m)return;
