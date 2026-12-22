@@ -65,7 +65,7 @@ main{max-width:1080px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)
 .dag b{font:600 1.25rem/1.22 var(--serif);margin:1px 0 3px}
 .dag small{font-size:.9375rem;color:var(--mut)}
 .dag .merk{color:var(--mut)}
-.nb{color:#b3261e;background:#fdecea;border:1px solid #f3c1bc;border-radius:12px;padding:8px 12px;margin:4px 0 12px;font-size:.875rem;line-height:1.35}.perh{margin:26px 4px 10px;font-size:1.05rem;display:flex;align-items:center;gap:10px;padding-top:14px;border-top:2px solid var(--kant)}.perh.forst{margin-top:6px;border-top:0;padding-top:0}.perh span{background:var(--agbg);color:var(--agm);border-radius:10px;padding:3px 9px;font-size:.85rem}.knapp.videre{display:block;text-align:center;margin:16px 0 4px;text-decoration:none}.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
+.nb{color:#b3261e;background:#fdecea;border:1px solid #f3c1bc;border-radius:12px;padding:8px 12px;margin:4px 0 12px;font-size:.875rem;line-height:1.35}.lag{display:inline-block;margin:4px 0 0;padding:3px 9px;border-radius:10px;background:var(--agbg);color:var(--agm);font-size:.8125rem;font-weight:700}.kort .lag{display:table;margin-top:6px}.perh{margin:26px 4px 10px;font-size:1.05rem;display:flex;align-items:center;gap:10px;padding-top:14px;border-top:2px solid var(--kant)}.perh.forst{margin-top:6px;border-top:0;padding-top:0}.perh span{background:var(--agbg);color:var(--agm);border-radius:10px;padding:3px 9px;font-size:.85rem}.knapp.videre{display:block;text-align:center;margin:16px 0 4px;text-decoration:none}.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
 .dag.forbi{opacity:.62}
 .dag.fri{box-shadow:none;background:transparent;border-style:dashed}
 .dag.fri .bi{background:transparent}
@@ -196,7 +196,7 @@ nav.tab button.on{color:var(--agm);background:var(--agbg)}
 /* Kjøkken v1.1.0 (20.12.2026: skapsjekk i appen, ingen utilsiktet zoom) — middager, oppskrifter og handleliste på kjøkkenet. Ukesmenyen på claude.ai er originalen;
    verktoy/speil.mjs speiler den til fam/<kode>/kjokken/{meny,bilder}. Familiens kryss ligger i kjokken/haker (handlelista) og kjokken/skap (skapsjekken).
    Familiekoden (ft-kode) deles med Familieteamet og Livskraft, og står aldri i repoet. */
-var VERSJON='1.3.1';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var VERSJON='1.3.2';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var URLDB='https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app';
 var KODE=null,M=[],H={},VENT={},SK={},valgtVis={},STATUS='',db=null,valgtTur=null,valgtPer=null,LAAS=null;
 var $=function(id){return document.getElementById(id)};
@@ -274,7 +274,9 @@ function hode(t,u){return NB+'<div class="hode"><h1>'+t+'</h1>'+(u?'<span class=
 function tomKort(a,b){return '<div class="kort tom"><b>'+a+'</b>'+b+'</div>'}
 function rute(u,d){return d.rec?' data-gaa="#r/'+esc(u.id)+'/'+d.dt+'"':''}
 function tidKort(d){return String(d.tid||'').split(' · ')[0]}
-function lenkeDag(x,merk){if(!x)return '';var t=x.d.rec?'button':'div';return '<'+t+' class="kort lenke"'+rute(x.u,x.d)+'>'+bi(x.d)+'<span class="t"><span class="merk">'+merk+'</span><b>'+esc(x.d.navn)+'</b>'+(x.d.tid?'<small>'+esc(tidKort(x.d))+'</small>':'')+'</span>'+(x.d.rec?IK.pil:'')+'</'+t+'>'}
+/* Thor 22.12.2026: dager vi er borte, med noe som skal lages hjemme (f.eks. deig julaften) — vises som merke til høyre */
+function lagChip(d){return d.lag?'<span class="lag">'+esc(d.lag)+'</span>':''}
+function lenkeDag(x,merk){if(!x)return '';var t=x.d.rec?'button':'div';return '<'+t+' class="kort lenke"'+rute(x.u,x.d)+'>'+bi(x.d)+'<span class="t"><span class="merk">'+merk+'</span><b>'+esc(x.d.navn)+'</b>'+(x.d.tid?'<small>'+esc(tidKort(x.d))+'</small>':'')+lagChip(x.d)+'</span>'+(x.d.rec?IK.pil:'')+'</'+t+'>'}
 function visIdag(){var t=idag(),x=finnDag(t),h=hode('I dag',stor(ukedag(t))+' '+kort(t));
   if(x){var d=x.d,f='';if(d.start)f+='<span>'+IK.start+esc(d.start)+'</span>';if(d.tid)f+='<span>'+IK.ur+esc(d.tid)+'</span>';
     var T=d.rec?'button':'div',rett=String(d.rett||'').replace(/^(Fredagskos|Lørdagskos):\s*/i,'');
@@ -290,7 +292,7 @@ function visIdag(){var t=idag(),x=finnDag(t),h=hode('I dag',stor(ukedag(t))+' '+
   if(L)h+='<h2 class="perh forst"><span>Framover</span></h2><div class="to">'+L+'</div>';
   return h+fot()}
 function ukeKort(u){var t=idag();return '<div class="uke">'+u.dager.map(function(d){var T=d.rec?'button':'div';
-  return '<'+T+' class="kort dag'+(d.dt===t?' idag':'')+(d.dt<t?' forbi':'')+(d.rec?'':' fri')+'"'+rute(u,d)+'>'+bi(d)+'<span class="in"><span class="merk">'+(d.dt===t?'I dag · ':'')+esc(d.d)+' '+kort(d.dt)+'</span><b>'+esc(d.navn)+'</b>'+(d.tid||d.hytte?'<small>'+esc(tidKort(d))+(d.hytte?(d.tid?' · ':'')+'på hytta':'')+'</small>':'')+'</span></'+T+'>'}).join('')+'</div>'}
+  return '<'+T+' class="kort dag'+(d.dt===t?' idag':'')+(d.dt<t?' forbi':'')+(d.rec?'':' fri')+'"'+rute(u,d)+'>'+bi(d)+'<span class="in"><span class="merk">'+(d.dt===t?'I dag · ':'')+esc(d.d)+' '+kort(d.dt)+'</span><b>'+esc(d.navn)+'</b>'+lagChip(d)+(d.tid||d.hytte?'<small>'+esc(tidKort(d))+(d.hytte?(d.tid?' · ':'')+'på hytta':'')+'</small>':'')+'</span></'+T+'>'}).join('')+'</div>'}
 function ikon(u){var m=/^(\S+)\s/.exec(u.tittel||'');return u.type&&m?m[1]+' ':''}
 function perTittel(u){return u.type?ikon(u)+spenn(u.start,u.slutt):esc(u.tittel)}
 function ukeNr(d){var t=new Date(d+'T12:00:00'),x=new Date(t);x.setDate(t.getDate()+3-(t.getDay()+6)%7);var j=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-j)/864e5-3+(j.getDay()+6)%7)/7)}
