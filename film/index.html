@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#faf5ee">
+<title>Film og serier</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#faf5ee;--kort:#fffdfa;--kant:#eadfd1;--tx:#2a1d16;--tx2:#5b4a3f;--ag:#a63a24;--agbg:#fbe7df;--ok:#22663d;--okbg:#e4f2e8;--serif:ui-serif,"New York",Georgia,serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:1.0625rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+main{max-width:1040px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+.til{display:inline-flex;align-items:center;min-height:44px;color:var(--ag);font-weight:700;text-decoration:none}
+h1{font:700 1.875rem/1.15 var(--serif);margin-bottom:12px}
+.valg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.valg button{font:inherit;font-size:.9375rem;font-weight:700;color:var(--tx);min-height:44px;padding:0 14px;border:1px solid var(--kant);border-radius:22px;background:var(--kort);cursor:pointer}
+.valg button[aria-pressed=true]{background:var(--ag);border-color:var(--ag);color:#fff}
+:focus-visible{outline:3px solid var(--ag);outline-offset:2px}
+section{margin-top:24px}h2{font:700 1.375rem/1.25 var(--serif);margin-bottom:12px}
+.rut{display:grid;gap:12px}@media(min-width:760px){.rut{grid-template-columns:1fr 1fr}}
+.k{background:var(--kort);border:1px solid var(--kant);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.k.f{border:2px solid var(--ag)}
+.k h3{font-size:1.1875rem;line-height:1.3}
+.m{font-size:.9375rem;color:var(--tx2)}.fv{font-size:.8125rem;font-weight:800;color:var(--ag)}
+.h{align-self:flex-start;font-size:.9375rem;font-weight:700;border-radius:10px;padding:4px 10px;background:var(--okbg);color:var(--ok)}.h.lei{background:var(--agbg);color:var(--ag)}
+.k .rd{font-weight:700}.k .rd b{display:inline-block;font-size:.9375rem;border-radius:10px;padding:2px 10px;margin-right:6px}.rd.ja b{background:var(--ok);color:#fff}.rd.ok b{background:#f3e3b8;color:#5a4304}.rd.nei b{background:var(--ag);color:#fff}
+.k .topp{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.im{flex:none;font-weight:800;font-size:1.0625rem;font-variant-numeric:tabular-nums;white-space:nowrap}.im small{font-size:.8125rem;font-weight:600;color:var(--tx2);margin-right:4px}
+.ln{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.ln a,.ln button,.igjen button{font:inherit;font-size:.9375rem;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--kant);background:var(--bg);color:var(--ag);font-weight:700;text-decoration:none;cursor:pointer}.ln a.p{background:var(--ag);border-color:var(--ag);color:#fff}
+.sv{border-top:1px solid var(--kant);padding-top:10px}.sv button{flex:1;justify-content:center;color:var(--tx)}
+details{margin-top:24px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--ag)}.igjen li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.feil{color:var(--ag);font-weight:700;margin-top:12px}
+.dag{background:var(--kort);border:1px solid var(--kant);border-radius:18px;padding:14px 16px}
+.dag h3{font-size:1.0625rem;margin-bottom:4px}.dag li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:6px 0;font-variant-numeric:tabular-nums}.dag li b{font-weight:700}
+.fot{margin-top:24px;font-size:.9375rem;color:var(--tx2)}
+</style>
+</head>
+<body><main>
+<a class="til" id="til" href="../">‹ Familieteamet</a>
+<h1 id="tit"></h1>
+<div class="valg" id="valg" role="group" aria-label="Velg liste"></div>
+<div id="ut" aria-live="polite"></div>
+<p class="fot">Det jeg anbefaler mest, ligger øverst. Karakteren er fra IMDb (1–10). Filmer flyttes mellom tjenestene, så søk på tittelen hvis den mangler.</p>
+</main>
+<script src="tips.js?v=1"></script><script src="sesong.js?v=1"></script>
+<script>
+var q=new URLSearchParams(location.search),p=q.get('p')||'',K=q.get('k')||'';
+try{p=p||localStorage.getItem('ft-person')||'';K=K||localStorage.getItem('ft-kode')||''}catch(e){}
+var DB=/^[\w-]{12,}$/.test(K)?'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app/fam/'+K+'/film':'';
+var BARN=p==='erik'||p==='vaarin',S=q.get('s');if(!FILMNAVN[S])S=filmSesong(new Date())||'fredag';
+var STATUS={},VALGT='alle',FEIL='',d=new Date(),IDAG=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+var RAAD={ja:'Se den',ok:'Grei',nei:'Hopp over'},GN={alle:'Hele familien',sma:'De minste',norsk:'Norsk humor',voksen:'Etter leggetid',tv:'På TV'};
+function $(i){return document.getElementById(i)}
+function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function url(u){return /^https:\/\//.test(u||'')?e(u):''}
+function lk(u,n,c){return url(u)?'<a href="'+url(u)+'"'+(c?' class="p"':'')+' target="_blank" rel="noopener noreferrer">'+e(n)+'</a>':''}
+function liste(g){return Object.keys(TIPS).map(function(id){return Object.assign({id:id},TIPS[id])}).filter(function(f){return f.t&&f.aktiv!==false&&f.g===g&&[].concat(f.s||[]).indexOf(S)>=0}).sort(function(a,b){return (a.n||99)-(b.n||99)})}
+function tvl(){return ((TVPROG[S]||[]).filter(function(t){return t&&t[0]>=IDAG}))}
+function kort(f,i,svar){
+  return '<article class="k'+(i===0?' f':'')+'">'+(i===0?'<span class="fv">★ Førstevalg</span>':'')+'<div class="topp"><h3>'+e(f.t)+'</h3>'+(f.imdb?'<span class="im"><small>IMDb</small>'+e(f.imdb)+'</span>':'<span class="im"><small>Ingen IMDb-karakter</small></span>')+'</div><p class="m">'+e(f.m)+'</p>'+
+  '<p class="rd '+e(f.r)+'"><b>'+e(RAAD[f.r]||'Grei')+'</b>'+e(f.rt)+'</p><p>'+e(f.x)+'</p><span class="h'+(f.lei?' lei':'')+'">'+e(f.h)+'</span>'+
+  '<div class="ln">'+lk(f.u,f.un||'Åpne',1)+(f.apple?lk('https://tv.apple.com/no/search?term='+encodeURIComponent(f.apple),'Apple TV'):'')+(f.i?lk(/^tt\d+$/.test(f.i)?'https://www.imdb.com/title/'+f.i+'/':'https://www.imdb.com/find/?q='+encodeURIComponent(f.i),'IMDb'):'')+(f.j?lk(JW+f.j,'JustWatch'):'')+'</div>'+
+  (svar?'<div class="ln sv"><button type="button" data-id="'+e(f.id)+'" data-v="ferdig">✓ Ferdig</button><button type="button" data-id="'+e(f.id)+'" data-v="nei">Ikke for oss</button></div>':'')+'</article>'}
+function fredag(){
+  var h='<div class="rut">',rest=[];
+  ['alle','voksen'].forEach(function(g){ if(BARN&&g==='voksen')return;
+    var l=liste(g).filter(function(f){return !STATUS[f.id]});
+    h+='<section><h2>'+(g==='alle'?'For hele familien':'Når barna sover')+'</h2>'+(l.length?kort(l[0],0,!BARN):'<p>Lista er tom. Nye forslag kommer med neste oppdatering.</p>')+'</section>';
+    rest=rest.concat(l.slice(1,3)); });
+  h+='</div>'+(FEIL?'<p class="feil">'+e(FEIL)+'</p>':'');
+  if(rest.length)h+='<details><summary>Neste i køen</summary><div class="rut">'+rest.map(function(f){return kort(f,1,false)}).join('')+'</div></details>';
+  var sv=Object.keys(STATUS).filter(function(id){return TIPS[id]&&STATUS[id]});
+  if(sv.length&&!BARN)h+='<details><summary>Ferdig eller valgt bort</summary><ul class="igjen">'+sv.map(function(id){return '<li><span>'+e(TIPS[id].t)+' · '+(STATUS[id].v==='nei'?'ikke for oss':'ferdig')+'</span><button type="button" data-id="'+e(id)+'" data-v="">Angre</button></li>'}).join('')+'</ul></details>';
+  return h}
+function tv(){return tvl().map(function(t){return '<div class="dag"><h3>'+(t[0]===IDAG?'I dag · ':'')+e(t[1])+'</h3><ul>'+(t[2]||[]).map(function(r){return '<li><b>'+e(r[0])+'</b><span>'+e(r[1])+' <span class="m">'+e(r[2])+'</span></span></li>'}).join('')+'</ul></div>'}).join('')}
+function vis(){
+  $('tit').textContent='🎬 '+FILMNAVN[S];document.title=FILMNAVN[S];
+  if(S==='fredag'){$('valg').innerHTML='';$('ut').innerHTML=fredag();return}
+  var G=['alle','sma','norsk','voksen','tv'].filter(function(g){return g==='tv'?tvl().length:liste(g).length&&!(BARN&&g==='voksen')});
+  if(G.indexOf(VALGT)<0)VALGT=G[0];
+  $('valg').innerHTML=G.map(function(g){return '<button type="button" data-g="'+g+'" aria-pressed="'+(g===VALGT)+'">'+GN[g]+'</button>'}).join('');
+  $('ut').innerHTML=VALGT?'<section><h2>'+GN[VALGT]+'</h2><div class="rut">'+(VALGT==='tv'?tv():liste(VALGT).map(function(f,i){return kort(f,i,false)}).join(''))+'</div></section>':'<p>Ingen tips her ennå.</p>'}
+$('valg').addEventListener('click',function(ev){var b=ev.target.closest('button');if(b){VALGT=b.dataset.g;vis();document.querySelector('#valg [data-g="'+VALGT+'"]').focus({preventScroll:true})}});
+$('ut').addEventListener('click',function(ev){var b=ev.target.closest('button[data-id]');if(!b||BARN)return;var id=b.dataset.id,for_=STATUS[id],ny=b.dataset.v?{v:b.dataset.v,av:p||'ukjent',ts:new Date().toISOString()}:null;
+  if(ny)STATUS[id]=ny;else delete STATUS[id];FEIL='';vis();
+  (DB?fetch(DB+'/status/'+encodeURIComponent(id)+'.json',{method:'PUT',body:JSON.stringify(ny)}).then(function(r){if(!r.ok)throw 0}):Promise.reject()).catch(function(){if(for_)STATUS[id]=for_;else delete STATUS[id];FEIL='Fikk ikke lagret. Sjekk nettet og prøv igjen.';vis()})});
+q.delete('s');$('til').href='../'+(q.toString()?'?'+q.toString():'');
+vis();
+if(DB)fetch(DB+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+  Object.keys(j.tips||{}).forEach(function(id){TIPS[id]=Object.assign({},TIPS[id]||{},j.tips[id])});Object.keys(j.tv||{}).forEach(function(s){TVPROG[s]=j.tv[s]});STATUS=j.status||{};vis()}).catch(function(){});
+</script>
+</body></html>

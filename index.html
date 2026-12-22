@@ -790,7 +790,7 @@ dialog#bildedlg[open]{display:flex;flex-direction:column}
   <div class="dagnav" id="dagnav"></div>
   <div id="dagplan"></div>
   <div class="pkkort" id="pk-kort" hidden></div>
-  <a class="jfk" id="jfk" href="julefilm/" hidden>🎬 Julefilmer og serier <i>›</i></a><script>/* v1.121.0: vises til og med 3. januar 2027, så borte av seg selv */(function(){var a=document.getElementById('jfk');if(new Date()<new Date(2027,0,4)){a.hidden=false;a.href='julefilm/'+location.search;a.addEventListener('click',function(){a.href='julefilm/'+location.search})}})()</script>
+  <a class="jfk" id="jfk" href="film/" hidden></a><script src="film/sesong.js?v=1"></script><script>/* v1.122.0: jul, ferier og fredag–lørdag; filmSesong bestemmer */(function(){var a=document.getElementById('jfk');function v(){var s=window.filmSesong&&filmSesong(new Date());a.hidden=!s;if(s){a.innerHTML='🎬 '+FILMNAVN[s]+' <i>›</i>';var q=new URLSearchParams(location.search);q.set('s',s);a.href='film/?'+q}}v();a.addEventListener('click',v);document.addEventListener('visibilitychange',v)})()</script>
   <div id="idag-liste"></div><script>/* v1.108.0: viser forrige bilde av dagens liste før appens kode er lastet (bare samme dag og samme person), så noe er på skjermen med en gang */
 try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');if(!b)return;var d=new Date(),y=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var p=(new URLSearchParams(location.search).get('p')||localStorage.getItem('ft-person')||'').toLowerCase();if(b.d!==y||(p&&b.p!==p))return;var el=document.getElementById('idag-liste');el.innerHTML=b.h;el.style.opacity='.92';
   /* v1.108.3: haken kan trykkes med en gang — den vises grønn straks og utføres når koden er klar (normalt under et halvt sekund) */
@@ -1005,7 +1005,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11210"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11220"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=174"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
