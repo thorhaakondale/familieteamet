@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.123.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.123.2'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -2452,16 +2452,20 @@ function fokusRader(p,dag,medHenger){var man=mandag(dag),key=ukeKey(man),di=(dag
   ut.sort(function(a,b){ if(a.t&&b.t) return a.t<b.t?-1:a.t>b.t?1:0; if(a.t!==b.t) return a.t?-1:1; return rek.indexOf(a.g)-rek.indexOf(b.g) });
   var Z={g:90,o:150}, last=0; try{ last=dagLast(p,yd); Z=soner(yd) }catch(e){}
   return {dato:yd,gjort:gjort,rader:ut.slice(0,30),last:last,gronn:Z.g,oransje:Z.o} }
-function fokusSync(){ clearTimeout(FOKUS_T); FOKUS_T=setTimeout(function(){ try{
+/* v1.123.2 (Thor 22.12.2026): widgeten sto stille fordi sendingen ventet 3 s og døde når appen ble lukket før det. Nå 0,8 s, og en ventende
+   sending går ut med en gang appen legges bort (keepalive fullfører den i bakgrunnen). */
+function fokusSync(){ clearTimeout(FOKUS_T); FOKUS_T=setTimeout(fokusSend,800); }
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'&&FOKUS_T){ clearTimeout(FOKUS_T); fokusSend() } });
+function fokusSend(){ FOKUS_T=null; try{
   var x=INNST&&INNST.push; if(!x||!x.url||!x.les||!UKER_LASTET||!OPPG_LASTET||!window.fetch) return; var n=lesNtfy(INNST.ntfy)||{};
   Object.keys(x.les).forEach(function(p){ var les=x.les[p]; if(!les||!n[p]) return; var i=new Date();
     var data={person:(PMAP[p]&&PMAP[p].navn)||p,laget:Date.now(),dager:[fokusRader(p,new Date(i.getFullYear(),i.getMonth(),i.getDate()),true),fokusRader(p,addDays(new Date(i.getFullYear(),i.getMonth(),i.getDate()),1),false)],kal:[]};
     for(var q=0;q<8;q++){ var dg=addDays(new Date(i.getFullYear(),i.getMonth(),i.getDate()),q), hl=fokusKal(p,dg); if(hl.length) data.kal.push({dato:ymd(dg),h:hl}); }
     var sig=JSON.stringify([data.dager,data.kal]), lk='ft-fokus-'+p, gml=null; try{gml=JSON.parse(localStorage.getItem(lk)||'null')}catch(e){}
     if(gml&&gml.sig===sig&&Date.now()-gml.t<30*60000) return;
-    fetch(String(x.url).replace(/\/$/,'')+'/k/'+encodeURIComponent(n[p])+'/fokus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({les:les,data:data})})
+    fetch(String(x.url).replace(/\/$/,'')+'/k/'+encodeURIComponent(n[p])+'/fokus',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({les:les,data:data})})
       .then(function(r){ if(r.ok) try{localStorage.setItem(lk,JSON.stringify({sig:sig,t:Date.now()}))}catch(e){} }).catch(function(){});
-  }); }catch(e){} },3000); }
+  }); }catch(e){} }
 /* v1.107.0 (Thor 18.12.2026): appen hang ved åpning — hver databaselytter (10+) tegnet hele siden på nytt (ca. 0,4 s hver på en mobil).
    Nå samles alle kall i samme øyeblikk til én tegning: dagens liste først (det du skal trykke på), resten av siden når telefonen har ledig tid,
    og Oppgavebanken bare når den er åpen. tegnAlt() tegner alt med en gang der noe trenger det. */
