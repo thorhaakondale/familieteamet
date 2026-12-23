@@ -162,6 +162,13 @@ details.sone>summary small{float:right;color:var(--mut);font-weight:600;font-siz
 .fot.gml{color:var(--agm);font-weight:700}
 .kode input{width:100%;min-height:52px;border:1px solid var(--kant);border-radius:14px;padding:10px 16px;font:inherit;margin-top:14px;background:#fff;color:var(--tx)}
 
+/* på tallerkenen */
+.tp{padding:16px 18px;margin:0 0 14px}.tp h2{font:700 1.25rem/1.2 var(--serif);margin:0 0 10px}
+.tpk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tpk>div{border-radius:15px;padding:12px 13px;background:var(--f3bg);min-width:0}.tpk>div.a{background:var(--f2bg)}.tpk>div:only-child{grid-column:1/-1}
+.tpk h3{font-size:1rem;font-weight:700;color:#12694a;margin:0 0 4px}.tpk .a h3{color:#a84312}
+.tpk ul{list-style:none}.tpk li{padding:6px 0;line-height:1.3;border-top:1px solid rgba(60,40,20,.12);overflow-wrap:anywhere}.tpk li:first-child{border-top:0}.tpk li b{font-size:1.125rem}
+.tpk small{display:block;margin-top:6px;color:var(--tx2);font-size:.875rem}.tp p{margin:10px 0 0;color:var(--tx2)}
+
 /* bunnmeny */
 nav.tab{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--kort);border-top:1px solid var(--kant);display:flex;justify-content:center;gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
 nav.tab button{flex:1 1 0;max-width:150px;min-width:0;border:0;background:none;border-radius:14px;padding:7px 2px 6px;font-size:.8125rem;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
@@ -196,7 +203,7 @@ nav.tab button.on{color:var(--agm);background:var(--agbg)}
 /* Kjøkken v1.1.0 (20.12.2026: skapsjekk i appen, ingen utilsiktet zoom) — middager, oppskrifter og handleliste på kjøkkenet. Ukesmenyen på claude.ai er originalen;
    verktoy/speil.mjs speiler den til fam/<kode>/kjokken/{meny,bilder}. Familiens kryss ligger i kjokken/haker (handlelista) og kjokken/skap (skapsjekken).
    Familiekoden (ft-kode) deles med Familieteamet og Livskraft, og står aldri i repoet. */
-var VERSJON='1.4.1';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var VERSJON='1.5.0';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var URLDB='https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app';
 var FE={},FS={},FV={},KODE=null,M=[],H={},VENT={},SK={},valgtVis={},STATUS='',db=null,valgtTur=null,valgtPer=null,LAAS=null;
 var $=function(id){return document.getElementById(id)};
@@ -277,11 +284,15 @@ function tidKort(d){return String(d.tid||'').split(' · ')[0]}
 /* Thor 22.12.2026: dager vi er borte, med noe som skal lages hjemme (f.eks. deig julaften) — vises som merke til høyre */
 function lagChip(d){return d.lag?'<span class="lag">'+esc(d.lag)+'</span>':''}
 function lenkeDag(x,merk){if(!x)return '';var t=x.d.rec?'button':'div';return '<'+t+' class="kort lenke"'+rute(x.u,x.d)+'>'+bi(x.d)+'<span class="t"><span class="merk">'+merk+'</span><b>'+esc(x.d.navn)+'</b>'+(x.d.tid?'<small>'+esc(tidKort(x.d))+'</small>':'')+lagChip(x.d)+'</span>'+(x.d.rec?IK.pil:'')+'</'+t+'>'}
+/* v1.5.0 (Thor 23.12.2026): hva Thor og Anniken skal legge på tallerkenen, to kolonner. Kommer fra dager[].tp (speil.mjs) */
+function tpDel(s){return '<li>'+esc(String(s).trim()).replace(/^((?:ca\. )?[\d½¼¾⅓⅔,.–-]+\s*(?:kg|g|dl|l|ss|ts)?)(?=\s|$)/,'<b>$1</b>')+'</li>'}
+function tpKort(d){var p=d.tp;if(!p)return '';var K=function(n,s,g,c){return s?'<div class="'+c+'"><h3>'+n+'</h3><ul>'+s.split(' + ').map(tpDel).join('')+'</ul>'+(g?'<small>ca. '+(+g)+' g protein</small>':'')+'</div>':''};
+  return '<section class="kort tp"><h2>På tallerkenen</h2><div class="tpk">'+K('Thor',p.t,p.tg,'t')+K('Anniken',p.a,p.ag,'a')+'</div>'+(p.f?'<p>🥕 Fritt: '+esc(p.f)+'</p>':'')+'</section>'}
 function visIdag(){var t=idag(),x=finnDag(t),h=hode('I dag',stor(ukedag(t))+' '+kort(t));
   if(x){var d=x.d,f='';if(d.start)f+='<span>'+IK.start+esc(d.start)+'</span>';if(d.tid)f+='<span>'+IK.ur+esc(d.tid)+'</span>';
     var T=d.rec?'button':'div',rett=String(d.rett||'').replace(/^(Fredagskos|Lørdagskos):\s*/i,'');
     h+='<'+T+' class="kort hero"'+rute(x.u,d)+'>'+bi(d)+'<div class="in"><h2>'+esc(d.navn)+'</h2><p>'+esc(stor(rett))+'</p>'+(f?'<div class="fakta">'+f+'</div>':'')+
-      (x.u.dessert&&x.u.dessert.navn&&new Date(t+'T12:00:00').getDay()===0?'<div class="fakta"><span>🍨 Dessert: '+esc(x.u.dessert.navn)+'</span></div>':'')+(d.rec?'<span class="knapp">Åpne oppskriften</span>':'')+'</div></'+T+'>'}
+      (x.u.dessert&&x.u.dessert.navn&&new Date(t+'T12:00:00').getDay()===0?'<div class="fakta"><span>🍨 Dessert: '+esc(x.u.dessert.navn)+'</span></div>':'')+(d.rec?'<span class="knapp">Åpne oppskriften</span>':'')+'</div></'+T+'>'+tpKort(d)}
   else h+=tomKort('Ingen middag planlagt i dag',M.length?'Se «Meny» for det som kommer.':'Menyen hentes …');
   h+='<div class="to">';
   turer().filter(function(x){return x.dt===t}).forEach(function(tur){var a=[].concat.apply([],varer(tur).map(function(s){return s.varer})).filter(function(x){return !x.v.skap}),n=a.filter(function(x){return !x.on}).length;
@@ -390,7 +401,7 @@ function visOppskrift(uid,dt){var u=M.filter(function(x){return x.id===uid})[0],
     else ut+=harI(p)?I(p,k):F(p,k)}}
   else ut='<div class="opp par">'+I({navn:'Ingredienser',ingr:r.ingr||[]},0)+'<div class="opp">'+((r.forb||[]).length?'<section class="kort blokk"><h2>Før dere starter</h2>'+liste(r.forb)+'</section>':'')+((r.steg||[]).length?F({navn:'Tilberedning',steg:r.steg},0):'')+'</div></div>';
   var f='';if(d.start)f+='<span>'+IK.start+esc(d.start)+'</span>';if(d.tid)f+='<span>'+IK.ur+esc(d.tid)+'</span>';
-  return '<div class="tb"><button data-bak>'+IK.bak+'Tilbake</button></div><div class="rh">'+bi(d)+'<div><span class="merk">'+esc(d.d)+' '+kort(d.dt)+'</span><h1>'+esc(d.navn)+'</h1><div class="fakta">'+f+'</div></div></div>'+
+  return '<div class="tb"><button data-bak>'+IK.bak+'Tilbake</button></div><div class="rh">'+bi(d)+'<div><span class="merk">'+esc(d.d)+' '+kort(d.dt)+'</span><h1>'+esc(d.navn)+'</h1><div class="fakta">'+f+'</div></div></div>'+tpKort(d)+
     ((r.husk||[]).length?'<div class="husk">'+r.husk.map(fet).join('<br>')+'</div>':'')+(r.fordeling?'<div class="husk"><b>To voksne?</b> '+esc(r.fordeling)+'</div>':'')+ut+
     vurdKort(d)+(r.porsj?'<details class="kort porsj"><summary>Porsjoner og mengder</summary><p>'+esc(r.porsj)+'</p></details>':'')+'<p class="vaken" id="vaken"></p>'}
 

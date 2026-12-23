@@ -267,6 +267,14 @@ input.tall,input.tekst,.middag input[type=time]{border-width:1px;border-radius:1
 .fem label,.rap label{font-size:.875rem;color:var(--tx2);font-weight:600}.fem{gap:12px 10px;align-items:end}
 .varsel,.rodt,.ok{border-radius:12px;padding:10px 13px}
 #mat-kort .prad{padding:11px 0}#mat-kort .prad b{font-size:1rem;gap:12px}#mat-kort .prad b span+span{color:var(--ag);white-space:nowrap}#mat-kort .prad div{font-size:.9375rem}#seg-mat button{padding-left:2px;padding-right:2px}
+#v-mat .mak{font-size:.9375rem;font-weight:700;color:var(--ag);margin-top:4px}
+#v-mat{max-width:780px;margin:0 auto}
+#mat-kveld{border-radius:16px;background:var(--bg);padding:13px 14px;margin:14px 0 4px}#mat-kveld h2{margin:0 0 10px}
+.tpk{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tpk>div{background:var(--grobg);border-radius:14px;padding:10px 12px;min-width:0}.tpk>div.a{background:var(--orabg)}.tpk>div:only-child{grid-column:1/-1}.tpk h3{margin:0 0 2px;color:var(--gro)}.tpk .a h3{color:var(--ora)}
+.tpk ul{list-style:none;margin:0;padding:0}.tpk li{padding:5px 0;border-top:1px solid var(--kant);font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere}.tpk li:first-child{border-top:0}.tpk .lit{display:block;margin-top:4px}
+#broed-kort .prad{padding:12px 0}#broed-kort .prad b{font-size:1rem}#broed-kort .prad b span+span{color:var(--ag);white-space:nowrap}
+.skiver{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:9px 0 0!important}.skiver i{font-style:normal;font-weight:700;font-size:.8125rem;line-height:1.2;min-height:62px;display:grid;place-items:center;text-align:center;padding:7px 4px;border-radius:20px 20px 9px 9px;background:var(--grobg);color:var(--gro);border:2px solid currentColor;overflow-wrap:anywhere}.skiver i.s{background:var(--orabg);color:var(--ora)}
+#broed-kort summary{color:var(--ag);font-weight:700;font-size:.9375rem;min-height:40px}#broed-kort table{width:100%;border-collapse:collapse;font-size:.9375rem}#broed-kort td{border-top:1px solid var(--kant2);padding:8px 6px 8px 0;vertical-align:top}#broed-kort td:last-child{text-align:right;white-space:nowrap;font-weight:700;padding-right:0}
 /* bunnmenyen */
 .tab{justify-content:center;gap:4px;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
 .tab button{flex:1 1 auto;max-width:150px;min-height:54px;border-radius:16px;font-size:.8125rem;gap:3px;justify-content:center;white-space:nowrap}
@@ -427,7 +435,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
 </div>
 
 <!-- ================= MAT ================= -->
-<div class="view" id="v-mat"><div class="kort prot" id="mat-kort"></div></div>
+<div class="view" id="v-mat"><div class="kort prot" id="mat-kort"></div><div class="kort prot" id="broed-kort" hidden></div></div>
 
 <!-- ================= UKA ================= -->
 <div class="view" id="v-uka">
@@ -604,7 +612,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.59.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.60.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1773,7 +1781,7 @@ function tegnMer(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 /* ---------- visning ---------- */
 function vis(v){Array.prototype.forEach.call(document.querySelectorAll('.view'),function(e){e.classList.toggle('on',e.id==='v-'+v)});Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});toppTittel();window.scrollTo(0,0)}
-Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');if(AKTIV&&v==='idag'){vis('okt');return}vis(v);if(v==='mat')tegnMat(true);if(v==='frem')tegnFrem();if(v==='mer')tegnMer();if(v==='uka')tegnUka();if(v==='idag')tegnIdag()}});
+Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');if(AKTIV&&v==='idag'){vis('okt');return}vis(v);if(v==='mat'){tegnMat(true);hentTallerken()}if(v==='frem')tegnFrem();if(v==='mer')tegnMer();if(v==='uka')tegnUka();if(v==='idag')tegnIdag()}});
 
 /* ---------- v1.53.0: tittelen øverst følger siden, og «I dag» deles i ett kort per ting ---------- */
 function toppTittel(){var v=document.querySelector('.view.on'),id=v?v.id.slice(2):'idag',d=new Date(),U=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
@@ -1815,13 +1823,23 @@ function tegnProtein(){var e=$('protein-kort');var P=PROG.protein&&PROG.protein[
   e.hidden=false}
 /* v1.59.0 (Thor 23.12.2026): Mat — forslag og mengder per måltid, vanligste først. Innholdet ligger i data/program.json (mat), så retter og mengder endres uten ny appversjon. */
 var MATV=0;
+/* v1.60.0 (Thor 23.12.2026): kveldens middag med porsjon til begge, fra kjokken/tallerken (skrives av kjokken/verktoy/speil.mjs), og brødmåltider som skiver */
+var TALL=null;try{TALL=JSON.parse(localStorage.getItem('lk-tallerken')||'null')}catch(e){}
+function hentTallerken(){if(!KODE||KODE.length<12)return;fetch(FIREBASE.databaseURL+'/fam/'+KODE+'/kjokken/tallerken.json').then(function(r){return r.ok?r.json():null}).then(function(t){if(!t)return;TALL=t;try{localStorage.setItem('lk-tallerken',JSON.stringify(t))}catch(e){}tegnMat()}).catch(function(){})}
+function kveldKort(){var d=TALL&&TALL[idag()];if(!d)return '';
+  var K=function(n,s,g,c,kc){return s?'<div class="'+c+'"><h3>'+n+'</h3><ul>'+s.split(' + ').map(function(x){return '<li>'+esc(x.trim()).replace(/^((?:ca\. )?[\d½¼¾⅓⅔,.–-]+\s*(?:kg|g|dl|l|ss|ts)?)(?=\s|$)/,'<b>$1</b>')+'</li>'}).join('')+'</ul>'+(g?'<span class="lit">ca. '+(+g)+' g protein'+(kc?', '+(+kc)+' kcal':'')+'</span>':'')+'</div>':''},k=K('Thor',d.t,d.tg,'t',d.tk)+K('Anniken',d.a,d.ag,'a',d.ak);
+  return '<div id="mat-kveld"><span class="lit">I kveld</span><h2>'+esc(d.n)+'</h2>'+(k?'<div class="tpk">'+k+'</div>':'')+(d.f?'<p class="lit" style="margin:8px 0 0">Fritt: '+esc(d.f)+'</p>':'')+'</div>'}
+function tegnBroed(m){var e=$('broed-kort'),B=PROG.mat.broed;if(!B||!m.broed||!B[PERSON]){e.hidden=true;return}var aapen=e.querySelector('details[open]');
+  e.innerHTML='<h2>Brødskiver</h2><p class="lit" style="margin:0 0 8px">'+esc(B.tips)+'</p>'+B[PERSON].map(function(r){return '<div class="prad"><b><span>'+esc(r.navn)+'</span></b><div class="skiver">'+r.skiver.map(function(s){var q=s.charAt(0)==='*';return '<i'+(q?' class="s"':'')+'>'+esc(q?s.slice(1):s)+'</i>'}).join('')+'</div>'+(r.til.length?'<div style="margin-top:8px">Til: '+esc(r.til.join(' + '))+'</div>':'')+makro(r)+'</div>'}).join('')
+    +'<details'+(aapen?' open':'')+'><summary>Pålegg til én skive</summary><table>'+B.paalegg.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+x[2]+' g</td></tr>'}).join('')+'</table><p class="lit" style="margin:6px 0 0">Tallet er gram protein i pålegget. '+esc(B.fotnote)+'</p></details>';e.hidden=false}
+function makro(r){return '<div class="mak">'+r.g+' g protein'+(r.kcal?' · '+fmtTusen(r.kcal)+' kcal':'')+'</div>'}
 function tegnMat(velg){var e=$('mat-kort'),M=PROG&&PROG.mat&&PROG.mat[PERSON];if(!e)return;if(!M){e.innerHTML='<p class="lead">Ingen forslag lagt inn ennå.</p>';return}
   if(velg){var t=new Date().getHours();MATV=t<10?0:t<14?1:t<18?2:3}
   var m=M[MATV]||M[0];
-  e.innerHTML='<div class="seg" id="seg-mat">'+M.map(function(x,i){return '<button data-i="'+i+'" class="'+(x===m?'on':'')+'" aria-pressed="'+(x===m)+'">'+esc(x.navn)+'</button>'}).join('')+'</div><p class="lit" style="margin:12px 0 8px">'+esc(m.tips)+'</p>'
-    +m.retter.map(function(r){return '<div class="prad"><b><span>'+esc(r.navn)+'</span><span>'+r.g+' g protein</span></b><div>'+esc(r.mengde)+'</div></div>'}).join('')
+  e.innerHTML='<div class="seg" id="seg-mat">'+M.map(function(x,i){return '<button data-i="'+i+'" class="'+(x===m?'on':'')+'" aria-pressed="'+(x===m)+'">'+esc(x.navn)+'</button>'}).join('')+'</div>'+(PROG.mat.dag?'<p class="mak" style="margin:12px 0 0">'+esc(PROG.mat.dag[PERSON])+'</p>':'')+'<p class="lit" style="margin:4px 0 8px">'+esc(m.tips)+'</p>'+(m.navn==='Middag'?kveldKort():'')
+    +m.retter.map(function(r){return '<div class="prad"><b><span>'+esc(r.navn)+'</span></b><div>'+esc(r.mengde)+'</div>'+makro(r)+'</div>'}).join('')
     +'<p class="lit" style="margin:8px 0 0">'+esc(PROG.mat.fotnote)+'</p>';
-  Array.prototype.forEach.call(e.querySelectorAll('#seg-mat button'),function(b){b.onclick=function(){MATV=+b.getAttribute('data-i');tegnMat()}})}
+  Array.prototype.forEach.call(e.querySelectorAll('#seg-mat button'),function(b){b.onclick=function(){MATV=+b.getAttribute('data-i');tegnMat()}});tegnBroed(m)}
 function tegnAlt(){tegnMat();tegnProtein();tegnIdag();tegnUka();tegnFrem();tegnMer()}
 function flettInn(server){ /* server-dokumenter vinner ved nyere ts */
   if(!server)return;
@@ -1872,7 +1890,7 @@ function hentBilder(){
     })
     .catch(function(){});
 }
-fetch('data/program.json?v='+Math.floor(Date.now()/3600000)).then(function(r){return r.json()}).then(function(p){PROG=p;lesLokalt();$('personpill').textContent=PROG.personer[PERSON].navn;$('personpill').className='pill p '+PERSON;tegnAlt();kobleDb();hentAktiv();hashRute();hentBilder();varselSjekk();tegnVarsel()}).catch(function(e){console.error('Livskraft feil:',e);if(PROG){throw e}document.querySelector('.wrap').innerHTML='<div class="kort"><h2>Fikk ikke lastet programmet</h2><p class="lead">Sjekk nettet og last siden på nytt. Er du på gymmet uten dekning, må siden ha vært åpnet én gang med nett først.</p></div>'});
+fetch('data/program.json?v='+Math.floor(Date.now()/3600000)).then(function(r){return r.json()}).then(function(p){PROG=p;lesLokalt();$('personpill').textContent=PROG.personer[PERSON].navn;$('personpill').className='pill p '+PERSON;tegnAlt();kobleDb();hentAktiv();hashRute();hentBilder();hentTallerken();varselSjekk();tegnVarsel()}).catch(function(e){console.error('Livskraft feil:',e);if(PROG){throw e}document.querySelector('.wrap').innerHTML='<div class="kort"><h2>Fikk ikke lastet programmet</h2><p class="lead">Sjekk nettet og last siden på nytt. Er du på gymmet uten dekning, må siden ha vært åpnet én gang med nett først.</p></div>'});
 $('dbpill').onclick=function(){if(KODE&&KODE.length>=12)return;vis('mer');setTimeout(function(){var e=$('in-kode');if(e){e.focus();e.scrollIntoView({block:'center'})}},60)};
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})
   /* v1.51.0: ny versjon lastes inn av seg selv — med en gang hvis du ikke har trykket ennå, ellers neste gang appen legges bort (aldri midt i en økt). Et lite snurrehjul viser at den venter. */

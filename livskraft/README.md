@@ -116,3 +116,7 @@ Kjernen i trinn: `guide[].trinn` i program.json (beinsenken og planken, fire tri
 ## v1.59.0 · program v1.57 (23.12.2026, Thor/Liv)
 
 Ny fane «Mat» helt til venstre i bunnmenyen: Frokost · Lunsj · Middag · Kvelds med forslag, mengder og ca. protein per person. Innholdet ligger i `mat` i program.json. Middagene står etter hvor ofte de er brukt i Ukesmenyen siden september, med mengdene derfra. Yoghurt til kvelds i proteinkortet er senket fra 350 til 250 g. SW lk-v78.
+
+## v1.60.0 · program v1.58 (23.12.2026, Thor/Liv)
+
+Mat: brødmåltider vist som skiver (`mat.broed` i program.json, `*` foran = søtt pålegg) under Frokost, Lunsj og Kvelds, med pålegg per skive. Øverst på Middag vises kveldens rett med porsjonen til Thor og Anniken, fra `kjokken/tallerken` (skrives av `kjokken/verktoy/speil.mjs` ved hver menyendring). Kjøkken v1.5.0 viser det samme på «I dag» og øverst i hver oppskrift. SW lk-v79, kj-v150.

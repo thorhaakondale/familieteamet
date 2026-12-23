@@ -7,8 +7,8 @@
                             med samlingens navn først i filnavnet: menyuker.txt, uker.txt, menyvarer.txt, fotobank*.txt
    Uten --skriv vises bare hva som ville blitt endret. Mangler det bilder, skrives «MANGLER BILDER: …» —
    hent dem fra fotobank/<nøkkel>, legg dem i fotobank-ekstra.txt og kjør på nytt.
-   Familiekoden står aldri i repoet: den kommer inn med KJOKKEN_BASE. Skriver bare til kjokken/meny, kjokken/bilder
-   og kjokken/status — aldri til kjokken/haker og kjokken/skap, som er familiens egne kryss (de ryddes bare når perioden er over). */
+   Familiekoden står aldri i repoet: den kommer inn med KJOKKEN_BASE. Skriver bare til kjokken/meny, kjokken/bilder,
+   kjokken/tallerken (dagens porsjon til Thor og Anniken, som Livskraft viser) og kjokken/status — aldri til kjokken/haker og kjokken/skap, som er familiens egne kryss (de ryddes bare når perioden er over). */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -137,6 +137,20 @@ const REC = ['mal', 'temp', 'utstyr', 'deler', 'flyt', 'frem', 'husk', 'fordelin
 const fraDato = new Date(Date.parse(iDag) - 7 * 864e5).toISOString().slice(0, 10);
 const med = menyer.filter(u => u.slutt >= fraDato);
 for (const u of med) { if (!u.skap) { delete u.skap; delete u.gn; delete u.soner; } if (brukes && brukes.u === u.id) u.brukes = brukes.h; }
+/* Thor 23.12.2026: «På tallerkenen» — porsjonen til Thor og Anniken fra dagens vekt-felt. Appene viser den som to kolonner. */
+const tallerken = {};
+for (const u of med) for (const d of u.dager) {
+  const x = ((menyuker[u.id] || {}).dager || []).find(q => q.dt === d.dt) || {}, v = x.vekt || {};
+  const ok = s => { s = String(s || '').trim(); return s && !/^—/.test(s) ? s : ''; }, tp = {};
+  if (ok(v.thor)) { tp.t = ok(v.thor); if ((x.thor || [])[0]) tp.tg = x.thor[0]; }
+  if (ok(v.ann)) { tp.a = ok(v.ann); if ((x.ann || [])[0]) tp.ag = x.ann[0]; }
+  const f = ok(v.fritt).replace(/\s*\([^)]*\)/g, '').trim();
+  if ((tp.t || tp.a) && f && !/regnet med|ingenting/i.test(f)) tp.f = f;
+  if (tp.t || tp.a) d.tp = tp;
+  tallerken[d.dt] = { n: d.navn, i: d.ikon, ...tp }; /* kcal bare til Livskraft, ikke til iPaden på kjøkkenet */
+  if (tp.t && (x.thor || [])[1]) tallerken[d.dt].tk = x.thor[1];
+  if (tp.a && (x.ann || [])[1]) tallerken[d.dt].ak = x.ann[1];
+}
 const kart = foto._kart.kart || {}, bilder = {}, mangler = new Set();
 const stiBilder = await (await fetch(BASE + '/kjokken/bilder.json?shallow=true')).json() || {};
 const finnes = Object.keys(stiBilder), brukt = new Set();
@@ -170,6 +184,7 @@ const p = {}; endret.forEach(k => { p[k] = meny[k]; }); bort.forEach(k => { p[k]
 if (Object.keys(p).length) await send('meny', 'PATCH', p);
 if (bort.length) for (const g of ['haker', 'skap', 'egne', 'steg']) await send(g, 'PATCH', Object.fromEntries(bort.map(k => [k, null])));
 for (const k of bortB) await send('bilder/' + encodeURIComponent(k), 'DELETE');
+await send('tallerken', 'PUT', tallerken);
 await send('status', 'PUT', { ts: new Date().toISOString() });
 const les = await (await fetch(BASE + '/kjokken/meny.json')).json() || {};
 const feil = med.filter(u => !les[u.id] || les[u.id].j !== meny[u.id].j).map(u => u.id);

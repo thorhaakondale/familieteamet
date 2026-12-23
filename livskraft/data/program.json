@@ -1,5 +1,5 @@
 {
- "versjon": "v1.57",
+ "versjon": "v1.58",
  "kilde": "Dale Livsstil & PT (programkortet) for øvelser og vekter · liv-treningsspesifikasjon.md v1.1 for mål, regler og progresjon · v1.6 12.10.2026: pauseøvelsene synlige, lette og med bilde · v1.7 14.10.2026: Annikens program (Liv) — to gymøkter, hjemmeøkt og månedssjekk · v1.8 16.10.2026: proteinkortet — lunsj og kvelds mot dagsmålet (Liv) · v1.9 17.10.2026: søndagsreserven H for Thor — kort hjemmeøkt bare på søndager uka mangler en styrkeøkt, turen går foran · v1.10 17.10.2026: reserveøkta H tilgjengelig torsdag–søndag (søndag uten gym-valg) · v1.11 4.11.2026: maks 15 reps per sett, prosjektuker (kort A + kort B, maks 4 i året), dypt knebøy-hold i 8-minutteren (nå 10-minutteren) og to bevegelighetstester · v1.12 7.11.2026: 10-minutteren (tirsdag kveld og søndag morgen) — hamstring og figur 4 ut, tillegget valgfritt; 90/90-hintet presisert · v1.13 8.11.2026: dypt knebøy-hold 2 min (aktivt hold, hæler på bok ved behov, stå over ved rygg 2+), katt–ku og tåklem 30 s så holdene er 8 min 30 s og økta fortsatt ca. 10 min; bilde på holdet (Liv/Thor) · v1.14 8.11.2026: steg 4 er den lange knelingen (bakre kne langt bak, bekkenet tippet under før hofta skyves fram) — Thor kjente at kort kneling var for mild; ankeldrillen (steg 5) holdes stram · v1.15 10.11.2026: 90/90 med aktive skift i 10-minutteren, valgfri hip thrust i maskinen etter A (Thor) · v1.15b 10.11.2026: to tapte økter gir ikke lettere økt (Thor) · v1.16 14.11.2026: framoverbøy (baksidelår) og lårstrekk (forsidelår) først i tillegget, med klokke · v1.17 14.11.2026: takt på hvert steg i 10-minutteren (dynamisk/hold, sekunder per ledd) · v1.18 14.11.2026: takt på alle øvelser i A, B og H for Thor og Anniken (dynamisk/hold, sekunder per ledd, én spenn-cue) · v1.19 14.11.2026: bird dog (Thor) — 8–10 s hold i stedet for flere reps · v1.20 14.11.2026: glute bridge i tillegget — 5 s hold med bekkenet tippet, ettbeins som progresjon · v1.21 14.11.2026: tillegget sortert viktigst først (sete, sideplanke, strekk, så albue/nakke/fot); sideplanke med klokke · v1.22 14.11.2026: tid på hvert steg i tillegget (est i sekunder) · v1.23 14.11.2026: 10-minutteren + tillegg for Anniken (valgfri tir/søn, magepust i stedet for tåklem; uten FlexBar og kort fot) · v1.24 15.11.2026: klokke på alle øvelser i tillegget (tidsramme + reps som mål); ankel, tåklem og pull-apart med hold ytterst i stedet for 2/2 (Thor: 2/2 ble masete) · v1.26 21.11.2026: halvpause-regelen for Anniken — pauseøvelsen tar maks halve pausen (bird dog 4 per side 2 s hold, sideplanke 20 s per side med tak 30 s, Pallof 6 per side), så det er minst ca. 60 s ekte hvile før neste hovedsett · v1.34 21.11.2026: pauseøvelsen tas i første del av hvilen (pauseSek, ca. 45–75 s), resten er ren hvile — timeren viser ① pauseøvelse → ② hvil, og et sett på en annen øvelse midt i hvilen starter ikke ny timer; «world's greatest stretch» (utfall med rotasjon) i Thors tillegg; feil sideplankebilde (viste vanlig planke) tatt ut (Thor) · v1.36 21.11.2026: hip thrust fast i B (ikke lenger valgfri, 2 sett), sittende tåhev som siste løft i A med 1 tung + 2 lette (3 sett, ikke 4) (Thor/Liv) · v1.43 23.11.2026: hantelcurl (vekst) i A, vekselvis med tåhev — Thor vil ha mer markerte armer · v1.46 27.11.2026: liggende vri med ett bein over erstatter brystryggrotasjonen i 10-minutteren (samme tid, mer strekk i setet — viktig for knebøydybden), og reverse tabletop («bordet») er først i tillegget — Thor og Anniken (Liv) · v1.47 5.12.2026: fotblokka først i tillegget i 10-minutteren — «kort fot», tå-yoga og håndkle-krøll (Thor: føttene er det svake leddet, alpint og hallux) · v1.48 8.12.2026: etter manuellterapeuten — knebøy og RDL ett arbeidssett (RDL 80 kg), push-ups i A, tåhev på ett bein i stedet for sittende, siste curlsett med overhåndsgrep, brystlent hantelroing med mountain climber i stedet for bent over-roing, og ny «Kjernen» annenhver kveld (man, ons, lør) ca. 5–6 min (Thor/Liv) · v1.49 8.12.2026: dypt knebøy-hold 2 → 1 min og hoftebøyerstrekk 30 → 60 s per side i 10-minutteren (vippen er målet, ikke dybden); siste tåhevsett med bøyd kne; Kjernen lørdag morgen (Thor/Liv) · v1.50 8.12.2026: manuellterapeutens oppvarming inn i 10-minutteren — squat to stand erstatter dypt knebøy-hold, sideliggende rotasjon av brystryggen (nakken) erstatter liggende vri (Thor/Liv) · v1.51 8.12.2026: Annikens A og B starter med innøving (2–3 uker) og en kort forklaring på hvor tungt og hvordan vekta går opp (Thor/Liv) · v1.52 10.12.2026: Copenhagen-planke fast i B (ikke lenger annenhver økt med sideplanke — sideplanka ligger i Kjernen); start 10 s per side, +5 s når begge sider er rene, mål 30 s; gamle oppsett og sprek-status lagret i Firebase (livskraft/programarkiv, livskraft/sprekstatus) (Thor/Liv) · v1.53 21.12.2026: 90/90 delt i to steg – hoftevipp (30 s, føttene står stille) og 90/90-bøy (30 s per side), med hvert sitt bilde (Thor/Liv) · v1.54 21.12.2026: Thors tillegg kuttet fra 12 til 5 øvelser (ca. 25 → 6½ min), viktigst først: tåhev på ett bein 10 kg, glute bridge, planke med kne mot brystet, framoverbøy, kort fot. Ut: tå-yoga, håndkle-krøll, bordet, sideplanke (ligger i Kjernen), utfall med rotasjon, lårstrekk, FlexBar (albuevern ligger i B), pull-apart, hakeinntrekk (Thor/Liv) · v1.55 21.12.2026: tillegget i ny rekkefølge – planke med kne mot brystet, glute bridge, tåhev (hoppes over når Kjernen er gjort den uka), kort fot, framoverbøy (Thor/Liv) · v1.56 23.12.2026: Kjernen i trinn – beinsenken og planken har fire trinn hver, opp etter to rene økter på rad når Thor godkjenner (mål: senke begge strake bein med korsryggen i matta) (Thor/Liv)",
  "personer": {
   "thor": {
@@ -2985,7 +2985,7 @@
      "navn": "Kvelds (19–20)",
      "g": 55,
      "eks": [
-      "250 g gresk yoghurt (2 %) + 1 skup proteinpulver + 100 g blåbær + 2 knekkebrød med ost"
+      "250 g gresk yoghurt (2 %) + 1 skup proteinpulver + 100 g blåbær + 1 knekkebrød med ost — ca. 420 kcal"
      ]
     }
    ],
@@ -3052,24 +3052,22 @@
   "thor": [
    {
     "navn": "Frokost",
-    "tips": "Mål ca. 50 g protein. Maks 250 g yoghurt i skåla. Du spiser tre måltider, så velg frokost eller lunsj.",
+    "tips": "Mål ca. 50 g protein. 200 g yoghurt holder når du har i pulver. Du spiser tre måltider, så velg frokost eller lunsj.",
     "retter": [
      {
       "navn": "Yoghurtskål",
-      "mengde": "250 g gresk yoghurt + 1 skup proteinpulver + 100 g bær + 2 knekkebrød med ost",
-      "g": 50
+      "mengde": "200 g gresk yoghurt + 1 skup proteinpulver + 100 g bær + 2 knekkebrød med ost",
+      "g": 50,
+      "kcal": 450
      },
      {
       "navn": "Mindre skål, mer pulver",
       "mengde": "150 g gresk yoghurt + 2 skup proteinpulver + 100 g bær + 20 g nøtter",
-      "g": 50
-     },
-     {
-      "navn": "Egg og grovbrød",
-      "mengde": "3 egg + 2 skiver grovbrød + 100 g cottage cheese + 1 glass melk",
-      "g": 45
+      "g": 55,
+      "kcal": 480
      }
-    ]
+    ],
+    "broed": true
    },
    {
     "navn": "Lunsj",
@@ -3078,24 +3076,23 @@
      {
       "navn": "Salat på jobb",
       "mengde": "100 g stekt kylling + 2 egg + 30 g feta + 150 g kokt fullkornspasta + 80 g kikerter + 1 skive grovbrød",
-      "g": 60
+      "g": 60,
+      "kcal": 850
      },
      {
       "navn": "Middagsrester",
       "mengde": "Samme mengde som til middag",
-      "g": 50
-     },
-     {
-      "navn": "Brødskiver hjemme",
-      "mengde": "3 skiver grovbrød + 2 egg + 40 g skinke + 150 g cottage cheese",
-      "g": 50
+      "g": 50,
+      "kcal": 750
      },
      {
       "navn": "Kantine",
       "mengde": "To håndflater kjøtt, fisk eller egg + en neve potet eller ris + mye grønt",
-      "g": 45
+      "g": 45,
+      "kcal": 700
      }
-    ]
+    ],
+    "broed": true
    },
    {
     "navn": "Middag",
@@ -3104,103 +3101,122 @@
      {
       "navn": "Laks med poteter og brokkoli",
       "mengde": "220 g laks + 240 g kokte poteter + 1 ts smør",
-      "g": 53
+      "g": 53,
+      "kcal": 740
      },
      {
       "navn": "Kyllinggryte med pasta eller ris",
       "mengde": "420 g gryte + 240 g kokt pasta eller ris",
-      "g": 55
+      "g": 55,
+      "kcal": 750
      },
      {
       "navn": "Pizza på grov bunn",
       "mengde": "5½ biter (pizzaen delt i 8) + salat",
-      "g": 55
+      "g": 55,
+      "kcal": 815
      },
      {
       "navn": "Kebabwraps",
       "mengde": "3 lefser + 180 g kjøttfyll + 1 dl dressing",
-      "g": 55
+      "g": 55,
+      "kcal": 760
      },
      {
       "navn": "Bakt potet med kjøttfyll",
       "mengde": "1½ potet + 200 g fyll + 20 g ost + 2 ss rømme",
-      "g": 55
+      "g": 55,
+      "kcal": 845
      },
      {
       "navn": "Lasagne",
       "mengde": "600 g + råkost",
-      "g": 54
+      "g": 54,
+      "kcal": 800
      },
      {
       "navn": "Kyllingburgere",
       "mengde": "2 burgere i 1 brød + 140 g potetbåter",
-      "g": 55
+      "g": 55,
+      "kcal": 770
      },
      {
       "navn": "Nudler med kylling, erter og egg",
       "mengde": "520 g",
-      "g": 55
+      "g": 55,
+      "kcal": 720
      },
      {
       "navn": "Torsk med poteter",
       "mengde": "240 g torsk (rå) + 180 g poteter + 50 g sitronrømme",
-      "g": 55
+      "g": 55,
+      "kcal": 545
      },
      {
       "navn": "Kjøttkaker i tomatsaus",
       "mengde": "4 kjøttkaker + 200 g kokte poteter + 1 øse saus",
-      "g": 54
+      "g": 54,
+      "kcal": 790
      },
      {
       "navn": "Fiskegrateng",
       "mengde": "570 g + gulrot",
-      "g": 55
+      "g": 55,
+      "kcal": 620
      },
      {
       "navn": "Lapskaus",
       "mengde": "550 g + 1 ss tyttebær",
-      "g": 48
+      "g": 48,
+      "kcal": 760
      }
     ]
    },
    {
     "navn": "Kvelds",
-    "tips": "Mål ca. 50 g protein. Hadde du yoghurt til frokost, ta gjerne brød eller knekkebrød nå.",
+    "tips": "Mål ca. 50 g protein. Høyst 250 g yoghurt i skåla.",
     "retter": [
      {
       "navn": "Yoghurtskål",
-      "mengde": "250 g gresk yoghurt + 1 skup proteinpulver + 100 g bær + 2 knekkebrød med ost",
-      "g": 50
-     },
-     {
-      "navn": "Brødskiver",
-      "mengde": "3 skiver grovbrød + 80 g kalkunpålegg + 30 g ost + 1 glass melk",
-      "g": 45
+      "mengde": "250 g gresk yoghurt + 1 skup proteinpulver + 100 g bær + 1 knekkebrød med ost",
+      "g": 50,
+      "kcal": 420
      },
      {
       "navn": "Knekkebrød",
       "mengde": "3 knekkebrød + 2 egg + 150 g cottage cheese + 30 g ost",
-      "g": 45
+      "g": 45,
+      "kcal": 520
      }
-    ]
+    ],
+    "broed": true
    }
   ],
   "anniken": [
    {
     "navn": "Frokost",
-    "tips": "Mål ca. 25 g protein.",
+    "tips": "Mål ca. 25–30 g protein. 200 g yoghurt er nok, 250 g er greit når det er hele frokosten.",
     "retter": [
+     {
+      "navn": "Yoghurtskål",
+      "mengde": "200 g gresk yoghurt + bær + 1 ss nøtter",
+      "g": 25,
+      "kcal": 270
+     },
      {
       "navn": "Knekkebrød og yoghurt",
       "mengde": "2 knekkebrød med ost + 150 g gresk yoghurt med bær",
-      "g": 25
+      "g": 30,
+      "kcal": 300
      },
      {
       "navn": "Havregrøt",
       "mengde": "40 g havregryn kokt på 2 dl lettmelk + 150 g skyr",
-      "g": 25
+      "g": 28,
+      "kcal": 330
      }
-    ]
+    ],
+    "broed": true
    },
    {
     "navn": "Lunsj",
@@ -3209,14 +3225,17 @@
      {
       "navn": "Kyllingsalat",
       "mengde": "100 g stekt kylling + 1 egg + 1 skive grovt brød eller 60 g kokt fullkornspasta",
-      "g": 40
+      "g": 40,
+      "kcal": 380
      },
      {
       "navn": "Middagsrester",
       "mengde": "Samme mengde som til middag",
-      "g": 35
+      "g": 35,
+      "kcal": 500
      }
-    ]
+    ],
+    "broed": true
    },
    {
     "navn": "Middag",
@@ -3225,62 +3244,74 @@
      {
       "navn": "Laks med poteter og brokkoli",
       "mengde": "155 g laks + 120 g kokte poteter + 1 ts smør",
-      "g": 37
+      "g": 37,
+      "kcal": 490
      },
      {
       "navn": "Kyllinggryte med pasta eller ris",
       "mengde": "310 g gryte + 110 g kokt pasta eller ris",
-      "g": 37
+      "g": 37,
+      "kcal": 450
      },
      {
       "navn": "Pizza på grov bunn",
       "mengde": "3½ biter (pizzaen delt i 8) + salat",
-      "g": 35
+      "g": 35,
+      "kcal": 515
      },
      {
       "navn": "Kebabwraps",
       "mengde": "2 lefser + 130 g kjøttfyll + ½ dl dressing",
-      "g": 38
+      "g": 38,
+      "kcal": 520
      },
      {
       "navn": "Bakt potet med kjøttfyll",
       "mengde": "1 potet + 140 g fyll + 15 g ost + 1 ss rømme",
-      "g": 38
+      "g": 38,
+      "kcal": 555
      },
      {
       "navn": "Lasagne",
       "mengde": "400 g + råkost",
-      "g": 38
+      "g": 38,
+      "kcal": 520
      },
      {
       "navn": "Kyllingburgere",
       "mengde": "1½ burger i 1 brød + 90 g potetbåter",
-      "g": 40
+      "g": 40,
+      "kcal": 590
      },
      {
       "navn": "Nudler med kylling, erter og egg",
       "mengde": "350 g",
-      "g": 40
+      "g": 40,
+      "kcal": 470
      },
      {
       "navn": "Torsk med poteter",
       "mengde": "160 g torsk (rå) + 100 g poteter + 30 g sitronrømme",
-      "g": 38
+      "g": 38,
+      "kcal": 340
      },
      {
       "navn": "Kjøttkaker i tomatsaus",
       "mengde": "2½ kjøttkake + 120 g kokte poteter + 1 øse saus",
-      "g": 35
+      "g": 35,
+      "kcal": 520
      },
      {
       "navn": "Fiskegrateng",
       "mengde": "420 g + gulrot",
-      "g": 40
+      "g": 40,
+      "kcal": 450
      },
      {
       "navn": "Lapskaus",
       "mengde": "400 g + 1 ss tyttebær",
-      "g": 36
+      "g": 36,
+      "kcal": 560
      }
     ]
    },
@@ -3289,18 +3320,121 @@
     "tips": "Mål ca. 25 g protein.",
     "retter": [
      {
-      "navn": "Yoghurt med bær og nøtter",
+      "navn": "Yoghurtskål",
       "mengde": "200 g gresk yoghurt + bær + 1 ss nøtter",
-      "g": 20
-     },
-     {
-      "navn": "Brødskiver",
-      "mengde": "2 skiver grovt brød med kalkun og ost + 1 glass melk",
-      "g": 30
+      "g": 25,
+      "kcal": 270
      }
-    ]
+    ],
+    "broed": true
    }
   ],
-  "fotnote": "Proteintallene er omtrentlige. 1 skup proteinpulver er 25 g og gir ca. 17 g protein."
+  "fotnote": "Tallene er omtrentlige. Yoghurten er regnet som 2 % fett med 12 g protein per 100 g. Vanlig gresk yoghurt har ca. 8,5 g. 1 skup proteinpulver (25 g) gir ca. 17 g.",
+  "broed": {
+   "tips": "Bytt gjerne pålegg innen samme type. Søtt pålegg: 1 skive per måltid. Nugatti: 1 strøken ss (15 g), høyst én gang om dagen.",
+   "thor": [
+    {
+     "navn": "3 skiver",
+     "g": 45,
+     "skiver": [
+      "Skinke og ost",
+      "Skinke og ost",
+      "Egg"
+     ],
+     "til": [
+      "1 glass melk"
+     ],
+     "kcal": 650
+    },
+    {
+     "navn": "4 skiver, én søt",
+     "g": 50,
+     "skiver": [
+      "Skinke",
+      "Ost",
+      "Egg",
+      "*Syltetøy eller Nugatti"
+     ],
+     "til": [
+      "100 g cottage cheese",
+      "1 glass melk"
+     ],
+     "kcal": 790
+    }
+   ],
+   "anniken": [
+    {
+     "navn": "2 skiver, én søt",
+     "g": 25,
+     "skiver": [
+      "Skinke og ost",
+      "*Syltetøy eller Nugatti"
+     ],
+     "til": [
+      "1 glass melk"
+     ],
+     "kcal": 450
+    },
+    {
+     "navn": "2 skiver",
+     "g": 30,
+     "skiver": [
+      "Skinke og ost",
+      "Egg"
+     ],
+     "til": [
+      "1 glass melk"
+     ],
+     "kcal": 460
+    }
+   ],
+   "paalegg": [
+    [
+     "Skinke eller kalkun",
+     "2 skiver (30 g)",
+     6
+    ],
+    [
+     "Hvitost",
+     "2 skiver (20 g)",
+     5
+    ],
+    [
+     "Egg",
+     "1 stk",
+     6
+    ],
+    [
+     "Cottage cheese",
+     "50 g",
+     6
+    ],
+    [
+     "Makrell i tomat",
+     "40 g",
+     5
+    ],
+    [
+     "Leverpostei",
+     "20 g",
+     2
+    ],
+    [
+     "Syltetøy",
+     "1 ss (20 g)",
+     0
+    ],
+    [
+     "Nugatti",
+     "1 strøken ss (15 g)",
+     1
+    ]
+   ],
+   "fotnote": "Selve skiva: ca. 40 g grovbrød gir ca. 4 g protein. 2 knekkebrød er omtrent som 1 skive."
+  },
+  "dag": {
+   "thor": "Per dag: ca. 155 g protein og 2 800 kcal",
+   "anniken": "Per dag: ca. 120 g protein og 1 600 kcal, aldri under 1 500"
+  }
  }
 }
