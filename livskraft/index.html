@@ -266,6 +266,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 input.tall,input.tekst,.middag input[type=time]{border-width:1px;border-radius:13px;min-height:46px}
 .fem label,.rap label{font-size:.875rem;color:var(--tx2);font-weight:600}.fem{gap:12px 10px;align-items:end}
 .varsel,.rodt,.ok{border-radius:12px;padding:10px 13px}
+#mat-kort .prad{padding:11px 0}#mat-kort .prad b{font-size:1rem;gap:12px}#mat-kort .prad b span+span{color:var(--ag);white-space:nowrap}#mat-kort .prad div{font-size:.9375rem}#seg-mat button{padding-left:2px;padding-right:2px}
 /* bunnmenyen */
 .tab{justify-content:center;gap:4px;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
 .tab button{flex:1 1 auto;max-width:150px;min-height:54px;border-radius:16px;font-size:.8125rem;gap:3px;justify-content:center;white-space:nowrap}
@@ -424,6 +425,9 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
     </details>
   </div>
 </div>
+
+<!-- ================= MAT ================= -->
+<div class="view" id="v-mat"><div class="kort prot" id="mat-kort"></div></div>
 
 <!-- ================= UKA ================= -->
 <div class="view" id="v-uka">
@@ -586,6 +590,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
 </div>
 
 <nav class="tab">
+  <button data-v="mat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-2.5 1-4 4-4 7.5V14h4"/></svg>Mat</button>
   <button data-v="idag" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>I dag</button>
   <button data-v="uka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Uka</button>
   <button data-v="frem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5 9 11l4 4 8-8.5M15.5 6.5H21V12"/></svg>Fremgang</button>
@@ -599,7 +604,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.58.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.59.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1768,11 +1773,11 @@ function tegnMer(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 /* ---------- visning ---------- */
 function vis(v){Array.prototype.forEach.call(document.querySelectorAll('.view'),function(e){e.classList.toggle('on',e.id==='v-'+v)});Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});toppTittel();window.scrollTo(0,0)}
-Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');if(AKTIV&&v==='idag'){vis('okt');return}vis(v);if(v==='frem')tegnFrem();if(v==='mer')tegnMer();if(v==='uka')tegnUka();if(v==='idag')tegnIdag()}});
+Array.prototype.forEach.call(document.querySelectorAll('.tab button'),function(b){b.onclick=function(){var v=b.getAttribute('data-v');if(AKTIV&&v==='idag'){vis('okt');return}vis(v);if(v==='mat')tegnMat(true);if(v==='frem')tegnFrem();if(v==='mer')tegnMer();if(v==='uka')tegnUka();if(v==='idag')tegnIdag()}});
 
 /* ---------- v1.53.0: tittelen øverst følger siden, og «I dag» deles i ett kort per ting ---------- */
 function toppTittel(){var v=document.querySelector('.view.on'),id=v?v.id.slice(2):'idag',d=new Date(),U=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
-  var t={idag:U[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.',uka:'Uka',okt:AKTIV&&AKTIV.type==='H'?'Hjemmeøkt':'Økt '+(AKTIV?AKTIV.type:''),frem:'Fremgang',mer:'Mer'}[id]||'Livskraft',e=$('topptittel');if(e.textContent!==t)e.textContent=t}
+  var t={idag:U[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.',uka:'Uka',okt:AKTIV&&AKTIV.type==='H'?'Hjemmeøkt':'Økt '+(AKTIV?AKTIV.type:''),frem:'Fremgang',mer:'Mer',mat:'Mat'}[id]||'Livskraft',e=$('topptittel');if(e.textContent!==t)e.textContent=t}
 (function(){var k=$('idag-kort'),o=new MutationObserver(del);
   function knapp(n){var s=n.querySelector('summary'),r=n.querySelector(':scope>.rad'),st=r&&r.querySelector('[data-mstart],[data-qstart]');if(!s||!st)return;st.textContent='▶ Start';st.classList.add('lit');
     var t=document.createElement('span');t.className='rt';Array.prototype.slice.call(s.childNodes).forEach(function(x){t.appendChild(x)});s.appendChild(t);s.appendChild(st);st.addEventListener('click',function(e){e.preventDefault()});
@@ -1808,7 +1813,16 @@ function tegnProtein(){var e=$('protein-kort');var P=PROG.protein&&PROG.protein[
     +'<div class="pbar">'+bar+'</div><p class="lit" style="margin:0 0 4px">'+kort+' g'+(sum!==P.maal?' (sum '+sum+' g)':'')+'<span class="phint"> — trykk for eksempler</span></p>'
     +rader+(P.merk?'<p class="lit" style="margin:8px 0 0">'+esc(P.merk)+'</p>':'')+(PROG.protein.fotnote?'<p class="lit" style="margin:6px 0 0">'+esc(PROG.protein.fotnote)+'</p>':'')+'</details>';
   e.hidden=false}
-function tegnAlt(){tegnProtein();tegnIdag();tegnUka();tegnFrem();tegnMer()}
+/* v1.59.0 (Thor 23.12.2026): Mat — forslag og mengder per måltid, vanligste først. Innholdet ligger i data/program.json (mat), så retter og mengder endres uten ny appversjon. */
+var MATV=0;
+function tegnMat(velg){var e=$('mat-kort'),M=PROG&&PROG.mat&&PROG.mat[PERSON];if(!e)return;if(!M){e.innerHTML='<p class="lead">Ingen forslag lagt inn ennå.</p>';return}
+  if(velg){var t=new Date().getHours();MATV=t<10?0:t<14?1:t<18?2:3}
+  var m=M[MATV]||M[0];
+  e.innerHTML='<div class="seg" id="seg-mat">'+M.map(function(x,i){return '<button data-i="'+i+'" class="'+(x===m?'on':'')+'" aria-pressed="'+(x===m)+'">'+esc(x.navn)+'</button>'}).join('')+'</div><p class="lit" style="margin:12px 0 8px">'+esc(m.tips)+'</p>'
+    +m.retter.map(function(r){return '<div class="prad"><b><span>'+esc(r.navn)+'</span><span>'+r.g+' g protein</span></b><div>'+esc(r.mengde)+'</div></div>'}).join('')
+    +'<p class="lit" style="margin:8px 0 0">'+esc(PROG.mat.fotnote)+'</p>';
+  Array.prototype.forEach.call(e.querySelectorAll('#seg-mat button'),function(b){b.onclick=function(){MATV=+b.getAttribute('data-i');tegnMat()}})}
+function tegnAlt(){tegnMat();tegnProtein();tegnIdag();tegnUka();tegnFrem();tegnMer()}
 function flettInn(server){ /* server-dokumenter vinner ved nyere ts */
   if(!server)return;
   /* v1.25: økter som er slettet på serveren (fra en annen enhet eller av Liv) forsvinner også her — unntatt de som ennå ikke er sendt */

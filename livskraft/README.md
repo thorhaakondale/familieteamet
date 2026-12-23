@@ -112,3 +112,7 @@ Tillegget ligger rett under 10-minutteren på ferdigskjermen, foran Kjernen. Tho
 ## v1.58.0 · program v1.56 (23.12.2026, Thor/Liv)
 
 Kjernen i trinn: `guide[].trinn` i program.json (beinsenken og planken, fire trinn hver). Svar etter økta (rent / ristet / ryggen slapp) lagres på økta i `okter/<id>.kjerne`, gjeldende trinn i `innst/kjerne`. To rene økter på rad på samme trinn gir forslag; Thor godkjenner selv, én øvelse av gangen. Vises under Framgang.
+
+## v1.59.0 · program v1.57 (23.12.2026, Thor/Liv)
+
+Ny fane «Mat» helt til venstre i bunnmenyen: Frokost · Lunsj · Middag · Kvelds med forslag, mengder og ca. protein per person. Innholdet ligger i `mat` i program.json. Middagene står etter hvor ofte de er brukt i Ukesmenyen siden september, med mengdene derfra. Yoghurt til kvelds i proteinkortet er senket fra 350 til 250 g. SW lk-v78.
