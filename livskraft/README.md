@@ -108,3 +108,7 @@ Pausevarselet kom ikke i ekte økter (testvarselet virket). Årsak (min feil): �
 ## v1.57.0 · program v1.54 (21.12.2026, Thor/Liv)
 
 Tillegget ligger rett under 10-minutteren på ferdigskjermen, foran Kjernen. Thors tillegg er 5 øvelser (ca. 6½ min). Nye øvelser legges bare inn ved å ta ut en annen: over ca. 8 min blir det ikke gjennomført.
+
+## v1.58.0 · program v1.56 (23.12.2026, Thor/Liv)
+
+Kjernen i trinn: `guide[].trinn` i program.json (beinsenken og planken, fire trinn hver). Svar etter økta (rent / ristet / ryggen slapp) lagres på økta i `okter/<id>.kjerne`, gjeldende trinn i `innst/kjerne`. To rene økter på rad på samme trinn gir forslag; Thor godkjenner selv, én øvelse av gangen. Vises under Framgang.
