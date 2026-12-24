@@ -612,7 +612,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.60.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.61.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1425,7 +1425,9 @@ function lydStatus(){var e=$('lyd-status');if(!e)return;
 var MG=null, MGIV=null, MGWAKE=null, MGK='M'; /* v1.45.0: samme guide for 10-minutteren (M) og Kjernen (Q) */
 /* v1.34.0 (Thor 14.11.2026): 3 s var for stressende — 10 s til ny øvelse (komme i posisjon + to dype pust), 6 s ved sidebytte */
 /* v1.37.1 (Thor 15.11.2026): 10 s ble litt mye — 7 s til ny øvelse (posisjon + pust), 6 s ved sidebytte. Gjelder Thor og Anniken. */ var KLAR_NY=7, KLAR_SIDE=6; function mgKlar(){var st=MG.steg[MG.i],f=MG.steg[MG.i-1];return ((f&&f.g===st.g)?KLAR_SIDE:KLAR_NY)*1000}
-function mgSteg(){var o=PP().okter[MGK],a=[];(o.guide||[]).forEach(function(g){g=kjSteg(g);for(var s=1;s<=(g.sider||1);s++)a.push({g:g,side:g.sider>1?s:0,sek:g.sek})});if(MGTILLEGG)a=a.concat(mgTillegg());return a}
+/* v1.61.0 (Thor 24.12.2026): to øvelser kan bytte på samme plass annenhver gang (guide[].veksle). Teller loggede 10-minuttere før i dag, så dagens valg står fast. */
+function mgVeksle(g){var v=g.veksle;if(!v||!v.steg)return g;var n=okterSortert().filter(function(o){return o.type==='M'&&o.dato>=v.fra&&o.dato<idag()}).length;return n%2?g:v.steg}
+function mgSteg(){var o=PP().okter[MGK],a=[];(o.guide||[]).forEach(function(g){g=mgVeksle(kjSteg(g));for(var s=1;s<=(g.sider||1);s++)a.push({g:g,side:g.sider>1?s:0,sek:g.sek})});if(MGTILLEGG)a=a.concat(mgTillegg());return a}
 /* v1.58.0 (Thor 23.12.2026): Kjernen i trinn. Beinsenken og planken har fire trinn i program.json (guide[].trinn). Etter økta trykker han rent / ristet / ryggen slapp;
    to rene økter på rad på samme trinn → appen spør, og HAN godkjenner. Bare én øvelse opp av gangen. Svarene ligger på økta (okter/<id>.kjerne), trinnet i innst/kjerne. */
 var KJ_SVAR=[['rent','Rent'],['ristet','Ristet'],['slapp','Ryggen slapp']];
