@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.124.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.124.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -633,7 +633,7 @@ function tegnHandleFerdig(){
   var grense=Date.now()-HL_DAGER*864e5, ferdig=[];
   Object.keys(HANDLE).forEach(function(k){ var x=HANDLE[k]; if(!x||!x.tekst||!x.ok) return; var t=Date.parse(x.ok);
     if(!isNaN(t)&&t<grense){ delete HANDLE[k]; if(db) db.child('handleliste/'+k).remove().catch(function(){}); return }
-    if(hlButikk(x)!=='dagligvare') ferdig.push(x) });
+    ferdig.push(x) });
   ferdig.sort(function(a,b){return (a.ok||'')<(b.ok||'')?1:-1});
   kn.hidden=!ferdig.length; if(!ferdig.length){ bx.hidden=true; bx.innerHTML=''; return }
   kn.textContent=(HL_APEN?'▾':'▸')+' Fullført ('+ferdig.length+') — siste '+HL_DAGER+' dager'; kn.setAttribute('aria-expanded',HL_APEN?'true':'false');
