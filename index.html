@@ -828,8 +828,10 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <!-- v1.61 (Thor 27.10): handlelista — dikter flere ting, appen deler i linjer; Liv tar den med i Ukeshandel søndag -->
 <section class="card" id="handle" data-f="handle" hidden>
   <h2>🛒 Handleliste</h2>
+  <p class="small" style="margin:0 0 8px"><b>Alt som ikke er fra matbutikken:</b> apotek, jernvare, klær, hjem. Mat og dagligvarer står i <b>Kjøkken</b>.</p>
   <ul id="hl-liste"></ul>
   <p class="tom" id="hl-tom">Ingenting på lista.</p>
+  <details class="small" id="hl-mat" hidden><summary></summary><ul id="hl-matliste"></ul></details>
   <div class="nyrad">
     <input id="hl-tekst" placeholder="Hva må kjøpes? Flere ting: skill med komma" autocomplete="off">
     <button type="button" id="hl-mik" class="mik" title="Snakk inn" aria-label="Snakk inn">🎤</button>
@@ -838,7 +840,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
   <div id="hl-forslag" hidden></div>
   <button type="button" id="hl-ferdig-knapp" aria-expanded="false" hidden></button>
   <div id="hl-ferdig" hidden></div>
-  <details class="small hjelp"><summary>Slik virker lista</summary>Dikter alt i ett — «antisklimatte, batterier og tannkrem» blir tre linjer du kan rette før du lagrer. Haket av = kjøpt, og havner under «Fullført» i 14 dager — trykk «Legg tilbake» om du trykket feil. Trykk på en vare for å rette teksten eller butikken — retter du butikken, husker appen det til neste gang. Sveip til venstre for å slette. Lista grupperes etter butikk når det er mer enn én. Enkel huskeliste for småturer og ting som ikke er mat — Ukeshandel er egen.</details>
+  <details class="small hjelp"><summary>Slik virker lista</summary>Dikter alt i ett — «antisklimatte, batterier og tannkrem» blir tre linjer du kan rette før du lagrer. Haket av = kjøpt, og havner under «Fullført» i 14 dager — trykk «Legg tilbake» om du trykket feil. Trykk på en vare for å rette teksten eller butikken — retter du butikken, husker appen det til neste gang. Sveip til venstre for å slette. Lista grupperes etter butikk når det er mer enn én. Skriver du inn en matvare her, havner den i Kjøkken av seg selv. Havnet noe feil sted? Trykk på varen og bytt butikk.</details>
 </section>
 <dialog id="nydlg" aria-labelledby="nydlg-t"><div class="ark-inn">
   <div class="ark-bar"><button type="button" id="ny-avbryt">Avbryt</button><span class="ark-tittel" id="nydlg-t">Ny huskelapp</span><span style="width:70px"></span></div>
@@ -1005,7 +1007,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11234"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11240"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=175"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};

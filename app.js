@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.123.4'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.124.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -556,13 +556,13 @@ function delLinjer(tekst){
 }
 var HANDLE={};
 /* v1.76 (Thor 10.11.2026): butikktype gjettes av ordene (kan endres når du retter varen), lista grupperes etter butikk når det er mer enn én. */
-var HL_BUTIKKER=[['dagligvare','🛒 Dagligvare'],['apotek','💊 Apotek'],['jernvare','🔧 Jernvare og bil'],['klaer','👕 Klær og sko'],['elektronikk','🔌 Elektronikk'],['hjem','🏠 Hjem og interiør'],['annet','📦 Annet']];
+var HL_BUTIKKER=[['dagligvare','🥕 Matbutikk (Kjøkken)'],['apotek','💊 Apotek'],['jernvare','🔧 Jernvare og bil'],['klaer','👕 Klær og sko'],['elektronikk','🔌 Elektronikk'],['hjem','🏠 Hjem og interiør'],['annet','📦 Annet']];
 var HL_ORD={apotek:['plaster','paracet','ibux','medisin','vitamin','tran','kreatin','omega','linse','solkrem','kompress','termometer','nesespray','hostesaft','apotek','reseptfri','zink','magnesium'],
-  jernvare:['batteri','lyspære','pære','skrue','spiker','maling','pensel','tape','lim','verktøy','strøsand','strøsalt','spylervæske','sikring','røykvarsler','ledning','skjøte','silikon','slange','biltema','jernvare','motorolje','frostvæske','vindusvisker','plugg','sandpapir','bensin'],
+  jernvare:['batteri','lyspære','led-pære','ledpære','skrue','spiker','maling','pensel','tape','lim ','limpistol','limstift','verktøy','strøsand','strøsalt','spylervæske','sikring','røykvarsler','ledning','skjøte','silikon','slange','biltema','jernvare','motorolje','frostvæske','vindusvisker','plugg','sandpapir','bensin'],
   klaer:['sokk','bukse','genser','jakke','sko','støvl','lue','votter','vott','hansk','bokser','t-skjorte','skjorte','undertøy','klær','regntøy','truse','bh','tights','belte'],
   elektronikk:['lader','kabel','usb','hdmi','datamus','tastatur','hodetelefon','øreplugg','airpods','minnekort','skriver','blekk','toner','adapter','powerbank'],
   hjem:['antisklimatte','matte','håndkle','sengetøy','laken','putetrekk','dynetrekk','dyne','pute','glass','kopp','tallerken','stearinlys','telys','kronelys','gardin','oppbevaring','kurv','boks','teppe','pledd','vase'],
-  dagligvare:['melk','brød','ost','egg','smør','kaffe','frukt','eple','banan','grønnsak','kjøtt','kylling','fisk','laks','pasta','ris','mel','sukker','salt','yoghurt','juice','brus','vann','dopapir','tørkerull','oppvask','vaskemiddel','tøymykner','såpe','tannkrem','tannbørste','sjampo','balsam','bleie','klut','pose','folie','bakepapir','snacks','sjokolade','pizza','taco','saus','krydder','smoothie','agurk','tomat','løk','potet','gulrot','salat','skinke','pålegg','syltetøy','müsli','havre','gryn','rømme','fløte','is']};
+  dagligvare:['melk','brød','ost','egg','smør','kaffe','frukt','eple','banan','grønnsak','kjøtt','kylling','fisk','laks','pasta','ris','mel','sukker','salt','yoghurt','juice','brus','vann','dopapir','tørkerull','oppvask','vaskemiddel','tøymykner','såpe','tannkrem','tannbørste','sjampo','balsam','bleie','klut','pose','folie','bakepapir','snacks','sjokolade','pizza','taco','saus','krydder','smoothie','agurk','tomat','løk','potet','gulrot','salat','skinke','pålegg','syltetøy','müsli','havre','gryn','rømme','fløte','pære','lime','serviett','potetgull','tyggis','kjeks','godteri','is ']};
 /* v1.77 (Thor 10.11.2026): appen lærer av rettelser — velger du en annen butikk for en vare, huskes det (delt i fam/<kode>/handlelaer) og neste gang havner varen der av seg selv. Lært valg går foran ordlista. */
 var HL_LAER={}; try{HL_LAER=JSON.parse(localStorage.getItem('ft-handlelaer')||'{}')||{}}catch(e){HL_LAER={}}
 function hlNokkel(t){return (t||'').toLowerCase().replace(/\d+\s*[x×](?![a-zæøå])/g,' ').replace(/[0-9.,#$\[\]\/()×%*+-]+/g,' ').replace(/\s+/g,' ').trim()}
@@ -578,6 +578,10 @@ function tegnHandle(){
   var voks=!!(valgt&&(valgt==='thor'||valgt==='anniken')); sek.hidden=!voks; if(!voks) return;
   var anker=document.getElementById('mer')||document.getElementById('idag'); if(anker&&anker.nextElementSibling!==sek) anker.insertAdjacentElement('afterend',sek); /* v1.74.1 (Thor 9.11): handlelista øverst, rett under dagen og over pengeplanen */
   var li=Object.keys(HANDLE).map(function(k){return HANDLE[k]}).filter(function(x){return x&&x.tekst&&!x.ok}).sort(function(a,b){return (a.ts||'')<(b.ts||'')?-1:1});
+  /* v1.124.0 (Thor 24.12.2026): Handle = alt som ikke er fra matbutikken. Matvarene ligger i samme database, men vises i Kjøkken; her bare som en sammenfoldet linje, så en feilplassert vare kan rettes */
+  var mat=li.filter(function(x){return hlButikk(x)==='dagligvare'}); li=li.filter(function(x){return hlButikk(x)!=='dagligvare'});
+  var md=document.getElementById('hl-mat'), mu=document.getElementById('hl-matliste');
+  if(md&&mu){ md.hidden=!mat.length; md.querySelector('summary').textContent='🥕 '+mat.length+' til matbutikken — ligger i Kjøkken'; mu.innerHTML=''; mat.forEach(function(x){mu.appendChild(hlRad(x))}) }
   ul.innerHTML=''; if(tom) tom.hidden=li.length>0;
   var grupper={}; li.forEach(function(x){var b=hlButikk(x);(grupper[b]||(grupper[b]=[])).push(x)});
   var bruk=HL_BUTIKKER.filter(function(b){return grupper[b[0]]}); var visHode=bruk.length>1;
@@ -629,7 +633,7 @@ function tegnHandleFerdig(){
   var grense=Date.now()-HL_DAGER*864e5, ferdig=[];
   Object.keys(HANDLE).forEach(function(k){ var x=HANDLE[k]; if(!x||!x.tekst||!x.ok) return; var t=Date.parse(x.ok);
     if(!isNaN(t)&&t<grense){ delete HANDLE[k]; if(db) db.child('handleliste/'+k).remove().catch(function(){}); return }
-    ferdig.push(x) });
+    if(hlButikk(x)!=='dagligvare') ferdig.push(x) });
   ferdig.sort(function(a,b){return (a.ok||'')<(b.ok||'')?1:-1});
   kn.hidden=!ferdig.length; if(!ferdig.length){ bx.hidden=true; bx.innerHTML=''; return }
   kn.textContent=(HL_APEN?'▾':'▸')+' Fullført ('+ferdig.length+') — siste '+HL_DAGER+' dager'; kn.setAttribute('aria-expanded',HL_APEN?'true':'false');
@@ -645,9 +649,9 @@ function tegnHandleFerdig(){
     el.appendChild(sp); el.appendChild(av); el.appendChild(b); ul.appendChild(el) });
 }
 function lagreHandle(linjer){
-  var av=valgt||'thor', ts=new Date().toISOString(), n=0;
-  linjer.forEach(function(x){ var id='h-'+Date.now().toString(36)+'-'+(n++); var o={id:id,tekst:x,av:av,ts:ts,ok:null}; HANDLE[id]=o; if(db) db.child('handleliste/'+id).set(o).catch(function(){status('Kunne ikke lagre delt — prøv igjen.')}) });
-  tegnHandle(); toast('🛒 '+linjer.length+(linjer.length===1?' ting':' ting')+' lagt på handlelista');
+  var av=valgt||'thor', ts=new Date().toISOString(), n=0, m=0;
+  linjer.forEach(function(x){ var id='h-'+Date.now().toString(36)+'-'+(n++); var o={id:id,tekst:x,butikk:hlGjett(x),av:av,ts:ts,ok:null}; if(o.butikk==='dagligvare') m++; HANDLE[id]=o; if(db) db.child('handleliste/'+id).set(o).catch(function(){status('Kunne ikke lagre delt — prøv igjen.')}) });
+  tegnHandle(); var a=linjer.length-m; toast([a?'🛒 '+a+' lagt i Handle':'',m?'🥕 '+m+' lagt i Kjøkken (matbutikk)':''].filter(Boolean).join(' · '));
 }
 (function(){
   var felt=document.getElementById('hl-tekst'), knapp=document.getElementById('hl-lagre'), forslag=document.getElementById('hl-forslag'); if(!felt||!knapp) return;
