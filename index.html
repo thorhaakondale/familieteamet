@@ -1005,7 +1005,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11233"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11234"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=175"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
@@ -1013,7 +1013,7 @@ var F=[['idag','I dag',S('<rect x="3" y="3" width="18" height="18" rx="5"/><path
 var h=document.querySelector('h1.topp'),n=document.createElement('nav');n.id='faner';n.setAttribute('aria-label','Meny');document.body.appendChild(n);
 window.visFane=function(f,opp){document.body.dataset.fane=f;h.firstChild.nodeValue=({pakk:'Pakkelista',handle:'Handleliste'}[f]||F.filter(function(x){return x[0]===f})[0][1])+' ';tegnFaner();if(opp!==false)window.scrollTo(0,0)};
 function tegnFaner(){var f=document.body.dataset.fane,hs=document.getElementById('handle');if(f==='handle'&&hs.hidden)return visFane('idag');var L=F.filter(function(x){return x[0]!=='handle'||!hs.hidden}).map(function(x){return '<button type="button" data-g="'+x[0]+'"'+(x[0]===f?' class="on" aria-current="page"':'')+'>'+x[2]+x[1]+'</button>'});if(!hs.hidden)L.splice(2,0,'<button type="button" class="pluss" data-ny="1" aria-label="Ny huskelapp">'+S('<path d="M12 5v14M5 12h14"/>')+'</button>');n.innerHTML=L.join('')}
-n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.ny)return document.getElementById('ny-aapne').click();visFane(b.dataset.g)});
+n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.ny)return document.getElementById('ny-aapne').click();if(b.dataset.g==='idag'&&window.VIS_OFF){VIS_OFF=0;tegn()}/* v1.123.4 (Thor 24.12.2026): «I dag» går alltid tilbake til dagen i dag */visFane(b.dataset.g)});
 new MutationObserver(tegnFaner).observe(document.getElementById('handle'),{attributes:true,attributeFilter:['hidden']});
 /* hopp til noe som ligger i en annen fane: bytt fane først */
 var o=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(a){var s=this.closest('[data-f]');if(s&&s.dataset.f!==document.body.dataset.fane)visFane(s.dataset.f,false);return o.call(this,a)};
