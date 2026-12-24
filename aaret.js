@@ -70,7 +70,7 @@ function skriv(sti,val){
   if(window.db){db.child('aaret/'+sti).set(val===undefined?null:val).catch(function(){status('Kunne ikke lagre Året delt — prøv igjen.')})}
 }
 function flyttDato(o,dager){
-  var ny=ymd(addDays(new Date(o.dato+'T00:00:00'),dager)); o.dato=ny; valgtUke=null; tegn();
+  var ny=ikkeFortid(ymd(addDays(new Date(o.dato+'T00:00:00'),dager))); o.dato=ny; valgtUke=null; tegn();
   toast('→ '+datoNorsk(new Date(ny+'T00:00:00')));
   if(window.db){db.child('oppgaver/'+o.id).update({id:o.id,dato:ny,by:valgt||'familie',ts:new Date().toISOString()}).catch(function(){status('Kunne ikke lagre flyttingen delt.')})}
 }
