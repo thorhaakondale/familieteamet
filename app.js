@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.124.2'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.124.3'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -2610,7 +2610,7 @@ function lagreNyBilder(id){var L=NY_BILDER; NY_BILDER=[]; tegnNyBilder(); if(!L.
   };
   tIn.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('nr-lagre').click()}});
   var nd=document.getElementById('nydlg'), na=document.getElementById('ny-aapne'), nx=document.getElementById('ny-avbryt');
-  if(na&&nd){ na.onclick=function(){ dagSkifte(); var dt=document.getElementById('ny-rask'); if(dt) dt.open=true; if(!nd.open) nd.showModal(); setTimeout(function(){tIn.focus()},50); };
+  if(na&&nd){ na.onclick=function(){ dagSkifte(); settDato(document.body.dataset.fane==='idag'?VIS_OFF:0); /* v1.124.3 (Thor 25.12.2026): lappen får dagen du står på i dagslista; fra de andre fanene i dag */ var dt=document.getElementById('ny-rask'); if(dt) dt.open=true; if(!nd.open) nd.showModal(); setTimeout(function(){tIn.focus()},50); };
     if(nx) nx.onclick=function(){nd.close()}; nd.addEventListener('click',function(e){if(e.target===nd)nd.close()}); }
 })();
 /* ---------- v1.69 (Thor 7.11): Søk — finn en oppgave, se når den kommer og hvor lenge det er igjen, og endre rytmen (bare voksne; knappen bor i #mer) ---------- */
