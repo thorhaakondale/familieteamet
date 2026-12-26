@@ -134,3 +134,8 @@ Rygghold på skråbenk (`rygghold`) som tillegg sist i B: nye felt på øvelser 
 ## v1.63.0 · program v1.61 (26.12.2026, Thor/Liv)
 
 Kjernen til tirsdag kveld og lørdag morgen, 10-minutteren til mandag kveld og søndag morgen. Aldri samme dag, og push-upsene i Kjernen aldri kvelden før B. Kjernen kan nå være dagens økt i `standarduke` (`Q`). SW lk-v82.
+
+
+## v1.63.1 · program v1.62 (26.12.2026, Thor/Liv)
+
+Kjernen til fredag og søndag morgen. Søndag rett etter 10-minutteren (knappen «Fortsett med Kjernen»). SW lk-v83.
