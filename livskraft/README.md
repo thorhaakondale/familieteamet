@@ -124,3 +124,8 @@ Mat: brødmåltider vist som skiver (`mat.broed` i program.json, `*` foran = sø
 ## v1.61.0 · program v1.59 (24.12.2026, Thor/Liv)
 
 Thors 10-minutter: hoftestrekk med foten mot veggen (`m-sofastrekk`, 60 s per side) erstatter lang kneling. Sideplanke med hoftesenk (`m-sidehofte`, 30 s per side) bytter på med 90/90-bøy annenhver gang. Nytt felt `guide[].veksle` = `{fra, steg}`: appen teller loggede 10-minuttere siden `fra`. Samme tid som før. SW lk-v80.
+
+
+## v1.62.0 · program v1.60 (26.12.2026, Thor/Liv)
+
+Rygghold på skråbenk (`rygghold`) som tillegg sist i B: nye felt på øvelser i A/B: `valgfri` (egen overskrift, regnes ikke i tidsanslaget) og `maaling:"sek"` med `startSek` (+5 s i uka til øvre grense, halv tid når ryggen er sår). Push-ups 2 × 15 sist i Kjernen: et steg i `guide` uten `sek` viser reps og «Ferdig – neste». SW lk-v81.
