@@ -612,7 +612,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.62.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.63.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -890,13 +890,13 @@ function ukeListe(bok,modus,hjem,gj){
   ['A','B','H'].forEach(function(t){if(!O[t]||(heroStyrke&&t===bok&&!(hjem&&rest)))return;(vil.indexOf(t)>=0?gjen:kan).push(t)});
   gjen.sort(function(a,c){return vil.indexOf(a)-vil.indexOf(c)});
   if(O.M&&!(bok==='M'&&!gj.some(function(o){return o.type==='M'})))(ant('M')<mm?gjen:kan).push('M');
-  if(O.Q)(ant('Q')<qm?gjen:kan).push('Q');
+  if(O.Q&&!(bok==='Q'&&!gj.some(function(o){return o.type==='Q'})))(ant('Q')<qm?gjen:kan).push('Q'); /* v1.63.0: Kjernen kan være dagens økt (tirsdag) */
   var heroTur=bok==='T'||bok==='S';if(!heroTur||gj.some(function(o){return o.type==='T'||o.type==='S'})&&false)(tur<tm?gjen:kan).push('TUR');
   function status(n,m){return m?(n>=m?'✓ '+n+' av '+m:n+' av '+m):n?(n>1?'✓ '+n+' ganger':'✓ tatt'):''}
   function rad(t){
     if(t==='TUR')return '<div class="ur turr">'+maalIkon('kon')+'<div class="ut"><b>Tur</b><span>'+(status(tur,tm)||'Kondisjon')+'</span></div><input class="tall" id="tur-min" type="text" inputmode="numeric" placeholder="60" aria-label="Minutter"><button class="knapp lit" data-tur="T" data-oscar="0">Tur</button><button class="knapp sek lit" data-tur="T" data-oscar="1">Oscar</button></div>';
     var o=O[t],st=t==='M'?status(ant('M'),mm):t==='Q'?status(ant('Q'),qm):ant(t)?(ant(t)>1?'✓ '+ant(t)+' ganger':'✓ tatt'):hjem&&t==='H'&&heroStyrke?'én til':'',idag=gj.some(function(x){return x.type===t});
-    var navn=t==='H'?'Hjemmeøkt':t==='A'||t==='B'?o.navn.replace(/\s*—\s*/,' · '):o.navn,tid0=navn.length>27&&(navn=navn.split(',')[0]),tid=erStyrke(t)?estMin(o,kort&&t!=='H'):t==='M'?10:6;
+    var navn=t==='H'?'Hjemmeøkt':t==='A'||t==='B'?o.navn.replace(/\s*—\s*/,' · '):o.navn,tid0=navn.length>27&&(navn=navn.split(',')[0]),tid=erStyrke(t)?estMin(o,kort&&t!=='H'):t==='M'?10:8;
     var inn=erStyrke(t)?'<p>'+o.ovelser.map(function(v){return esc(v.navn)}).join(' · ')+'</p>':'<ol>'+kjStegliste(o).map(function(x){return '<li>'+esc(x[0])+' — '+esc(x[1])+'</li>'}).join('')+'</ol>'+(t==='M'&&o.tillegg?'<p>Tillegg hvis du vil: '+o.tillegg.map(function(x){return esc(x[0])}).join(' · ')+'</p>':'')+'<button class="knapp sek lit" id="gjort-'+(t==='M'?'m-ekstra':'q')+'">'+(idag?'Gjort ✓':'Marker som gjort')+'</button>';
     var kn=erStyrke(t)?'data-fristart="'+t+'"':t==='M'?'data-mstart="1"':'data-qstart="1"',mt=MAAL[OKTMAAL[t]];
     return '<details class="ur'+(idag?' gjort':'')+'"><summary>'+maalIkon(OKTMAAL[t])+'<div class="ut"><b>'+esc(navn)+'</b><span>'+maalTekst(t)+' · '+tid+' min'+(st?' · '+st:'')+'</span></div><button class="knapp lit'+(gjen.indexOf(t)>=0?'':' sek')+'" '+kn+' aria-label="Start '+esc(navn)+'">Start</button></summary><div class="ui">'+(OKTGIR[t]?'<p><b>'+mt[0]+':</b> '+OKTGIR[t].toLowerCase()+'</p>':'')+inn+'</div></details>'}
@@ -947,6 +947,7 @@ function tegnIdag(){
     h+='<div class="hstart"><button class="knapp'+(lett?' sek':'')+'" id="start-okt" data-t="'+bok+'">'+(erGjort?'En gang til':bok==='H'?'Start hjemmeøkta':'Start økt '+bok)+'</button><button class="knapp lit'+(lett?'':' sek')+'" id="start-kort" data-t="'+bok+'">Kort<small>'+estMin(PP().okter[bok],true)+' min</small></button></div>';
     var m=new Date();if(PP().regler.maanedlig_tungt_sett&&bok==='A'&&m.getDate()<=7&&m.getDay()===1&&!lett)h+='<div class="varsel">Første mandag i måneden: '+esc(PROG.thor.regler.maanedlig_tungt_sett)+'</div>'}
   else if(bok==='M'){h+='<details class="stegliste"><summary>Se stegene ('+okt.steg.length+')</summary><ol class="steg" style="margin:8px 0">'+okt.steg.map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol><p class="lit">+ tillegget (valgfritt): '+okt.tillegg.map(function(s){return esc(s[0])+' '+esc(s[1])}).join(' · ')+'</p></details><div class="rad">'+(okt.guide?'<button class="knapp" data-mstart="1">▶ Start 10-minutteren</button>':'')+'<button class="knapp'+(okt.guide?' sek lit':'')+'" id="gjort-enkel" data-t="M">'+(erGjort?'Gjort ✓':'10-minutteren gjort')+'</button></div>'}
+  else if(bok==='Q'){h+='<details class="stegliste"><summary>Se stegene ('+okt.steg.length+')</summary><ol class="steg" style="margin:8px 0">'+kjStegliste(okt).map(function(s){return '<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'</li>'}).join('')+'</ol></details><div class="rad"><button class="knapp" data-qstart="1">▶ Start Kjernen</button><button class="knapp sek lit" id="gjort-enkel" data-t="Q">'+(erGjort?'Gjort ✓':'Kjernen gjort')+'</button></div>'}
   else if(bok==='T'||bok==='S'){h+=turRad(gj,bok)+(okt.tekst&&okt.tekst.length>120?'<details class="mer"><summary>Om turen</summary><p class="lit">'+esc(okt.tekst)+'</p></details>':'')}
   else{h+='<p class="lit" style="margin:8px 0">'+esc(okt.tekst)+'</p>'}
   if(ps.nivaa&&!erStyrke(bok))h+='<div class="varsel">'+esc(ps.nivaa===2?PROG.tilbakefall.tre_uker:PROG.tilbakefall.to)+'</div>';
