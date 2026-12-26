@@ -1,6 +1,6 @@
 {
- "versjon": "v1.62",
- "kilde": "Dale Livsstil & PT (programkortet) for øvelser og vekter · liv-treningsspesifikasjon.md v1.1 for mål, regler og progresjon · v1.6 12.10.2026: pauseøvelsene synlige, lette og med bilde · v1.7 14.10.2026: Annikens program (Liv) — to gymøkter, hjemmeøkt og månedssjekk · v1.8 16.10.2026: proteinkortet — lunsj og kvelds mot dagsmålet (Liv) · v1.9 17.10.2026: søndagsreserven H for Thor — kort hjemmeøkt bare på søndager uka mangler en styrkeøkt, turen går foran · v1.10 17.10.2026: reserveøkta H tilgjengelig torsdag–søndag (søndag uten gym-valg) · v1.11 4.11.2026: maks 15 reps per sett, prosjektuker (kort A + kort B, maks 4 i året), dypt knebøy-hold i 8-minutteren (nå 10-minutteren) og to bevegelighetstester · v1.12 7.11.2026: 10-minutteren (tirsdag kveld og søndag morgen) — hamstring og figur 4 ut, tillegget valgfritt; 90/90-hintet presisert · v1.13 8.11.2026: dypt knebøy-hold 2 min (aktivt hold, hæler på bok ved behov, stå over ved rygg 2+), katt–ku og tåklem 30 s så holdene er 8 min 30 s og økta fortsatt ca. 10 min; bilde på holdet (Liv/Thor) · v1.14 8.11.2026: steg 4 er den lange knelingen (bakre kne langt bak, bekkenet tippet under før hofta skyves fram) — Thor kjente at kort kneling var for mild; ankeldrillen (steg 5) holdes stram · v1.15 10.11.2026: 90/90 med aktive skift i 10-minutteren, valgfri hip thrust i maskinen etter A (Thor) · v1.15b 10.11.2026: to tapte økter gir ikke lettere økt (Thor) · v1.16 14.11.2026: framoverbøy (baksidelår) og lårstrekk (forsidelår) først i tillegget, med klokke · v1.17 14.11.2026: takt på hvert steg i 10-minutteren (dynamisk/hold, sekunder per ledd) · v1.18 14.11.2026: takt på alle øvelser i A, B og H for Thor og Anniken (dynamisk/hold, sekunder per ledd, én spenn-cue) · v1.19 14.11.2026: bird dog (Thor) — 8–10 s hold i stedet for flere reps · v1.20 14.11.2026: glute bridge i tillegget — 5 s hold med bekkenet tippet, ettbeins som progresjon · v1.21 14.11.2026: tillegget sortert viktigst først (sete, sideplanke, strekk, så albue/nakke/fot); sideplanke med klokke · v1.22 14.11.2026: tid på hvert steg i tillegget (est i sekunder) · v1.23 14.11.2026: 10-minutteren + tillegg for Anniken (valgfri tir/søn, magepust i stedet for tåklem; uten FlexBar og kort fot) · v1.24 15.11.2026: klokke på alle øvelser i tillegget (tidsramme + reps som mål); ankel, tåklem og pull-apart med hold ytterst i stedet for 2/2 (Thor: 2/2 ble masete) · v1.26 21.11.2026: halvpause-regelen for Anniken — pauseøvelsen tar maks halve pausen (bird dog 4 per side 2 s hold, sideplanke 20 s per side med tak 30 s, Pallof 6 per side), så det er minst ca. 60 s ekte hvile før neste hovedsett · v1.34 21.11.2026: pauseøvelsen tas i første del av hvilen (pauseSek, ca. 45–75 s), resten er ren hvile — timeren viser ① pauseøvelse → ② hvil, og et sett på en annen øvelse midt i hvilen starter ikke ny timer; «world's greatest stretch» (utfall med rotasjon) i Thors tillegg; feil sideplankebilde (viste vanlig planke) tatt ut (Thor) · v1.36 21.11.2026: hip thrust fast i B (ikke lenger valgfri, 2 sett), sittende tåhev som siste løft i A med 1 tung + 2 lette (3 sett, ikke 4) (Thor/Liv) · v1.43 23.11.2026: hantelcurl (vekst) i A, vekselvis med tåhev — Thor vil ha mer markerte armer · v1.46 27.11.2026: liggende vri med ett bein over erstatter brystryggrotasjonen i 10-minutteren (samme tid, mer strekk i setet — viktig for knebøydybden), og reverse tabletop («bordet») er først i tillegget — Thor og Anniken (Liv) · v1.47 5.12.2026: fotblokka først i tillegget i 10-minutteren — «kort fot», tå-yoga og håndkle-krøll (Thor: føttene er det svake leddet, alpint og hallux) · v1.48 8.12.2026: etter manuellterapeuten — knebøy og RDL ett arbeidssett (RDL 80 kg), push-ups i A, tåhev på ett bein i stedet for sittende, siste curlsett med overhåndsgrep, brystlent hantelroing med mountain climber i stedet for bent over-roing, og ny «Kjernen» annenhver kveld (man, ons, lør) ca. 5–6 min (Thor/Liv) · v1.49 8.12.2026: dypt knebøy-hold 2 → 1 min og hoftebøyerstrekk 30 → 60 s per side i 10-minutteren (vippen er målet, ikke dybden); siste tåhevsett med bøyd kne; Kjernen lørdag morgen (Thor/Liv) · v1.50 8.12.2026: manuellterapeutens oppvarming inn i 10-minutteren — squat to stand erstatter dypt knebøy-hold, sideliggende rotasjon av brystryggen (nakken) erstatter liggende vri (Thor/Liv) · v1.51 8.12.2026: Annikens A og B starter med innøving (2–3 uker) og en kort forklaring på hvor tungt og hvordan vekta går opp (Thor/Liv) · v1.52 10.12.2026: Copenhagen-planke fast i B (ikke lenger annenhver økt med sideplanke — sideplanka ligger i Kjernen); start 10 s per side, +5 s når begge sider er rene, mål 30 s; gamle oppsett og sprek-status lagret i Firebase (livskraft/programarkiv, livskraft/sprekstatus) (Thor/Liv) · v1.53 21.12.2026: 90/90 delt i to steg – hoftevipp (30 s, føttene står stille) og 90/90-bøy (30 s per side), med hvert sitt bilde (Thor/Liv) · v1.54 21.12.2026: Thors tillegg kuttet fra 12 til 5 øvelser (ca. 25 → 6½ min), viktigst først: tåhev på ett bein 10 kg, glute bridge, planke med kne mot brystet, framoverbøy, kort fot. Ut: tå-yoga, håndkle-krøll, bordet, sideplanke (ligger i Kjernen), utfall med rotasjon, lårstrekk, FlexBar (albuevern ligger i B), pull-apart, hakeinntrekk (Thor/Liv) · v1.55 21.12.2026: tillegget i ny rekkefølge – planke med kne mot brystet, glute bridge, tåhev (hoppes over når Kjernen er gjort den uka), kort fot, framoverbøy (Thor/Liv) · v1.56 23.12.2026: Kjernen i trinn – beinsenken og planken har fire trinn hver, opp etter to rene økter på rad når Thor godkjenner (mål: senke begge strake bein med korsryggen i matta) (Thor/Liv) · v1.59 24.12.2026: Thors 10-minutter – hoftestrekk med foten mot veggen erstatter lang kneling (samme tid), og sideplanke med hoftesenk bytter på med 90/90-bøy annenhver gang (Thor/Liv) · v1.60 26.12.2026: rygghold på skråbenk som tillegg sist i B (2 × 20 s, +5 s i uka til 60 s), og push-ups 2 × 15 sist i Kjernen (Thor/Liv) · v1.61 26.12.2026: Kjernen flyttet til tirsdag kveld og lørdag morgen, 10-minutteren til mandag kveld og søndag morgen – aldri samme dag, og push-ups aldri rett før incline press (Thor/Liv) · v1.62 26.12.2026: Kjernen til fredag og søndag morgen, søndag rett etter 10-minutteren (Thor)",
+ "versjon": "v1.63",
+ "kilde": "Dale Livsstil & PT (programkortet) for øvelser og vekter · liv-treningsspesifikasjon.md v1.1 for mål, regler og progresjon · v1.6 12.10.2026: pauseøvelsene synlige, lette og med bilde · v1.7 14.10.2026: Annikens program (Liv) — to gymøkter, hjemmeøkt og månedssjekk · v1.8 16.10.2026: proteinkortet — lunsj og kvelds mot dagsmålet (Liv) · v1.9 17.10.2026: søndagsreserven H for Thor — kort hjemmeøkt bare på søndager uka mangler en styrkeøkt, turen går foran · v1.10 17.10.2026: reserveøkta H tilgjengelig torsdag–søndag (søndag uten gym-valg) · v1.11 4.11.2026: maks 15 reps per sett, prosjektuker (kort A + kort B, maks 4 i året), dypt knebøy-hold i 8-minutteren (nå 10-minutteren) og to bevegelighetstester · v1.12 7.11.2026: 10-minutteren (tirsdag kveld og søndag morgen) — hamstring og figur 4 ut, tillegget valgfritt; 90/90-hintet presisert · v1.13 8.11.2026: dypt knebøy-hold 2 min (aktivt hold, hæler på bok ved behov, stå over ved rygg 2+), katt–ku og tåklem 30 s så holdene er 8 min 30 s og økta fortsatt ca. 10 min; bilde på holdet (Liv/Thor) · v1.14 8.11.2026: steg 4 er den lange knelingen (bakre kne langt bak, bekkenet tippet under før hofta skyves fram) — Thor kjente at kort kneling var for mild; ankeldrillen (steg 5) holdes stram · v1.15 10.11.2026: 90/90 med aktive skift i 10-minutteren, valgfri hip thrust i maskinen etter A (Thor) · v1.15b 10.11.2026: to tapte økter gir ikke lettere økt (Thor) · v1.16 14.11.2026: framoverbøy (baksidelår) og lårstrekk (forsidelår) først i tillegget, med klokke · v1.17 14.11.2026: takt på hvert steg i 10-minutteren (dynamisk/hold, sekunder per ledd) · v1.18 14.11.2026: takt på alle øvelser i A, B og H for Thor og Anniken (dynamisk/hold, sekunder per ledd, én spenn-cue) · v1.19 14.11.2026: bird dog (Thor) — 8–10 s hold i stedet for flere reps · v1.20 14.11.2026: glute bridge i tillegget — 5 s hold med bekkenet tippet, ettbeins som progresjon · v1.21 14.11.2026: tillegget sortert viktigst først (sete, sideplanke, strekk, så albue/nakke/fot); sideplanke med klokke · v1.22 14.11.2026: tid på hvert steg i tillegget (est i sekunder) · v1.23 14.11.2026: 10-minutteren + tillegg for Anniken (valgfri tir/søn, magepust i stedet for tåklem; uten FlexBar og kort fot) · v1.24 15.11.2026: klokke på alle øvelser i tillegget (tidsramme + reps som mål); ankel, tåklem og pull-apart med hold ytterst i stedet for 2/2 (Thor: 2/2 ble masete) · v1.26 21.11.2026: halvpause-regelen for Anniken — pauseøvelsen tar maks halve pausen (bird dog 4 per side 2 s hold, sideplanke 20 s per side med tak 30 s, Pallof 6 per side), så det er minst ca. 60 s ekte hvile før neste hovedsett · v1.34 21.11.2026: pauseøvelsen tas i første del av hvilen (pauseSek, ca. 45–75 s), resten er ren hvile — timeren viser ① pauseøvelse → ② hvil, og et sett på en annen øvelse midt i hvilen starter ikke ny timer; «world's greatest stretch» (utfall med rotasjon) i Thors tillegg; feil sideplankebilde (viste vanlig planke) tatt ut (Thor) · v1.36 21.11.2026: hip thrust fast i B (ikke lenger valgfri, 2 sett), sittende tåhev som siste løft i A med 1 tung + 2 lette (3 sett, ikke 4) (Thor/Liv) · v1.43 23.11.2026: hantelcurl (vekst) i A, vekselvis med tåhev — Thor vil ha mer markerte armer · v1.46 27.11.2026: liggende vri med ett bein over erstatter brystryggrotasjonen i 10-minutteren (samme tid, mer strekk i setet — viktig for knebøydybden), og reverse tabletop («bordet») er først i tillegget — Thor og Anniken (Liv) · v1.47 5.12.2026: fotblokka først i tillegget i 10-minutteren — «kort fot», tå-yoga og håndkle-krøll (Thor: føttene er det svake leddet, alpint og hallux) · v1.48 8.12.2026: etter manuellterapeuten — knebøy og RDL ett arbeidssett (RDL 80 kg), push-ups i A, tåhev på ett bein i stedet for sittende, siste curlsett med overhåndsgrep, brystlent hantelroing med mountain climber i stedet for bent over-roing, og ny «Kjernen» annenhver kveld (man, ons, lør) ca. 5–6 min (Thor/Liv) · v1.49 8.12.2026: dypt knebøy-hold 2 → 1 min og hoftebøyerstrekk 30 → 60 s per side i 10-minutteren (vippen er målet, ikke dybden); siste tåhevsett med bøyd kne; Kjernen lørdag morgen (Thor/Liv) · v1.50 8.12.2026: manuellterapeutens oppvarming inn i 10-minutteren — squat to stand erstatter dypt knebøy-hold, sideliggende rotasjon av brystryggen (nakken) erstatter liggende vri (Thor/Liv) · v1.51 8.12.2026: Annikens A og B starter med innøving (2–3 uker) og en kort forklaring på hvor tungt og hvordan vekta går opp (Thor/Liv) · v1.52 10.12.2026: Copenhagen-planke fast i B (ikke lenger annenhver økt med sideplanke — sideplanka ligger i Kjernen); start 10 s per side, +5 s når begge sider er rene, mål 30 s; gamle oppsett og sprek-status lagret i Firebase (livskraft/programarkiv, livskraft/sprekstatus) (Thor/Liv) · v1.53 21.12.2026: 90/90 delt i to steg – hoftevipp (30 s, føttene står stille) og 90/90-bøy (30 s per side), med hvert sitt bilde (Thor/Liv) · v1.54 21.12.2026: Thors tillegg kuttet fra 12 til 5 øvelser (ca. 25 → 6½ min), viktigst først: tåhev på ett bein 10 kg, glute bridge, planke med kne mot brystet, framoverbøy, kort fot. Ut: tå-yoga, håndkle-krøll, bordet, sideplanke (ligger i Kjernen), utfall med rotasjon, lårstrekk, FlexBar (albuevern ligger i B), pull-apart, hakeinntrekk (Thor/Liv) · v1.55 21.12.2026: tillegget i ny rekkefølge – planke med kne mot brystet, glute bridge, tåhev (hoppes over når Kjernen er gjort den uka), kort fot, framoverbøy (Thor/Liv) · v1.56 23.12.2026: Kjernen i trinn – beinsenken og planken har fire trinn hver, opp etter to rene økter på rad når Thor godkjenner (mål: senke begge strake bein med korsryggen i matta) (Thor/Liv) · v1.59 24.12.2026: Thors 10-minutter – hoftestrekk med foten mot veggen erstatter lang kneling (samme tid), og sideplanke med hoftesenk bytter på med 90/90-bøy annenhver gang (Thor/Liv) · v1.60 26.12.2026: rygghold på skråbenk som tillegg sist i B (2 × 20 s, +5 s i uka til 60 s), og push-ups 2 × 15 sist i Kjernen (Thor/Liv) · v1.61 26.12.2026: Kjernen flyttet til tirsdag kveld og lørdag morgen, 10-minutteren til mandag kveld og søndag morgen – aldri samme dag, og push-ups aldri rett før incline press (Thor/Liv) · v1.62 26.12.2026: Kjernen til fredag og søndag morgen, søndag rett etter 10-minutteren (Thor) · v1.63 26.12.2026: Kjernen også tirsdag kveld (tre ganger i uka), i ferier bare fredag og søndag (Thor)",
  "personer": {
   "thor": {
    "navn": "Thor",
@@ -15,7 +15,7 @@
  "thor": {
   "standarduke": {
    "man": "A",
-   "tir": "F",
+   "tir": "Q",
    "ons": "T",
    "tor": "B",
    "fre": "Q",
@@ -50,7 +50,7 @@
    "vekstsett": "Vekstsett (Thor 23.11.2026): incline press er der brystet skal vokse — 3 sett × 6–10 reps, ren hvile 3 min, tak 60 kg. Dobbel progresjon: alle tre sett på 10 → +2,5 kg. Faller sett 2–3 under 6 to økter på rad, går vekta ned 5 % — ikke ved én dårlig dag.",
    "pauseovelser_bytte": "Pauseøvelsene byttes ikke automatisk hver uke (Thor 23.11.2026): samme øvelse gir målbar fremgang. Copenhagen-planke står fast i B fra 10.12.2026 (sideplanka ligger i Kjernen). Ellers byttes en pauseøvelse ved sesongstart (hver ~13. uke) eller når den har stått stille i 6 uker. Suitcase carry er prioritert og står fast i både A og B.",
    "roller": "Hver øvelse har en merkelapp (Thor 23.11.2026): Vekst (incline press — vekta opp når alle sett når 10) · Vedlikehold (knebøy, roing, nedtrekk — hold vekta, 2 harde sett) · Opptrapping (RDL-trappa, hip thrust — ett steg om gangen) · Helse (albuevern, tåhev, tåklem — sener og ledd, aldri tungt) · Bevegelighet + styrke (sideutfall).",
-   "kjernen": "Kjernen fredag og søndag morgen, 7–8 min (Thor 26.12.2026): bekkenvipp, hælsenk, planke, sideplanke, tåhev på ett bein, push-ups 2 × 15. Søndag tas den rett etter 10-minutteren (ca. 18 min til sammen). Aldri kvelden før B, så brystet er uthvilt til incline press. Flyttes en styrkeøkt til fredag, tas Kjernen bare søndag. Sammen med kjernearbeidet i A og B blir det fire økter for magen i uka. Dette er den ene nye vanen nå. Progresjon (Thor 23.12.2026): beinsenken og planken går i fire trinn. Opp ett trinn etter to rene økter på rad, bare én øvelse av gangen, og bare hvis ryggen ikke er verre morgenen etter. Thor godkjenner selv i appen. Slipper ryggen matta, ett trinn ned."
+   "kjernen": "Kjernen tirsdag kveld, fredag og søndag morgen, 7–8 min (Thor 26.12.2026): bekkenvipp, hælsenk, planke, sideplanke, tåhev på ett bein, push-ups 2 × 15. Søndag tas den rett etter 10-minutteren (ca. 18 min til sammen). Aldri kvelden før B, så brystet er uthvilt til incline press. Flyttes en styrkeøkt til fredag, hoppes Kjernen over den fredagen. I ferier bare fredag og søndag. Sammen med kjernearbeidet i A og B blir det fem økter for magen i uka. Dette er den ene nye vanen nå. Progresjon (Thor 23.12.2026): beinsenken og planken går i fire trinn. Opp ett trinn etter to rene økter på rad, bare én øvelse av gangen, og bare hvis ryggen ikke er verre morgenen etter. Thor godkjenner selv i appen. Slipper ryggen matta, ett trinn ned."
   },
   "okter": {
    "A": {
@@ -1393,11 +1393,12 @@
    },
    "Q": {
     "navn": "Kjernen",
-    "dag": "fredag og søndag morgen",
+    "dag": "tirsdag kveld, fredag og søndag morgen",
     "varighet": "ca. 7–8 min",
     "farge": "#db2777",
-    "tekst": "Fra manuellterapeuten (8.12.2026): lær å vippe bekkenet (halebeinet inn, korsryggen flatere) og hold det mens armer og bein jobber. Fredag og søndag morgen. Søndag rett etter 10-minutteren. Rister du, er det riktig muskel som jobber; det blir bedre på et par uker.",
+    "tekst": "Fra manuellterapeuten (8.12.2026): lær å vippe bekkenet (halebeinet inn, korsryggen flatere) og hold det mens armer og bein jobber. Tirsdag kveld, fredag og søndag morgen. Søndag rett etter 10-minutteren. I ferier bare fredag og søndag. Rister du, er det riktig muskel som jobber; det blir bedre på et par uker.",
     "dager": [
+     "tir",
      "fre",
      "son"
     ],
@@ -1693,6 +1694,10 @@
        "spenn": "Bekkenet vippet, klem setet"
       }
      }
+    ],
+    "dager_ferie": [
+     "fre",
+     "son"
     ]
    }
   },
@@ -3515,5 +3520,46 @@
    "thor": "Per dag: ca. 155 g protein og 2 800 kcal",
    "anniken": "Per dag: ca. 120 g protein og 1 600 kcal, aldri under 1 500"
   }
- }
+ },
+ "ferieuker": [
+  "2026-W41",
+  "2026-W52",
+  "2026-W53",
+  "2027-W08",
+  "2027-W12",
+  "2027-W25",
+  "2027-W26",
+  "2027-W27",
+  "2027-W28",
+  "2027-W29",
+  "2027-W30",
+  "2027-W31",
+  "2027-W32",
+  "2027-W41",
+  "2027-W52",
+  "2028-W08",
+  "2028-W15",
+  "2028-W26",
+  "2028-W27",
+  "2028-W28",
+  "2028-W29",
+  "2028-W30",
+  "2028-W31",
+  "2028-W32",
+  "2028-W33",
+  "2028-W41",
+  "2028-W52",
+  "2029-W08",
+  "2029-W13",
+  "2029-W26",
+  "2029-W27",
+  "2029-W28",
+  "2029-W29",
+  "2029-W30",
+  "2029-W31",
+  "2029-W32",
+  "2029-W33",
+  "2029-W41",
+  "2029-W52"
+ ]
 }

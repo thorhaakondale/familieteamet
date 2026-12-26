@@ -612,7 +612,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.63.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.64.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -864,7 +864,9 @@ function gymMaalUke(modus){if(modus==='minimum')return 1;if(modus==='prosjekt')r
 function gymDenneUka(){var k=ukeKey(new Date());return okterSortert().filter(function(o){return o.uke===k&&(o.type==='A'||o.type==='B'||o.type==='H')}).length}
 /* v1.54.0 (Thor 20.12.2026): hjemmeperioder (f.eks. jul på hytta) ligger i program.json. Da er hjemmeøkta planen på styrkedagene, og den teller i uka. */
 function hjemmePeriode(d){var i=isoDato(d||new Date());return (PROG.hjemmeperioder||[]).filter(function(x){return x.fra<=i&&i<=x.til&&PP().okter.H})[0]||null}
-function planForDag(d){var k=DAGKEY[(d.getDay()||7)-1];return PP().standarduke[k]}
+/* v1.64.0 (Thor 26.12.2026): i ferieuker har Kjernen færre dager (dager_ferie) */
+function qDager(d){var q=PP().okter.Q;if(!q)return [];return [].concat((q.dager_ferie&&(PROG.ferieuker||[]).indexOf(ukeKey(d||new Date()))>-1?q.dager_ferie:q.dager)||[])}
+function planForDag(d){var k=DAGKEY[(d.getDay()||7)-1],b=PP().standarduke[k];return b==='Q'&&qDager(d).indexOf(k)<0?'F':b}
 /* v1.18 (Thor 17.10.2026): én-trykks turlogg hver dag — med eller uten Oscar, ~1 time som standard. Bonusturer er bonus: målet er fortsatt to turer i uka. */
 function turRad(gj,type){var t=gj.filter(function(o){return o.type==='T'||o.type==='S'});var h='';
   if(t.length)h+='<div class="ok">✓ '+t.map(function(o){return 'Tur'+(o.min?' '+o.min+' min':'')+(o.oscar?' med Oscar':'')}).join(' · ')+'</div>';
@@ -881,7 +883,7 @@ function ukeListe(bok,modus,hjem,gj){
   var k=ukeKey(new Date()),ok=okterSortert().filter(function(o){return o.uke===k});function ant(t){return ok.filter(function(o){return o.type===t}).length}
   var O=PP().okter,syk=modus==='syk',kort=modus==='prosjekt',fast=modus==='normal';
   var gym=ant('A')+ant('B')+ant('H'),gm=syk?0:gymMaalUke(modus),tur=ant('T')+ant('S'),tm=syk?0:(kort||modus==='minimum')?1:2;
-  var pl=(PP().ukeplan||[['M'],['M']]).filter(function(x){return x[0]==='M'}).length,mm=fast&&O.M?pl:0,qm=fast&&O.Q?[].concat(O.Q.dager||[]).length:0;
+  var pl=(PP().ukeplan||[['M'],['M']]).filter(function(x){return x[0]==='M'}).length,mm=fast&&O.M?pl:0,qm=fast&&O.Q?qDager().length:0;
   var rest=Math.max(0,gm-gym),nb=nesteGymBokstav(),rekke=hjem?['H']:[nb,nb==='A'?'B':'A'],gjen=[],kan=[];
   /* dagens økt står i kortet over; er den ikke gjort, teller den som én av dem som gjenstår */
   var heroStyrke=(bok==='A'||bok==='B'||bok==='H')&&!gj.some(function(o){return o.type===bok});
@@ -983,7 +985,7 @@ function tegnUkeKort(){
   else if(n===0)tekst='';
   else if(igjen.length)tekst='';else tekst=modus==='prosjekt'?'Prosjektuka er gjort på treningssiden. Resten av tida er prosjektets.':modus==='minimum'?'Minimumsuka er gjort. Det var det som skulle til.':'Alt i planen er gjort. Resten av uka er fri.';
   var t=nesteTest();
-  $('uka-kort').innerHTML='<h2>Uka så langt'+(modus==='minimum'?' <span class="pill">minimumsuke</span>':modus==='prosjekt'?' <span class="pill">prosjektuke</span>':'')+'<span class="ant">'+n+' av '+plan.length+'</span></h2><div class="chips">'+chips+(PP().okter.Q?'<span class="chip">Kjernen '+ant('Q')+'/'+[].concat(PP().okter.Q.dager||[]).length+'</span>':'')+'</div>'+(tekst||t?'<p class="lit" style="margin:4px 0 0">'+esc(tekst)+(t?(tekst?' · ':'')+t:'')+'</p>':'');
+  $('uka-kort').innerHTML='<h2>Uka så langt'+(modus==='minimum'?' <span class="pill">minimumsuke</span>':modus==='prosjekt'?' <span class="pill">prosjektuke</span>':'')+'<span class="ant">'+n+' av '+plan.length+'</span></h2><div class="chips">'+chips+(PP().okter.Q?'<span class="chip">Kjernen '+ant('Q')+'/'+qDager().length+'</span>':'')+'</div>'+(tekst||t?'<p class="lit" style="margin:4px 0 0">'+esc(tekst)+(t?(tekst?' · ':'')+t:'')+'</p>':'');
 }
 function nesteTest(){if(!PP().tester)return '';var tl=Object.keys(S.tester).map(function(k){return S.tester[k]}).sort(function(a,b){return a.dato<b.dato?1:-1});var d;
   if(tl.length){d=fraIso(tl[0].dato);d.setDate(d.getDate()+7*PROG.thor.tester.intervall_uker)}else{var f=PROG.thor.tester.forste.split('-W');d=new Date(+f[0],0,4);d=mandag(d);d.setDate(d.getDate()+(+f[1]-1)*7)}
@@ -1024,7 +1026,7 @@ function tegnUka(){
   var base=mandag(new Date());base.setDate(base.getDate()+UKEVIS*7);var k=ukeKey(base);
   $('uke-tittel').textContent='Uke '+ukeNr(k)+(UKEVIS===0?' (nå)':'');
   var harP=PROG.personer[PERSON].har_program;var modus=ukeModus(k);var syk=modus==='syk';
-  var h='';for(var i=0;i<7;i++){var d=new Date(base);d.setDate(base.getDate()+i);var iso=isoDato(d);var bok=harP?PP().standarduke[DAGKEY[i]]:'·';var okt=harP?PP().okter[bok]:{farge:'var(--mut)'};var gj=gjortDag(iso);
+  var h='';for(var i=0;i<7;i++){var d=new Date(base);d.setDate(base.getDate()+i);var iso=isoDato(d);var bok=harP?planForDag(d):'·';var okt=harP?PP().okter[bok]:{farge:'var(--mut)'};var gj=gjortDag(iso);
     var st='';if(gj.length){st=gj.map(function(o){return o.type+(o.kort?'k':'')+(o.min?' '+o.min+'′':'')}).join(', ')}
     h+='<div class="dag'+(iso===idag()?' idag':'')+(gj.length?' gjort':'')+'" data-iso="'+iso+'" data-b="'+bok+'"><div class="n">'+dagNavn(i)+' '+d.getDate()+'</div><div class="l" style="color:'+(syk?'var(--mut)':okt.farge)+'">'+(syk?'–':bok)+'</div><div class="s">'+(gj.length?'✓ '+esc(st):'')+'</div></div>'}
   $('uke-grid').innerHTML=h;$('dag-velger').style.display='none';
@@ -1517,7 +1519,7 @@ function mgTaktMerke(g,st){var t=g.takt;if(!t)return '';var ps=st.side?' per sid
   return '<div class="mg-takt mg-'+t.type+'">'+h+'</div>'}
 function mgTegn(){var el=$('mg');if(!el||!MG)return;var N=MG.steg.length;
   if(MG.ferdig){el.className='';var MO=PP().okter[MGK],mG=gjortDag(idag()).some(function(o){return o.type===MGK});
-    var qVis=MGK==='M'&&PP().okter.Q&&[].concat(PP().okter.Q.dager||[]).indexOf(DAGKEY[(new Date().getDay()||7)-1])>-1&&!gjortDag(idag()).some(function(o){return o.type==='Q'});
+    var qVis=MGK==='M'&&PP().okter.Q&&qDager().indexOf(DAGKEY[(new Date().getDay()||7)-1])>-1&&!gjortDag(idag()).some(function(o){return o.type==='Q'});
     el.innerHTML='<div class="mg-top"><b>'+esc(MO.navn)+'</b><button class="knapp sek lit" id="mg-x">Lukk</button></div><div class="mg-bar"><i style="width:100%"></i></div><div class="mg-tid" style="font-size:3rem">Ferdig 🎉</div><p class="mg-hint" style="text-align:center">Godt jobbet — kroppen takker i morgen.</p>'+kjFerdig()+'<div class="mg-knapper"><button class="knapp" id="mg-logg">'+(mG&&MGK==='Q'&&MG.kj&&Object.keys(MG.kj).length?'Lagre og lukk':mG?'Allerede logget i dag ✓ — lukk':'Logg '+esc(MO.navn.toLowerCase().replace(/^10/,'10'))+' og lukk')+'</button></div>'+(MG.erTillegg||!(MO.guide_tillegg||[]).length?'':'<div class="mg-knapper"><button class="knapp" id="mg-tillegg">Valgfritt: tillegget · ca. '+mgMin(mgSumSek(mgTillegg()))+' — viktigst først, stopp når du vil</button></div>')+(qVis?'<div class="mg-knapper"><button class="knapp sek" id="mg-q">Fortsett med Kjernen · '+esc(PP().okter.Q.varighet)+'</button></div>':'')+'<div class="mg-knapper"><button class="knapp sek lit" id="mg-igjen">Ta den en gang til</button></div>';
     kjKobl();$('mg-x').onclick=mgLukk;$('mg-logg').onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type===MGK}))loggEnkel(MGK,null);kjLagre();mgLukk()};var bq=$('mg-q');if(bq)bq.onclick=function(){if(!gjortDag(idag()).some(function(o){return o.type==='M'}))loggEnkel('M',null);MGK='Q';MGTILLEGG=false;MG.steg=mgSteg();MG.erTillegg=false;MG.ferdig=false;mgGaaTil(0,false)};$('mg-igjen').onclick=function(){MG.ferdig=false;MG.kj=null;MG.kjSvar=null;mgGaaTil(0,false)};var bt=$('mg-tillegg');if(bt)bt.onclick=function(){MG.steg=mgTillegg();MG.erTillegg=true;MG.ferdig=false;mgGaaTil(0,false)};return}
   var st=MG.steg[MG.i],g=st.g,neste=MG.steg[MG.i+1];

@@ -139,3 +139,8 @@ Kjernen til tirsdag kveld og lørdag morgen, 10-minutteren til mandag kveld og s
 ## v1.63.1 · program v1.62 (26.12.2026, Thor/Liv)
 
 Kjernen til fredag og søndag morgen. Søndag rett etter 10-minutteren (knappen «Fortsett med Kjernen»). SW lk-v83.
+
+
+## v1.64.0 · program v1.63 (26.12.2026, Thor/Liv)
+
+Kjernen tirsdag kveld, fredag og søndag morgen. I ferieuker bare fredag og søndag: `okter.Q.dager_ferie` + `ferieuker` i program.json (kopi av innstillinger/ferie i Familieteamet). SW lk-v84.
