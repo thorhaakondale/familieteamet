@@ -144,3 +144,8 @@ Kjernen til fredag og søndag morgen. Søndag rett etter 10-minutteren (knappen 
 ## v1.64.0 · program v1.63 (26.12.2026, Thor/Liv)
 
 Kjernen tirsdag kveld, fredag og søndag morgen. I ferieuker bare fredag og søndag: `okter.Q.dager_ferie` + `ferieuker` i program.json (kopi av innstillinger/ferie i Familieteamet). SW lk-v84.
+
+
+## v1.65.0 · program v1.64 (28.12.2026, Thor/Liv)
+
+Pausevarslene: ett signal per pause. Appen framme → appen ringer kort (ca. 3 s) og push avlyses 5 s før. Appen lukket/låst → bare push, ingen ny alarm når du kommer tilbake. Nedtellingen ble skjult når repsfeltet hadde fokus da settet ble haket (`body.tast`); feltet slippes nå først. Stoppet pause avlyses også når tjenesten svarer sent og etter omlasting (`lk-vis.vs`). Avhaking stopper pausen. Riktig tekst etter siste sett. Hjemmeøkta: push-ups med tærne på sofaen (2 × 7–12), 90 s pause ved pauseøvelser, sideplanken flyttet til hoftehevet. SW lk-v85.

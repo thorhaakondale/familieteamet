@@ -612,7 +612,7 @@ details.foldet>summary{font:700 1.125rem/1.25 var(--serif);color:var(--tx)}detai
    ============================================================ */
 "use strict";
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
-var VERSJON='1.64.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
+var VERSJON='1.65.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */ /* v1.21: appversjonen, vises under Mer → Programmet */
 var KODE=null, PERSON='thor', PROG=null, S=null, db=null, dbOk=false, PENDING=[];
 var AKTIV=null; /* pågående økt */
 var UKEVIS=0;   /* uke-offset i Uka-fanen */
@@ -1126,7 +1126,7 @@ function lagreAktiv(){try{if(AKTIV)localStorage.setItem('lk-aktiv-'+PERSON,JSON.
    men øverst på siden og uten pausetimer. Nå lagres hvor du sto (øvelsen øverst på skjermen + avstand) og timeren ved siden av økta,
    og begge legges tilbake når økta hentes. Lagres separat fra økta, så ingenting av dette havner i den lagrede økta. */
 function lagreVis(){if(!AKTIV)return;try{
-  var v={id:AKTIV.id,y:window.scrollY||0,anker:null,dy:0,t:null,nt:NT.id?{id:NT.id,topic:NT.topic}:null};
+  var v={id:AKTIV.id,y:window.scrollY||0,anker:null,dy:0,t:null,nt:NT.id?{id:NT.id,topic:NT.topic}:null,vs:VS.plan?{id:VS.id}:null};
   if($('v-okt').classList.contains('on')){var l=document.querySelectorAll('#okt-liste .ov');
     for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.bottom>60){v.anker=l[i].id;v.dy=Math.round(r.top);break}}}
   if(T.slutt&&T.ov)v.t={slutt:T.slutt,ov:T.ov.id,si:T.si,varslet:T.varslet,fyll:T.fyll||0,start:T.start||0,fv:!!T.faseVarslet};
@@ -1135,8 +1135,9 @@ var RULLBRUKER=false;
 function gjenopprettVis(){var v;try{v=JSON.parse(localStorage.getItem('lk-vis-'+PERSON)||'null')}catch(e){v=null}
   if(!v||!AKTIV||v.id!==AKTIV.id)return;
   if(v.nt&&v.nt.id){NT.id=v.nt.id;NT.topic=v.nt.topic}
+  if(v.vs&&v.t&&v.t.slutt){VS.plan=true;VS.id=v.vs.id||null}
   if(v.t&&v.t.slutt){var ov=finnOv(v.t.ov);if(ov){T.slutt=v.t.slutt;T.ov=ov;T.si=v.t.si;T.varslet=!!v.t.varslet;T.fyll=v.t.fyll||0;T.start=v.t.start||0;T.faseVarslet=!!v.t.fv;
-    $('timer').classList.add('on');$('timer-info').innerHTML=timerInfo(ov,v.t.si);tegnTimer();if(T.iv)clearInterval(T.iv);T.iv=setInterval(tegnTimer,500)}}
+    $('timer').classList.add('on');$('timer-info').innerHTML=timerInfo(ov,v.t.si);tegnTimer();if(T.iv)clearInterval(T.iv);T.iv=setInterval(tegnTimer,500);if(restSek()<=0)lukkSnart(20000)}}
   RULLBRUKER=false;var stopp=function(){RULLBRUKER=true};
   ['touchstart','wheel','keydown'].forEach(function(ev){window.addEventListener(ev,stopp,{once:true,passive:true})});
   var rull=function(){if(RULLBRUKER)return;var e=v.anker&&document.getElementById(v.anker);
@@ -1220,7 +1221,7 @@ function tegnOkt(){
       if(kgI)s.kg=tall(kgI.value);s.reps=tall(rpI.value);if(s.reps===null){s.reps=ov.maaling==='sek'?((L.forslag&&L.forslag.sek)||ov.reps[0]):ov.reps[1];rpI.value=s.reps}s.ok=true;
       if(si<L.sett.length-1){var n=L.sett[si+1];if(n.kg===null||n.kg===undefined)n.kg=s.kg}
       var p=pauseFor(ov);if(p>0){if(beholdPause(ov))merkBeholdt(ov,si);else startTimer(p,ov,si)}}
-    else{s.ok=false}
+    else{s.ok=false;if(T.slutt&&T.ov&&T.ov.id===id&&T.si===si)stoppTimer()}
     tegnOkt()}});
   Array.prototype.forEach.call(document.querySelectorAll('#okt-liste button[data-gjort]'),function(b){b.onclick=function(){var L=AKTIV.ovelser[b.getAttribute('data-gjort')];L.sett[0].ok=!L.sett[0].ok;L.sett[0].reps=1;tegnOkt()}});
   Array.prototype.forEach.call(document.querySelectorAll('#okt-liste button[data-rpe]'),function(b){b.onclick=function(){AKTIV.ovelser[b.getAttribute('data-rpe')].rpe=+b.getAttribute('data-v');tegnOkt()}});
@@ -1279,7 +1280,9 @@ var T={slutt:0,iv:null,ov:null,varslet:false};
 function restSek(){return T.slutt?Math.ceil((T.slutt-Date.now())/1000):0}
 /* v1.41.0 (Thor 23.11.2026): alarmene stablet seg — en ny pause bestilte ny push uten å trekke tilbake den forrige (ntfy).
    Nå: bare siste haket sett har alarm. Forrige alarm og bestilte push avlyses før ny pause startes. */
-function startTimer(sek,ov,si){if(ALARM.iv)alarmStopp();ntfyAvlysNtfy();T.slutt=Date.now()+sek*1000;T.ov=ov;T.si=si;T.varslet=false;T.fyll=fyllSek(ov,si,sek);T.start=Date.now();T.faseVarslet=false;$('timer').classList.add('on');ntfyPlan(sek,ov,si);
+/* v1.65.0 (Thor 28.12.2026): pausevarselet kom uten at nedtellingen syntes. Repsfeltet hadde fortsatt fokus når settet ble haket, og da skjulte «tast»-regelen timeren. Slipp feltet først. */
+function slippFelt(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))try{a.blur()}catch(e){}document.body.classList.remove('tast')}
+function startTimer(sek,ov,si){slippFelt();if(ALARM.iv)alarmStopp();T.bak=false;clearTimeout(T.lukk);ntfyAvlysNtfy();T.slutt=Date.now()+sek*1000;T.ov=ov;T.si=si;T.varslet=false;T.fyll=fyllSek(ov,si,sek);T.start=Date.now();T.faseVarslet=false;$('timer').classList.add('on');ntfyPlan(sek,ov,si);
   $('timer-info').innerHTML=timerInfo(ov,si);tegnTimer();if(T.iv)clearInterval(T.iv);T.iv=setInterval(tegnTimer,500);lagreVis()}
 /* v1.39.0 (Thor 21.11.2026): pauseøvelsen ligger INNI hvilen. Første ~60 s av pausen er pauseøvelsen, resten er hvile.
    Og: hakes et sett på en annen øvelse mens hvilen mellom to sett på en øvelse fortsatt går (f.eks. pauseøvelse eller
@@ -1296,25 +1299,41 @@ function tegnTimer(){ /* v1.4: regnes alltid fra klokka, aldri fra en teller som
   if(!T.slutt)return;
   tegnFase();
   var r=restSek();
+  if(r>0&&r<=9&&AC&&AC.state!=='running'&&document.visibilityState==='visible')try{AC.resume().catch(function(){})}catch(e){} /* lyden hviler mellom pausene: vekk den før vi avgjør om appen kan ringe selv */
+  if(r>0&&r<=5&&VS.plan&&ringerSelv())varselAvlys(); /* v1.65.0: appen er framme og ringer selv — da skal det ikke komme et varsel i tillegg */
   if(r>0){$('timer-tid').textContent=Math.floor(r/60)+':'+pad(r%60);$('timer-over').textContent='';return}
   var over=-r;$('timer-tid').textContent='Kjør';
   $('timer-over').textContent=over>=5?('ute for '+Math.floor(over/60)+':'+pad(over%60)+' siden'):'';
-  if(!T.varslet){T.varslet=true;ferdigTimer(over)}}
-function ferdigTimer(over){ /* v1.8 (Thor 28.9): ring i maks 10 sekunder, så slipp lyden. Kom vi tilbake fra bakgrunnen lenge etter at pausen var ute, bare stopp stille. */
-  var fersk=(over||0)<60;
-  if(S.innst.lyd&&fersk){if(document.visibilityState==='visible')alarmStart();else{pip(); /* prøv ett pip fra bakgrunnen (iOS nekter som regel) — alarmen starter når appen er synlig igjen */ setTimeout(function(){if(document.visibilityState==='visible'&&T.slutt&&restSek()<=0)alarmStart()},300)}}
-  if(fersk)setTimeout(function(){if(T.slutt&&restSek()<=0)stoppTimer()},ALARM_MS+500)} /* kom du tilbake seint, blir timeren stående med «ute for … siden» (v1.4) */
-function stoppTimer(){alarmStopp();ntfyAvlys();if(T.iv)clearInterval(T.iv);T.iv=null;T.slutt=0;T.fyll=0;$('timer-over').textContent='';$('timer').classList.remove('on');lagreVis()}
-$('timer-pluss').onclick=function(){alarmStopp();T.slutt=Math.max(T.slutt,Date.now())+30000;T.varslet=false;tegnTimer();if(!T.iv)T.iv=setInterval(tegnTimer,500);ntfyAvlysNtfy();ntfyPlan(restSek(),T.ov,T.si);lagreVis()}; /* v1.47.1: ikke avlys Livskraft-varselet her — avlysningen kunne nå serveren etter den nye bestillingen og slette den. Serveren erstatter jobben selv. */
+  if(!T.varslet){T.varslet=true;ferdigTimer(over);lagreVis()}}
+/* v1.65.0 (Thor 28.12.2026: «veldig mye varsling i flere runder»): ETT signal per pause. Appen framme → appen ringer kort og push-varselet avlyses.
+   Appen lukket eller skjermen låst → bare push-varselet, og appen ringer ikke på nytt når du kommer tilbake. Kan ikke appen lage lyd, beholdes push-varselet.
+   Nedtellingen blir stående med «ute for … siden» til du har sett den (20 s etter at appen er framme igjen), eller du haker neste sett. */
+function ringerSelv(){return document.visibilityState==='visible'&&!!S.innst.lyd&&!!AC&&AC.state==='running'}
+function lukkSnart(ms){clearTimeout(T.lukk);T.lukk=setTimeout(function(){if(T.slutt&&restSek()<=0&&document.visibilityState==='visible')stoppTimer()},ms)}
+function ferdigTimer(over){
+  var synlig=document.visibilityState==='visible',sendt=VS.plan; /* fortsatt bestilt = push-varselet har gått */
+  if(synlig&&(over||0)<=2){if(S.innst.lyd&&!sendt)alarmStart();lukkSnart(ALARM_MS+8000);return}
+  T.bak=true;
+  if(!synlig)return;
+  if(S.innst.lyd&&!sendt&&(over||0)<60)alarmStart();
+  lukkSnart(20000)}
+function pauseSynlighet(){
+  if(!T.slutt)return;
+  if(document.visibilityState==='hidden'){clearTimeout(T.lukk);var r=restSek();if(r>1&&!VS.plan)ntfyPlan(r,T.ov,T.si);lagreVis();return} /* la du fra deg telefonen de siste sekundene: bestill varselet igjen */
+  if(restSek()<=0){if(!VS.plan&&T.varslet&&T.bak&&S.innst.lyd&&-restSek()<60)alarmStart(); /* uten Livskraft-varsler: ring når du er tilbake */ T.bak=false;lukkSnart(20000);varselRydd()}}
+function varselRydd(){try{navigator.serviceWorker.ready.then(function(g){return g.getNotifications({tag:'pause'})}).then(function(l){l.forEach(function(n){n.close()})}).catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',pauseSynlighet);
+function stoppTimer(){clearTimeout(T.lukk);T.bak=false;alarmStopp();ntfyAvlys();if(T.iv)clearInterval(T.iv);T.iv=null;T.slutt=0;T.fyll=0;$('timer-over').textContent='';$('timer').classList.remove('on');lagreVis()}
+$('timer-pluss').onclick=function(){clearTimeout(T.lukk);T.bak=false;alarmStopp();T.slutt=Math.max(T.slutt,Date.now())+30000;T.varslet=false;tegnTimer();if(!T.iv)T.iv=setInterval(tegnTimer,500);ntfyAvlysNtfy();ntfyPlan(restSek(),T.ov,T.si);lagreVis()}; /* v1.47.1: ikke avlys Livskraft-varselet her — avlysningen kunne nå serveren etter den nye bestillingen og slette den. Serveren erstatter jobben selv. */
 /* ---------- alarm (v1.8) ----------
    Thor 28.9.2026: alarmen ringte ikke ferdig, og Spotify stoppet da appen kom i forgrunnen. Nå: pip hvert sekund i maks 10 s
    (ALARM_MS), stopp ved første berøring, «+30» eller «Ferdig» — og så SLIPPES lydkanalen (AudioContext suspenderes,
    lydelementet pauses). iOS 17+: navigator.audioSession.type sier hvordan vi deler lyden med andre apper —
    'ambient' i hvile (blander seg inn, stopper ikke musikk), 'transient' under alarmen (kort varsel som demper musikken
    og gir den tilbake). Eldre iOS har ikke API-et og oppfører seg som før. */
-var ALARM_MS=10000, ALARM={iv:null,til:0};
+var ALARM_MS=2600, /* v1.65.0: tre korte runder, ikke ti sekunder */  ALARM={iv:null,til:0};
 function lydModus(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
-function alarmStart(){if(ALARM.iv)return;ntfyAvlysNtfy();VS.plan=false;VS.id=null; /* appen er synlig og ringer selv — push-meldingen trengs ikke */ lydModus('transient');ALARM.til=Date.now()+ALARM_MS;pip();
+function alarmStart(){if(ALARM.iv)return;varselAvlys();ntfyAvlysNtfy(); lydModus('transient');ALARM.til=Date.now()+ALARM_MS;pip();
   ALARM.iv=setInterval(function(){if(Date.now()>=ALARM.til||document.visibilityState!=='visible'){alarmStopp();return}pip()},900)}
 function alarmStopp(){if(ALARM.iv){clearInterval(ALARM.iv);ALARM.iv=null}ALARM.til=0;slippLyd()}
 function slippLyd(){ /* lever lydkanalen tilbake til systemet — det er dette som lar musikken spille videre */
@@ -1342,9 +1361,17 @@ function varselDev(){var d=null;try{d=localStorage.getItem('lk-varsel-dev')}catc
 function varselPaa(){try{return !!(varselUrl()&&localStorage.getItem('lk-varsel-paa')==='1'&&Notification.permission!=='denied') /* ikke ==='granted': iOS kan melde «default» etter at et varsel har åpnet appen (WebKit-feil); varselSjekk() ser etter selve abonnementet */}catch(e){return false}}
 function varselPost(sti,b){b.dev=varselDev();return fetch(varselUrl()+sti,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),keepalive:true}).then(function(r){return r.json()})}
 function varselLenke(){return location.origin+location.pathname+'?p='+PERSON+'#okt'}
-function varselPlan(sek,ov,si){var navn=ov&&ov.navn?ov.navn:'';
-  var tekst='Pausen er over'+(navn?' — '+navn+(si!==undefined&&si!==null?' sett '+(si+2):''):'')+'. Kjør.';
-  VS.plan=true;VS.id=null;varselPost('/plan',{sek:Math.max(1,Math.round(sek||0)-1),tittel:'Livskraft',tekst:tekst,url:varselLenke(),tag:'pause'}).then(function(j){if(!j||!j.ok){VS.plan=false;varselFeil(j)}else VS.id=j.id}).catch(function(){VS.plan=false})} /* 1 s før: Apple bruker normalt 1–2 s på leveringen */
+function pauseTekst(ov,si){if(!ov)return 'Pausen er over. Kjør.';var L=AKTIV&&AKTIV.ovelser[ov.id],n=L?L.sett.length:ov.sett;
+  if(si===undefined||si===null)return 'Pausen er over — '+ov.navn+'. Kjør.';
+  if(si+1<n)return 'Pausen er over — '+ov.navn+' sett '+(si+2)+'. Kjør.';
+  var l=AKTIV?PP().okter[AKTIV.type].ovelser.filter(function(o){return AKTIV.ovelser[o.id]}):[],i=l.map(function(o){return o.id}).indexOf(ov.id),ne=i>=0?l[i+1]:null;
+  return 'Pausen er over. '+(ne?'Neste: '+ne.navn+'.':'Siste sett er tatt.')} /* v1.65.0: etter siste sett sto det «sett 3» av 2 */
+function varselPlan(sek,ov,si){var tekst=pauseTekst(ov,si),nr=VS.nr=(VS.nr||0)+1;
+  VS.plan=true;VS.id=null;varselPost('/plan',{sek:Math.max(1,Math.round(sek||0)-1),tittel:'Livskraft',tekst:tekst,url:varselLenke(),tag:'pause'}).then(function(j){
+    if(!j||!j.ok){if(nr===VS.nr)VS.plan=false;varselFeil(j);return}
+    if(nr!==VS.nr)return; /* en nyere pause har alt erstattet denne hos tjenesten */
+    if(!VS.plan){varselPost('/avlys',{id:j.id}).catch(function(){});return} /* v1.65.0: pausen ble stoppet før svaret kom — ellers kom varselet uten nedtelling */
+    VS.id=j.id;lagreVis()}).catch(function(){if(nr===VS.nr)VS.plan=false})} /* 1 s før: Apple bruker normalt 1–2 s på leveringen */
 function varselAvlys(){if(!VS.plan)return;VS.plan=false;var b=VS.id?{id:VS.id}:{};VS.id=null;try{varselPost('/avlys',b).catch(function(){})}catch(e){}} /* v1.48: med id avlyses bare denne pausen hos tjenesten, aldri en nyere */
 function varselFeil(j){var e=$('varsel-status');if(e&&j&&j.feil==='ikke abonnert')e.textContent='Varslene er ikke koblet til lenger — trykk «Slå på Livskraft-varsler» igjen.'}
 function b64tilBytes(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
