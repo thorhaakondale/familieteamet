@@ -22,7 +22,7 @@ oppg, uker, innst = kall('oppgaver') or {}, kall('uker') or {}, kall('innstillin
 turer, frav = kall('turer') or {}, kall('fravaer') or {}
 hist, logg = kall('historikk') or {}, kall('pakklogg') or {}
 kal = (kall('kalender') or {}).get('dager') or {}  # familiekalenderen, 14 dager fram
-ferie, forste = innst.get('ferie') or [], date(2026, 12, 1)  # øktene ble lagt inn 30.11.2026 om kvelden
+ferie, forste = innst.get('ferie') or [], date(2027, 1, 4)  # øktene flyttet til tirsdag og torsdag 28.12.2026
 
 def borte(d, p):
     if p in (frav.get(d.isoformat()) or {}): return True
@@ -35,11 +35,12 @@ def power(slutt):
     for i in range(1, 8):
         d = slutt - timedelta(days=i)
         if d < forste or borte(d, 'anniken'): continue
-        for oid in ('x-power-ann', 'x-power-ann-son'):
-            o = oppg.get(oid) or {}
-            if o.get('aktiv') is False or d.weekday() not in (o.get('dager') or []): continue
-            n += 1; pre = f'{oid}|{d.weekday()}|'
-            g += any(k.startswith(pre) and v for k, v in ((uker.get(uke(d)) or {}).get('gjort') or {}).items())
+        o = oppg.get('x-power-ann') or {}
+        if o.get('aktiv') is False or d.weekday() not in (o.get('dager') or []): continue
+        n += 1; gj = (uker.get(uke(d)) or {}).get('gjort') or {}
+        # reserveøkta teller for den økta den dekker: onsdag for tirsdag, søndag for torsdag
+        res = [oid for oid, r in oppg.items() if r and (r.get('bareHvis') or {}).get('id') == 'x-power-ann' and r['bareHvis'].get('dag') == d.weekday()]
+        g += any(v and (k.startswith(f'x-power-ann|{d.weekday()}|') or k.split('|')[0] in res) for k, v in gj.items())
     return g, n
 
 HUS = ('Vask', 'Grovvask', 'Rydding', 'Sesong')

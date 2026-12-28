@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.124.3'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.125.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -171,6 +171,11 @@ function planUke(man){
   });
   var hp=(UKER[key]&&UKER[key].hopp)||{}; /* v1.43: «Slett bare denne gangen» — forekomsten hoppes over, teller ikke og henger ikke */
   ut=ut.filter(function(s){return !hp[s.key]});
+  /* v1.125.0 (Thor 28.12.2026): reserveøkt — o.bareHvis={id,dag}: vises bare når den andre oppgaven sto på planen den dagen, dagen er kommet, og den ikke er hakket av.
+     Hakes den av (eller flyttes til senere), forsvinner reserven og varselet dens av seg selv. */
+  if(ut.some(function(s){return s.o.bareHvis})){ var idagY=ymd(new Date());
+    ut=ut.filter(function(s){ var bh=s.o.bareHvis; if(!bh) return true;
+      return ut.some(function(x){return x.o.id===bh.id&&(x.flyttet?x.fraDag:x.dag)===bh.dag&&x.dag<s.dag&&ymd(addDays(man,x.dag))<=idagY&&!erGjort(key,x.key)}) }); }
   return ut;
 }
 /* v1.99.0 (Thor 15.12.2026): «➜ Anniken» / «➜ Thor» — én voksen tar hele oppgaven. Lagres som bytt på den opprinnelige forekomsten, så det følger med når oppgaven flyttes eller utsettes.
@@ -1220,7 +1225,12 @@ function oppgGjortP(id,p,yd){
   var mine=sl.filter(function(s){return s.person===p});
   return mine.length>0&&mine.every(function(s){return erGjort(key,s.key)});
 }
-function varselFerdig(v,p,yd){return v.oppg?(v.oppgDag?oppgGjortP(v.oppg,p,yd):oppgGjort(v.oppg,yd)):dagFerdig(p,yd)}
+/* v1.125.0 (Thor 28.12.2026): v.hvisIkke=[id,…] — varselet går bare når ingen av dem er hakket av denne uka, uansett hvem og hvilken dag. Sto de ikke på planen (borte), er det stille. */
+function ingenHake(ids,yd){ if(!UKER_LASTET||!OPPG_LASTET) return true; var m=mandag(new Date(yd+'T00:00:00')), key=ukeKey(m), di=Math.round((new Date(yd+'T00:00:00')-m)/86400000);
+  if(Object.keys((UKER[key]||{}).gjort||{}).some(function(k){return ids.indexOf(k.split('|')[0])>=0&&UKER[key].gjort[k]})) return false;
+  return planUke(m).some(function(s){return ids.indexOf(s.o.id)>=0&&s.dag<di}); }
+function varselFerdig(v,p,yd){ if(v.hvisIkke) return !ingenHake([].concat(v.hvisIkke),yd);
+  return v.oppg?(v.oppgDag?oppgGjortP(v.oppg,p,yd):oppgGjort(v.oppg,yd)):dagFerdig(p,yd)}
 function ntfySlett(topic,seq){if(!topic||!seq||!window.fetch)return Promise.resolve(false);return ntfyDel(topic,seq)} /* v1.77.1: DELETE, se ntfyDel */
 var KVELD_T=null;
 function kveldStopp(){
