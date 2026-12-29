@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.125.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.126.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -332,9 +332,9 @@ function slVarer(n){var ut=[];String(n||'').split('\n').forEach(function(l){var 
 function slStatus(o){var v=slVarer(o.notat);if(!v.length)return null;var a=o.avkr||{},n=v.filter(function(t){return a[slHash(t)]}).length;return {n:n,av:v.length}}
 function slHtml(o){var a=o.avkr||{},h='';String(o.notat||'').split('\n').forEach(function(l){
     var m=l.match(/^\s*[-•*]\s*\[( |x|X)?\]\s*(.+)$/), b=l.match(/^\s*##\s*(.+)$/);
-    if(m){var t=m[2].trim(),k=slHash(t),ok=!!a[k];h+='<label class="sl-vare'+(ok?' ok':'')+'"><input type="checkbox" data-sl="'+k+'"'+(ok?' checked':'')+'><span>'+esc(t)+'</span></label>'}
+    if(m){var t=m[2].trim(),k=slHash(t),ok=!!a[k];h+='<label class="sl-vare'+(ok?' ok':'')+'"><input type="checkbox" data-sl="'+k+'"'+(ok?' checked':'')+'><span>'+lenkTekst(t)+'</span></label>'}
     else if(b){h+='<div class="sl-butikk">'+esc(b[1].trim())+'</div>'}
-    else if(l.trim()){h+='<p class="sl-txt">'+esc(l.trim())+'</p>'}});
+    else if(l.trim()){h+='<p class="sl-txt">'+lenkTekst(l.trim())+'</p>'}});
   return h}
 function kortNotat(t){t=String(t).replace(/\s+/g,' ').trim();return t.length>58?t.slice(0,58)+'…':t}
 function arkKnapp(o){return ''} /* v1.71 (Thor 7.11): ingen ⓘ/⋯-knapp på rutene — trykk på teksten åpner arket; sveip gir flytt/slett */
@@ -357,8 +357,14 @@ function rytmeTekst(o){
   if(o.int==='dato')return o.dato?('én gang: '+datoNorsk(new Date(o.dato+'T00:00:00'))+o.dato.slice(0,4)):'én gang';
   var k=rytmeKort(o); return k?k+', '+d:(o.int||'');
 }
+/* v1.126.0 (Thor 29.12.2026): nettadresser i notater blir trykkbare og vises kort som «nettsted ↗». Bare http(s) og www; resten escapes som før. */
+function lenkTekst(t){ return String(t||'').split(/((?:https?:\/\/|www\.)[^\s<>"]+)/i).map(function(x,i){ if(i%2===0) return esc(x);
+  var hale=''; for(;;){ var c=x.slice(-1); if(/[.,;:!?'»”*]/.test(c)||(c===')'&&x.split(')').length>x.split('(').length)){ hale=c+hale; x=x.slice(0,-1); } else break; }
+  var u=/^www\./i.test(x)?'https://'+x:x, vert=''; try{ vert=new URL(u).hostname.replace(/^www\./,''); }catch(e){}
+  if(!vert) return esc(x+hale);
+  return '<a class="notatlenke" href="'+esc(u)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(vert)+' \u2197</a>'+esc(hale); }).join(''); }
 function slVis(o,les){ var st=slStatus(o); les.classList.toggle('sl',!!st); var lb=document.getElementById('ark-lbl'); if(lb) lb.textContent=st?'Handleliste':'Notat';
-  if(!st){les.textContent=o.notat||'';return}
+  if(!st){les.innerHTML=lenkTekst(o.notat);return}
   les.innerHTML='<div class="sl-prog">🛒 <b>'+st.n+' av '+st.av+'</b> kjøpt</div>'+slHtml(o);
   les.querySelectorAll('input[data-sl]').forEach(function(cb){cb.onchange=function(e){e.stopPropagation(); o.avkr=o.avkr||{}; var k=cb.dataset.sl;
     if(cb.checked)o.avkr[k]=Date.now(); else delete o.avkr[k]; cb.parentNode.classList.toggle('ok',cb.checked);
@@ -2261,7 +2267,7 @@ function tegnBank(){
     else if(o.int==='dato')ryt=o.dato.split('-').reverse().join('.');
     var hv=o.rull?o.rull.map(ptag).join('')+'<span class="small">bytter</span>':(o.hvem||[]).map(ptag).join('');
     var ng=nesteGang(o);
-    h+='<tr style="'+(o.aktiv===false?'opacity:.5':'')+'"><td class="ikon">'+o.ikon+'</td><td class="navn">'+esc(o.navn)+(o.forslag?' <span class="pill grey">forslag</span>':'')+(o.bonus?' <span class="pill gold">bonus</span>':'')+(o.samarbeid?' <span class="pill grey">🤝 samarbeid</span>':'')+(o.aktiv===false?' <span class="pill warn">av</span>':'')+(o.lenke?' <a href="'+o.lenke+'">'+esc(o.lenkenavn)+' →</a>':'')+(o.notat?'<br><span class="small">'+esc(o.notat)+'</span>':'')+'<small>'+esc(o.kat)+'</small></td><td>'+ryt+'</td><td>'+hv+'</td><td class="c num">'+o.poeng+'</td><td class="c num">'+(o.min||'')+'</td><td class="num">'+(ng?DAGK[(ng.getDay()+6)%7]+' '+datoNorsk(ng):'—')+'</td><td><button class="edit" data-id="'+esc(o.id)+'">endre</button></td></tr>';
+    h+='<tr style="'+(o.aktiv===false?'opacity:.5':'')+'"><td class="ikon">'+o.ikon+'</td><td class="navn">'+esc(o.navn)+(o.forslag?' <span class="pill grey">forslag</span>':'')+(o.bonus?' <span class="pill gold">bonus</span>':'')+(o.samarbeid?' <span class="pill grey">🤝 samarbeid</span>':'')+(o.aktiv===false?' <span class="pill warn">av</span>':'')+(o.lenke?' <a href="'+o.lenke+'">'+esc(o.lenkenavn)+' →</a>':'')+(o.notat?'<br><span class="small">'+lenkTekst(o.notat)+'</span>':'')+'<small>'+esc(o.kat)+'</small></td><td>'+ryt+'</td><td>'+hv+'</td><td class="c num">'+o.poeng+'</td><td class="c num">'+(o.min||'')+'</td><td class="num">'+(ng?DAGK[(ng.getDay()+6)%7]+' '+datoNorsk(ng):'—')+'</td><td><button class="edit" data-id="'+esc(o.id)+'">endre</button></td></tr>';
   });
   var t=document.getElementById('bank-tbl');t.innerHTML=h;
   t.querySelectorAll('.edit').forEach(function(b){b.onclick=function(){fyllSkjema(b.dataset.id)}});

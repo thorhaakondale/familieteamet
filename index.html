@@ -598,6 +598,8 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 #ark .ark-felt textarea#ark-notat+*,#ark .ark-felt textarea#ark-notat{margin-top:2px}
 #ark .ark-notat{font-size:1rem;line-height:1.45}
 #ark .ark-lesboks{position:relative}
+.notatlenke{color:var(--accent);font-weight:800;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+#ark .notatlenke{display:inline-block;padding:5px 0}
 #ark .ark-lesboks.klapp{max-height:7.4em;overflow:hidden;cursor:pointer}
 #ark .ark-lesboks.klapp::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2.2em;background:linear-gradient(rgba(0,0,0,0),var(--card2));pointer-events:none}
 #ark .ark-notatknapper{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -1014,7 +1016,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11250"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11260"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=175"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
