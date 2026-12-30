@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.126.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.127.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -1514,6 +1514,9 @@ function turDager(t){return Math.round((new Date((t.til||t.fra)+'T00:00:00')-new
 function harHjem(type){var l=(PAKKL[type]||{}).linjer||{};return Object.keys(l).some(function(k){return l[k]&&l[k].steg==='hjem'})}
 function pakkeslag(t){ var ut=pakkeslagUt(t); /* v1.115.0 (Thor 20.12.2026): økt 9 = pakk hjem, dagen før hjemreisen (turer/<id>.hjemTid overstyrer 19:00) */
   if(t.type!=='dag'&&turDager(t)>3&&harHjem(t.type)) ut.push({n:9,dato:ymd(addDays(new Date(t.til+'T00:00:00'),-1)),tid:t.hjemTid||'19:00',navn:'Pakk hjem, del 1',tekst:'Klær og småting i bagene i kveld, så går det fort i morgen. Trykk her for å åpne hjemlista.',min:20});
+  /* v1.127.0 (Thor 30.12.2026): økt 8 = lad bilen før hjemreisen, på alle hytteturer med overnatting. To døgn før siste dag kl. 12, men aldri før dagen etter ankomst; på én natt: ankomstkvelden */
+  if(t.type==='hytte'&&t.fra>='2027-01-01'&&turDager(t)>1){ var dg=turDager(t), hj=new Date(t.til+'T00:00:00');
+    ut.push({n:8,ikon:'\uD83D\uDD0C',dato:ymd(addDays(hj,dg>3?-2:-1)),tid:dg>2?'12:00':'19:00',navn:'Lad e-Golfen og XPeng før hjemreisen',tekst:'Sett på bilen med minst strøm først, og bytt når den er ferdig. e-Golfen: 50 til 100 % tar 3–3,5 timer på hytteladeren.',min:5}); }
   return ut }
 function pakkeslagUt(t){ /* n\u00e5r pakkingen skjer (Thor 13.10: ikke dagen f\u00f8r \u2014 start tidlig i uka, s\u00e5 ferien ikke starter med pakking) */
   var D=new Date(t.fra+'T00:00:00'), n=turDager(t), wd=(D.getDay()+6)%7, ut=[];
@@ -1540,7 +1543,7 @@ function synkTurOppg(){ /* pakkeslagene blir ekte oppgaver p\u00e5 tavla til hve
   OPPG=OPPG.filter(function(o){return !o.tur});
   turListe().forEach(function(t){ var hv=(t.hvem&&t.hvem.length)?t.hvem:['thor','anniken'];
     pakkeslag(t).forEach(function(sl){ if(sl.n===3) return;
-      OPPG.push({id:'tur-'+t.id+'-'+sl.n,navn:'\uD83E\uDDF3 '+sl.navn+': '+t.navn,ikon:'\uD83E\uDDF3',kat:'Dagen',int:'dato',dato:sl.dato,hvem:sl.n>3?hv.filter(function(p){return p==='thor'||p==='anniken'}):hv,poeng:2,min:sl.min||15,aktiv:true,tur:t.id,notat:sl.tekst+'\n\n'+(TUR_BAG[t.type]?'Bag: '+TUR_BAG[t.type]+'.':'')+(t.type==='solo'||t.type==='par'?' Pakk lett: 3 topper, 2 bukser, 1 jakke i \u00e9n fargefamilie \u2014 toalettmappa som alltid st\u00e5r ferdig \u2014 ett par sko p\u00e5, maks ett i bagen.':'')}); }); });
+      OPPG.push({id:'tur-'+t.id+'-'+sl.n,navn:(sl.ikon||'\uD83E\uDDF3')+' '+sl.navn+(sl.n===8?'':': '+t.navn),ikon:sl.ikon||'\uD83E\uDDF3',kat:'Dagen',int:'dato',dato:sl.dato,hvem:sl.n>3?hv.filter(function(p){return p==='thor'||p==='anniken'}):hv,poeng:2,min:sl.min||15,aktiv:true,tur:t.id,notat:sl.tekst+'\n\n'+(TUR_BAG[t.type]&&sl.n!==8?'Bag: '+TUR_BAG[t.type]+'.':'')+(t.type==='solo'||t.type==='par'?' Pakk lett: 3 topper, 2 bukser, 1 jakke i \u00e9n fargefamilie \u2014 toalettmappa som alltid st\u00e5r ferdig \u2014 ett par sko p\u00e5, maks ett i bagen.':'')}); }); });
   /* dyne-registeret peker p\u00e5 hvilken dyne som skal hjem neste tur */
   var hd=OPPG.filter(function(o){return o.id==='hy-dyne'})[0]; if(hd&&Object.keys(DYNER).length){var hj=dyneHjemme(); hd.navn=hj.length?'Hytta: dyne nr '+hj.join(' og ')+' opp igjen (vasket) \u2014 ingen hjem denne turen':'Hytta: dyne nr '+dyneNeste()+' hjem til vask'}
 }
@@ -1738,7 +1741,7 @@ function ryddGjort(){
       var hm=sl.tid.split(':'), dag=new Date(sl.dato+'T00:00:00'), t=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate(),+hm[0],+hm[1]||0,0);
       jobb.push({sti:sl.dato+'_pakk_'+tu.id+'_'+sl.n, t:t, seq:function(p){return ntfySeq('ft',sl.dato,'pakk',tu.id,sl.n,p)},
         ferdig:function(){return function(p){return (sl.n>3&&p!=='thor'&&p!=='anniken')||pakkGjort(tu,sl,p)}}, /* v1.116.2: handling på tur varsles bare til de voksne */
-        post:function(p){return ntfyPost(n[p],'Pakkelista \u00b7 '+sl.navn,sl.tekst,'luggage',Math.floor(t.getTime()/1000),4,appLenke(p)+(sl.n<4||sl.n===9?'#pakk-'+sl.n:''),ntfySeq('ft',sl.dato,'pakk',tu.id,sl.n,p))}}); }); });
+        post:function(p){return ntfyPost(n[p],(sl.n===8?sl.ikon+' ':'Pakkelista \u00b7 ')+sl.navn,sl.tekst,sl.n===8?'electric_plug':'luggage',Math.floor(t.getTime()/1000),4,appLenke(p)+(sl.n<4||sl.n===9?'#pakk-'+sl.n:''),ntfySeq('ft',sl.dato,'pakk',tu.id,sl.n,p))}}); }); });
     jobb.forEach(function(j){ var igjen=j.t.getTime()-naa.getTime(); if(igjen<60000||igjen>3*86400000) return;
       var ref=db.child('varsler/sendt/'+j.sti);
       ref.once('value').then(function(snap){ var e=snap.val(); if(!e||!e.til) return; var stopp=e.stopp||{}, ferdig=j.ferdig();
@@ -1756,7 +1759,7 @@ function planleggPakk(naa,n,yd){ /* v1.19: pakkeslagene per tur og person; uten 
       ref.transaction(function(cur){ if(cur) return; return {ts:Date.now(),by:valgt||'familie'} },function(err,committed){
         if(err||!committed) return;
         var ps=hv.filter(function(p){return n[p]&&(sl.n<3||p==='thor'||p==='anniken')&&(sl.n===3||!pakkGjort(t,sl,p))}); if(!ps.length){ref.set(null).catch(function(){});return} /* v1.56: ferdig pakket = ikke varsel */
-        Promise.all(ps.map(function(p){return ntfyPost(n[p],'Pakkelista \u00b7 '+sl.navn,sl.tekst,'luggage',Math.floor(tt.getTime()/1000),4,appLenke(p)+(sl.n<4||sl.n===9?'#pakk-'+sl.n:''),ntfySeq('ft',yd,'pakk',t.id,sl.n,p))}))
+        Promise.all(ps.map(function(p){return ntfyPost(n[p],(sl.n===8?sl.ikon+' ':'Pakkelista \u00b7 ')+sl.navn,sl.tekst,sl.n===8?'electric_plug':'luggage',Math.floor(tt.getTime()/1000),4,appLenke(p)+(sl.n<4||sl.n===9?'#pakk-'+sl.n:''),ntfySeq('ft',yd,'pakk',t.id,sl.n,p))}))
           .then(function(a){ if(!a.some(Boolean)){ ref.set(null).catch(function(){}); return; } ref.update({til:ps.filter(function(p,i){return a[i]})}).catch(function(){}) });
       });
     });
