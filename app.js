@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.128.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.128.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -457,7 +457,7 @@ function nesteReserve(o,etter,rundeFra){ var l=o.reserve?[].concat(o.reserve):[]
   return best; }
 function byggDagrad(o,knapp,d){ /* v1.15: én dagvelger for alle typer — hurtigknapper, dagene denne uka, valgfri dato.
    Regelen: alle valg er EKTE datoer. En rute som henger igjen flyttes til denne uka, aldri innenfor uka den kom fra (feilen i 1.14). */
-  var rad=document.getElementById('ark-dagrad'); rad.innerHTML='';
+  var rad=document.getElementById('ark-dagrad'); rad.innerHTML=''; document.getElementById('ark-reserve').innerHTML=''; /* v1.128.1: reserveknappen står rett under tittelen */
   var tb=arkTb(knapp); if(!tb){return}
   var ds=tb.dataset, i0=new Date(NAA.getFullYear(),NAA.getMonth(),NAA.getDate()), manNaa=mandag(NAA), keyNaa=ukeKey(manNaa), dIdx=(NAA.getDay()+6)%7;
   var naaDato = o.int==='dato' ? (o.dato||ymd(NAA)) : (ds.k===keyNaa ? ymd(addDays(manNaa,+ds.d)) : null);
@@ -483,7 +483,7 @@ function byggDagrad(o,knapp,d){ /* v1.15: én dagvelger for alle typer — hurti
      Står først og tydelig: åpne oppgaven, trykk én gang, så ligger den på lørdagsblokken uten at noen må tenke dato. */
   var ocR=arkForekomst(knapp), resY=erVoksen()&&o.reserve?nesteReserve(o,ocR?ymd(ocR.dato):(naaDato||ymd(i0)),ds.uts?ymd(addDays(ukeFraKey(ds.uts),+ds.utsk.split('|')[1])):(ds.k?ymd(addDays(ukeFraKey(ds.k),+ds.dag0)):null)):null;
   if(resY){ var rd=new Date(resY+'T12:00:00'); brukt[resY]=1;
-    knapp2(v,'\u21AA Ta den i '+MND_LANG[rd.getMonth()]+(rd.getFullYear()!==NAA.getFullYear()?' '+rd.getFullYear():'')+' \u00B7 '+DAGK[(rd.getDay()+6)%7]+' '+datoNorsk(rd),false,function(){soneSjekk(resY,gaaTil0)},'backup reserve'); }
+    knapp2(document.getElementById('ark-reserve'),'\u21AA Ta den i '+MND_LANG[rd.getMonth()]+(rd.getFullYear()!==NAA.getFullYear()?' '+rd.getFullYear():'')+' \u00B7 '+DAGK[(rd.getDay()+6)%7]+' '+datoNorsk(rd),false,function(){soneSjekk(resY,gaaTil0)},'backup reserve'); }
   else (function(){ var bd=(o.luka==='bil'?(INNST.backupDagBil===undefined?6:INNST.backupDagBil):(INNST.backupDag===undefined?5:INNST.backupDag)), b=addDays(i0,1); /* v1.24: hus = lørdag, bil = søndag */ while(((b.getDay()+6)%7)!==bd) b=addDays(b,1);
     var y=ymd(b); if(y===naaDato) return; brukt[y]=1; var n=antallDag(ds.naa||ds.fra||valgt||'thor',y);
     var k=knapp2(v,'\u21AA Backup-luka · '+DAGK[bd]+' '+datoNorsk(b)+(n?' ·'+n:''),false,function(){gaaTil(y);setTimeout(function(){toast('Lagt på backup-luka '+DAGK[bd]+' '+datoNorsk(b))},50)},'backup'); })();

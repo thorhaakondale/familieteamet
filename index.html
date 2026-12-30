@@ -151,6 +151,7 @@ dialog#sokdlg{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(1
 #ark .dagrad button{font:inherit;font-weight:800;font-size:0.9062rem;min-height:44px;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 #ark .dagrad button.naa{border-color:var(--ok);color:var(--ok);border-width:2px}
 #ark .dagrad button.kat{border-color:var(--accent);color:var(--accent)}
+#ark #ark-reserve:empty{display:none}#ark #ark-reserve button{width:100%}
 #ark .dagrad button.backup{border-color:var(--accent);background:var(--accentbg);color:var(--accent);border-width:2px} /* v1.22 backup-luka */
 #ark .dagrad button:disabled{opacity:.35;cursor:default}
 #ark #ark-dagrad .ark-lbl{display:block;margin:10px 0 4px}
@@ -1016,7 +1017,7 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11280"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11281"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=175"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
@@ -1065,6 +1066,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     <div class="ark-bar"><button type="button" id="ark-avbryt">Avbryt</button><span class="ark-tittel">Detaljer</span><button type="button" id="ark-lagre" aria-label="Ferdig — lagre">Ferdig</button><button type="button" class="ark-x" id="ark-x" hidden aria-label="Lukk">✕</button></div>
     <div class="ark-felt">
       <div class="ark-topp"><span class="ark-ik" id="ark-ik"></span><h3 id="ark-navn"></h3><textarea id="ark-navn-inn" hidden rows="2" maxlength="200" enterkeyhint="done" aria-label="Oppgavens tekst" placeholder="Hva skal gjøres?"></textarea></div>
+      <div class="dagrad" id="ark-reserve"></div>
       <span class="ark-lbl" id="ark-lbl">Notat</span>
       <div class="ark-lesboks" id="ark-lesboks"><p class="ark-notat" id="ark-les"></p></div><div class="ark-notatknapper"><button type="button" class="ark-fold" id="ark-fold" hidden aria-expanded="false">Vis hele ▾</button><button type="button" class="ark-endre" id="ark-endre" hidden>✏️ Endre</button></div>
       <textarea id="ark-notat" aria-labelledby="ark-lbl" placeholder="Slik gjøres det, hva som trengs …"></textarea>
