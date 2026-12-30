@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.127.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.128.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -444,6 +444,17 @@ function nesteAv(pred,etter){ /* v1.15: neste planlagte dato (strengt etter «et
       if(best&&best<addDays(man,7*(w+1))) break; } });
   return best;
 }
+/* v1.128.0 (Thor 30.12.2026): sesongreserve — o.reserve er en liste med avtalte reservedager for en sesongoppgave, i rekkefølge:
+   en dato ('2027-07-21') eller en uke og dag som gjelder hvert år ('W28-3', 0 = mandag). Knappen viser neste dag etter den oppgaven står på nå.
+   For oppgaver som går igjen, foreslås aldri en dag så sent at den møter neste vanlige runde. Uten o.reserve gjelder lørdagsluka som før. */
+var MND_LANG=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+function nesteReserve(o,etter,rundeFra){ var l=o.reserve?[].concat(o.reserve):[], best=null, i1=ymd(addDays(new Date(),1));
+  l.forEach(function(r){ var kand=[], m=/^W(\d{1,2})-([0-6])$/.exec(r);
+    if(m){ var aar=+etter.slice(0,4); [aar,aar+1].forEach(function(a){ kand.push(ymd(addDays(ukeFraKey(a+'-W'+('0'+m[1]).slice(-2)),+m[2]))) }) }
+    else if(/^\d{4}-\d\d-\d\d$/.test(r)) kand.push(r);
+    kand.forEach(function(y){ if(y>etter&&y>=i1&&(!best||y<best)) best=y }); });
+  if(best&&o.int==='uker'&&rundeFra&&best>ymd(addDays(new Date(rundeFra+'T12:00:00'),((o.hver||4)-8)*7))) return null;
+  return best; }
 function byggDagrad(o,knapp,d){ /* v1.15: én dagvelger for alle typer — hurtigknapper, dagene denne uka, valgfri dato.
    Regelen: alle valg er EKTE datoer. En rute som henger igjen flyttes til denne uka, aldri innenfor uka den kom fra (feilen i 1.14). */
   var rad=document.getElementById('ark-dagrad'); rad.innerHTML='';
@@ -470,7 +481,10 @@ function byggDagrad(o,knapp,d){ /* v1.15: én dagvelger for alle typer — hurti
     var k=knapp2(v,tekst+' · '+DAGK[(dato.getDay()+6)%7]+' '+datoNorsk(dato)+(n?' ·'+n:''),false,function(){gaaTil(y)}); if(n>=3)k.classList.add('full'); }
   /* v1.22 (Thor 15.10): backup-luka — lørdagen er fast reservedag for det som ryker i uka (torsdagstimen, bilvasken).
      Står først og tydelig: åpne oppgaven, trykk én gang, så ligger den på lørdagsblokken uten at noen må tenke dato. */
-  (function(){ var bd=(o.luka==='bil'?(INNST.backupDagBil===undefined?6:INNST.backupDagBil):(INNST.backupDag===undefined?5:INNST.backupDag)), b=addDays(i0,1); /* v1.24: hus = lørdag, bil = søndag */ while(((b.getDay()+6)%7)!==bd) b=addDays(b,1);
+  var ocR=arkForekomst(knapp), resY=erVoksen()&&o.reserve?nesteReserve(o,ocR?ymd(ocR.dato):(naaDato||ymd(i0)),ds.uts?ymd(addDays(ukeFraKey(ds.uts),+ds.utsk.split('|')[1])):(ds.k?ymd(addDays(ukeFraKey(ds.k),+ds.dag0)):null)):null;
+  if(resY){ var rd=new Date(resY+'T12:00:00'); brukt[resY]=1;
+    knapp2(v,'\u21AA Ta den i '+MND_LANG[rd.getMonth()]+(rd.getFullYear()!==NAA.getFullYear()?' '+rd.getFullYear():'')+' \u00B7 '+DAGK[(rd.getDay()+6)%7]+' '+datoNorsk(rd),false,function(){soneSjekk(resY,gaaTil0)},'backup reserve'); }
+  else (function(){ var bd=(o.luka==='bil'?(INNST.backupDagBil===undefined?6:INNST.backupDagBil):(INNST.backupDag===undefined?5:INNST.backupDag)), b=addDays(i0,1); /* v1.24: hus = lørdag, bil = søndag */ while(((b.getDay()+6)%7)!==bd) b=addDays(b,1);
     var y=ymd(b); if(y===naaDato) return; brukt[y]=1; var n=antallDag(ds.naa||ds.fra||valgt||'thor',y);
     var k=knapp2(v,'\u21AA Backup-luka · '+DAGK[bd]+' '+datoNorsk(b)+(n?' ·'+n:''),false,function(){gaaTil(y);setTimeout(function(){toast('Lagt på backup-luka '+DAGK[bd]+' '+datoNorsk(b))},50)},'backup'); })();
   hkn('I morgen',addDays(i0,1)); hkn('Om 2 dager',addDays(i0,2));
