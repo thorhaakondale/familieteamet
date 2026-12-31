@@ -582,6 +582,7 @@ h1.topp{margin:6px 0 4px;font-size:1.25rem}
 .fd-d.zp{background:var(--probg)}
 .fd-d.idag span{text-decoration:underline}.fd-d.valgt{border-color:var(--ink)}.fd-d.av{opacity:.3;cursor:default;background:transparent}
 .fd-leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:0.75rem;color:var(--muted);margin-top:8px}
+.fd-prikk{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-sizing:border-box}.fd-prikk.zg,.fd-prikk.zf{background:var(--ok)}.fd-prikk.zy{background:var(--fry)}.fd-prikk.zo{background:var(--warn)}.fd-prikk.zr{background:var(--bad)}.fd-prikk.zp{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--pro)}
 .fd-leg i{display:inline-block;width:10px;height:10px;border-radius:3px}.fd-leg .zg{background:var(--ok)}.fd-leg .zo{background:var(--warn)}.fd-leg .zr{background:var(--bad)}.fd-leg .zp{background:var(--pro)}.fd-leg .zf{background-color:var(--okbg);background-image:repeating-linear-gradient(135deg,transparent 0 2px,var(--ok) 2px 3px)}.fd-leg .zy{background:var(--fry)} .prodag{background:var(--probg);border:1.5px solid var(--pro);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:0.9375rem;line-height:1.35} .prodag b{color:var(--pro)} .fri-sp .fri-u{font-size:0.9375rem;margin:-4px 0 10px;opacity:.9}
 .fd-info{font-size:0.875rem;margin:10px 0;min-height:2.5em}
 .fd-k{display:flex;gap:8px;justify-content:flex-end}.fd-k button{font:inherit;font-weight:800;font-size:0.9375rem;min-height:44px;padding:8px 16px;border-radius:10px;border:0;cursor:pointer}
@@ -1013,11 +1014,10 @@ try{(function(){var b=JSON.parse(localStorage.getItem('ft-idag-bilde')||'null');
 <p class="dbstat" id="dbstat" data-f="mer"></p>
 </div>
 <div class="toast" id="toast"></div>
-<div class="fri-sp" id="fri-sp" role="dialog" aria-live="polite"></div>
 <div class="angre" id="angre" role="status" hidden><span id="angre-tx"></span><button type="button" id="angre-btn">Angre</button></div>
 <button class="dale-totop" id="dale-totop" aria-label="Til toppen">↑ Topp</button>
 
-<script src="app.js?v=11281"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
+<script src="app.js?v=11290"></script><!-- v1.108.0: appens kode ligger i app.js så telefonen kan lagre den ferdig tolket. Øk ?v= ved hver endring i app.js. -->
 <script src="aaret.js?v=175"></script>
 <script>/* v1.111.0: bunnmenyen */
 (function(){var S=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};

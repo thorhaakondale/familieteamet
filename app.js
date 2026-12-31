@@ -1,5 +1,5 @@
 /* ---------- oppsett ---------- */
-var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.128.1'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var STARTDATO=new Date(2026,8,12); /* appen tok over 12.9.2026 */ var VERSJON='1.129.0'; document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var FIREBASE={databaseURL:'https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app',projectId:'familieteamet-edf81'};
 /* ---------- grunnlag ---------- */
 var PERS=[
@@ -231,18 +231,8 @@ var visUke=mandag(NAA);
 /* ---------- DETALJARKET (v1.13) ---------- */
 var AAPNE_PAA_TRYKK=false; /* true = trykk på hele ruta åpner arket i stedet for å hake av (Apple Påminnelser-oppførsel) */
 function erVoksen(){return valgt===null||valgt==='thor'||valgt==='anniken'}
-/* v1.57 (Thor 22.10): fredag kveld og lørdag er fri. Flytter en voksen noe dit, spør vi én gang om søndag i stedet — et spørsmål, ikke en sperre. */
-var FRI_DAGER=[4,5];
-function fridagSjekk(dato,fn,o){ if(dagtid(o,dato)){fn(dato);return} fridagSjekk0(dato,function(d){ soneSjekk(d,fn) }); }
-function fridagSjekk0(dato,fn){ var dt=new Date(dato+'T12:00:00'), di=(dt.getDay()+6)%7;
-  if(!erVoksen()||FRI_DAGER.indexOf(di)<0){fn(dato);return}
-  var son=ymd(addDays(dt,6-di)), el=iToppen(document.getElementById('fri-sp'));
-  el.innerHTML='<div class="fri-t">'+DAGER[di]+' er fri \u2014 heller s\u00f8ndag '+datoNorsk(new Date(son+'T12:00:00'))+'?</div><div class="fri-k"><button type="button" class="ja">S\u00f8ndag</button><button type="button" class="nei">Behold '+DAGER[di].toLowerCase()+'</button></div>';
-  el.classList.add('show');
-  el.querySelector('.ja').onclick=function(e){e.stopPropagation();el.classList.remove('show');fn(son)};
-  el.querySelector('.nei').onclick=function(e){e.stopPropagation();el.classList.remove('show');fn(dato)};
-}
-/* v1.84.3 (Thor 23.11.2026): flytter en voksen noe til en dag som alt er oransje eller rød, sier vi fra — samme form som fredag/lørdag-spørsmålet. Et varsel, ikke en sperre. */
+/* v1.129.0 (Thor 31.12.2026): spørsmålene ved flytting (fredag/lørdag, fritid, oransje/rød, prosjektdag) er fjernet — «Søndag»-knappen flyttet til feil dag,
+   og spørsmålene delte boks, så en ny flytting slettet den forrige. Oppgaven går alltid til valgt dato; fargen vises på knappene og i kalenderen. */
 function dagLast(p,dato){ var dag=new Date(dato+'T00:00:00'), m=mandag(dag), di=Math.round((dag-m)/86400000), t=0; var key=ukeKey(m); planUke(m).forEach(function(s){ if(s.dag===di&&s.person===p&&!erGjort(key,s.key)) t+=lastMin(s.o,dato); }); return t; } /* v1.91.2: avhuket teller ikke */
 /* v1.95.0 (Thor 7.12.2026): prosjektdager — en dag med et steg fra Livsprosjektene (o.lp) eller en prosjekthelg i Året er satt av til prosjektet.
    Vises blå i fargekalenderen og øverst på dagen; flytter en voksen noe dit, spør vi først (fokus). Står begge voksne på prosjektet: ordne barnevakt. */
@@ -254,27 +244,6 @@ function prosjektDag(y,cache){ var d=new Date(y+'T00:00:00'), man=mandag(d), di=
     if(cache) cache[k]=U; }
   var u=U[di]; return u.navn.length?{navn:u.navn,begge:!!(u.hv.thor&&u.hv.anniken)}:null; }
 function prosjektTekst(pd){ return pd.navn.slice(0,2).join(' · ')+(pd.navn.length>2?' +'+(pd.navn.length-2):''); }
-function soneSjekk(dato,fn){ var p=valgt||'thor'; if(!erVoksen()||(p!=='thor'&&p!=='anniken')){fn(dato);return}
-  var t=0,Z,pd=null; try{ t=dagLast(p,dato); Z=soner(dato); pd=prosjektDag(dato); }catch(e){ fn(dato); return }
-  if(pd&&t<=Z.o){ var dP=new Date(dato+'T12:00:00'), elP=iToppen(document.getElementById('fri-sp'));
-    elP.innerHTML='<div class="fri-t">\uD83E\uDDF0 '+DAGER[(dP.getDay()+6)%7]+' '+datoNorsk(dP)+' er prosjektdag</div><div class="fri-u">'+esc(prosjektTekst(pd))+' — hold dagen fri, så prosjektet blir ferdig.</div><div class="fri-k"><button type="button" class="ja">Flytt hit likevel</button><button type="button" class="nei">Velg en annen dag</button></div>';
-    elP.classList.add('show');
-    elP.querySelector('.ja').onclick=function(e){e.stopPropagation();elP.classList.remove('show');fn(dato)};
-    elP.querySelector('.nei').onclick=function(e){e.stopPropagation();elP.classList.remove('show')};
-    return; }
-  var zs=sone(t,dato); if(zs==='g'||zs==='f'){fn(dato);return}
-  if(zs==='y'){ var dY=new Date(dato+'T12:00:00'), elY=iToppen(document.getElementById('fri-sp'));
-    elY.innerHTML='<div class="fri-t">\uD83C\uDF3F '+DAGER[(dY.getDay()+6)%7]+' '+datoNorsk(dY)+' er fritid \u2014 alt '+minTxt(t)+' husarbeid</div><div class="fri-u">Det dere legger hit, tar av fritida.</div><div class="fri-k"><button type="button" class="ja">Flytt hit likevel</button><button type="button" class="nei">Velg en annen dag</button></div>';
-    elY.classList.add('show');
-    elY.querySelector('.ja').onclick=function(e){e.stopPropagation();elY.classList.remove('show');fn(dato)};
-    elY.querySelector('.nei').onclick=function(e){e.stopPropagation();elY.classList.remove('show')};
-    return; }
-  var dt=new Date(dato+'T12:00:00'), di=(dt.getDay()+6)%7, rod=t>Z.o, el=iToppen(document.getElementById('fri-sp'));
-  el.innerHTML='<div class="fri-t">'+(rod?'\uD83D\uDD34':'\uD83D\uDFE0')+' '+DAGER[di]+' '+datoNorsk(dt)+' er alt '+(rod?'r\u00f8d':'oransje')+' ('+minTxt(t)+')'+(pd?' \u00b7 \uD83E\uDDF0 prosjektdag':'')+'</div><div class="fri-k"><button type="button" class="ja">Flytt hit likevel</button><button type="button" class="nei">Velg en annen dag</button></div>';
-  el.classList.add('show');
-  el.querySelector('.ja').onclick=function(e){e.stopPropagation();el.classList.remove('show');fn(dato)};
-  el.querySelector('.nei').onclick=function(e){e.stopPropagation();el.classList.remove('show')};
-}
 /* v1.85.0 (Thor 23.11.2026): fargekalender — trykk på en dato, så ser du om dagene er grønne, oransje eller røde før du flytter.
    Erstatter telefonens datovelger på flytt-/utsett-/ny-oppgave-feltene. Fargen er husarbeidet for den voksne (i oversikten: den travleste av Thor og Anniken). */
 function fdPers(p){ p=p||valgt; if(p==='thor'||p==='anniken') return [p]; if(p===null||p===undefined) return ['thor','anniken']; return []; }
@@ -284,6 +253,11 @@ function fdUke(cache,man){ var k=ymd(man); if(cache[k]) return cache[k]; var L={
 function fdDag(cache,y,ps){ var d=new Date(y+'T00:00:00'), man=mandag(d), di=Math.round((d-man)/86400000), U=fdUke(cache,man), Z=soner(y), best=null;
   var R=SONE_R; ps.forEach(function(p){ var t=U[p][di], z=sone(t,y); if(!best||R[z]>R[best.z]||(R[z]===R[best.z]&&t>best.t)) best={p:p,t:t,z:z}; });
   return {best:best,per:ps.map(function(p){return {p:p,t:U[p][di]}})}; }
+/* v1.129.0: samme farge som kalenderen, som prikk på hurtigknappene */
+var FD_NAVN={f:'fritid',g:'grønn',y:'bruker av fritida',o:'oransje',r:'rød'};
+function fdPrikk(k,y,p,cache){ try{ var ps=fdPers(p); if(!ps.length) return k; var b=fdDag(cache||{},y,ps).best, pd=prosjektDag(y,cache), i=document.createElement('i');
+  i.className='fd-prikk z'+b.z+(pd?' zp':''); i.setAttribute('aria-hidden','true'); k.insertBefore(i,k.firstChild);
+  k.setAttribute('aria-label',k.textContent+', '+FD_NAVN[b.z]+(b.t?', '+minTxt(b.t)+' husarbeid':'')+(pd?', prosjektdag':'')); }catch(e){} return k; }
 function fdKal(inp,pFn){
   if(!inp||inp._fd) return; inp._fd=1;
   var desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
@@ -461,7 +435,7 @@ function byggDagrad(o,knapp,d){ /* v1.15: én dagvelger for alle typer — hurti
   var tb=arkTb(knapp); if(!tb){return}
   var ds=tb.dataset, i0=new Date(NAA.getFullYear(),NAA.getMonth(),NAA.getDate()), manNaa=mandag(NAA), keyNaa=ukeKey(manNaa), dIdx=(NAA.getDay()+6)%7;
   var naaDato = o.int==='dato' ? (o.dato||ymd(NAA)) : (ds.k===keyNaa ? ymd(addDays(manNaa,+ds.d)) : null);
-  function gaaTil(dato){fridagSjekk(dato,gaaTil0,o)} /* v1.57: fredag/lørdag → spør om søndag */
+  function gaaTil(dato){flyttMedAngre(o,dato,function(){gaaTil0(dato)})}
   function gaaTil0(dato){ /* dato = ymd */
     if(o.int==='dato'){settDagFor(o,ds,dato);return}
     if(ds.uts){var p=ds.utsk.split('|');(o.samarbeid?samPers(o,null,null,p[2]):[p[2]]).forEach(function(pp){utsett(ds.uts,o,+p[1],pp,dato)});return}
@@ -476,17 +450,17 @@ function byggDagrad(o,knapp,d){ /* v1.15: én dagvelger for alle typer — hurti
   function seksjon(tekst){var l=document.createElement('span');l.className='ark-lbl';l.textContent=tekst;rad.appendChild(l);var v=document.createElement('div');v.className='dagrad';rad.appendChild(v);return v}
   /* A — hurtigknapper: dagene rett fram, lørdagsøkta, neste gang i samme kategori, kontortid */
   /* v1.19 (Thor 13.10): dagvelgeren tok for mye plass — bare i morgen, om 2 dager og kalender; antall per dag vises som før */
-  var v=seksjon('Flytt til'), brukt={};
+  var v=seksjon('Flytt til'), brukt={}, pkCache={}; function prikk(k,y){return fdPrikk(k,y,ds.naa||ds.fra||valgt,pkCache)}
   function hkn(tekst,dato){ var y=ymd(dato); if(brukt[y]||y===naaDato) return; brukt[y]=1; var n=antallDag(ds.naa||ds.fra||valgt||'thor',y);
-    var k=knapp2(v,tekst+' · '+DAGK[(dato.getDay()+6)%7]+' '+datoNorsk(dato)+(n?' ·'+n:''),false,function(){gaaTil(y)}); if(n>=3)k.classList.add('full'); }
+    var k=knapp2(v,tekst+' · '+DAGK[(dato.getDay()+6)%7]+' '+datoNorsk(dato)+(n?' ·'+n:''),false,function(){gaaTil(y)}); prikk(k,y); }
   /* v1.22 (Thor 15.10): backup-luka — lørdagen er fast reservedag for det som ryker i uka (torsdagstimen, bilvasken).
      Står først og tydelig: åpne oppgaven, trykk én gang, så ligger den på lørdagsblokken uten at noen må tenke dato. */
   var ocR=arkForekomst(knapp), resY=erVoksen()&&o.reserve?nesteReserve(o,ocR?ymd(ocR.dato):(naaDato||ymd(i0)),ds.uts?ymd(addDays(ukeFraKey(ds.uts),+ds.utsk.split('|')[1])):(ds.k?ymd(addDays(ukeFraKey(ds.k),+ds.dag0)):null)):null;
   if(resY){ var rd=new Date(resY+'T12:00:00'); brukt[resY]=1;
-    knapp2(document.getElementById('ark-reserve'),'\u21AA Ta den i '+MND_LANG[rd.getMonth()]+(rd.getFullYear()!==NAA.getFullYear()?' '+rd.getFullYear():'')+' \u00B7 '+DAGK[(rd.getDay()+6)%7]+' '+datoNorsk(rd),false,function(){soneSjekk(resY,gaaTil0)},'backup reserve'); }
+    prikk(knapp2(document.getElementById('ark-reserve'),'\u21AA Ta den i '+MND_LANG[rd.getMonth()]+(rd.getFullYear()!==NAA.getFullYear()?' '+rd.getFullYear():'')+' \u00B7 '+DAGK[(rd.getDay()+6)%7]+' '+datoNorsk(rd),false,function(){gaaTil(resY)},'backup reserve'),resY); }
   else (function(){ var bd=(o.luka==='bil'?(INNST.backupDagBil===undefined?6:INNST.backupDagBil):(INNST.backupDag===undefined?5:INNST.backupDag)), b=addDays(i0,1); /* v1.24: hus = lørdag, bil = søndag */ while(((b.getDay()+6)%7)!==bd) b=addDays(b,1);
     var y=ymd(b); if(y===naaDato) return; brukt[y]=1; var n=antallDag(ds.naa||ds.fra||valgt||'thor',y);
-    var k=knapp2(v,'\u21AA Backup-luka · '+DAGK[bd]+' '+datoNorsk(b)+(n?' ·'+n:''),false,function(){gaaTil(y);setTimeout(function(){toast('Lagt på backup-luka '+DAGK[bd]+' '+datoNorsk(b))},50)},'backup'); })();
+    var k=knapp2(v,'\u21AA Backup-luka · '+DAGK[bd]+' '+datoNorsk(b)+(n?' ·'+n:''),false,function(){gaaTil(y);setTimeout(function(){toast('Lagt på backup-luka '+DAGK[bd]+' '+datoNorsk(b))},50)},'backup'); prikk(k,y); })();
   hkn('I morgen',addDays(i0,1)); hkn('Om 2 dager',addDays(i0,2));
   /* v1.50 (Thor 19.10): datovelgeren viser dagen oppgaven står på nå, og flytter først når du trykker «✓ Flytt til …» */
   var oc=arkForekomst(knapp), vist=oc?ymd(oc.dato):(naaDato||ymd(i0)), vd=new Date(vist+'T12:00:00');
@@ -529,7 +503,6 @@ function samPers(o,ukK,dag0,fallback){
 function settDagFor(o,ds,dato){ dato=ikkeFortid(dato);
   if(o.egen){ /* huskelapp: den flyttes, den «utsettes» ikke — datoen er hele oppgaven */
     if(ds.uts)utsett(ds.k,o,+ds.dag0,ds.fra,null);
-    var gml=o.dato; angreVis('Flyttet: '+o.navn,function(){o.dato=gml; lagreOppg(o); tegn()});
     o.dato=dato; o.ts=new Date().toISOString();
     try{localStorage.setItem('ft-oppg',JSON.stringify(OPPG))}catch(e){}
     if(db){var dok=JSON.parse(JSON.stringify(o));if(!dok.rull)delete dok.rull;db.child('oppgaver/'+o.id).set(dok).catch(function(){status('Kunne ikke lagre delt.')})}
@@ -540,16 +513,30 @@ function settDagFor(o,ds,dato){ dato=ikkeFortid(dato);
       var pu=ds.utsk.split('|'); alle.forEach(function(pp){utsett(ds.uts,o,+pu[1],pp,dato)});
     } else { /* planlagt engangsoppgave: utsettelsen skal synes, som før */
       alle.forEach(function(pp){utsett(ds.k,o,+ds.dag0,pp,dato)});
-      angreVis('Flyttet: '+o.navn,function(){alle.forEach(function(pp){utsett(ds.k,o,+ds.dag0,pp,null)})});
     }
   }
 }
 /* v1.43 (Thor 19.10.2026): Angre i 10 sekunder, sletting og varsel i arket */
-var ANGRE_T=null, ANGRE_FN=null;
-function angreVis(tekst,fn,ms){var el=iToppen(document.getElementById('angre')); if(!el) return; document.getElementById('angre-tx').textContent=tekst; ANGRE_FN=fn; el.hidden=false;
-  clearTimeout(ANGRE_T); ANGRE_T=setTimeout(angreSkjul,ms||10000);
-  document.getElementById('angre-btn').onclick=function(){var f=ANGRE_FN; angreSkjul(); if(f) f()}}
-function angreSkjul(){var el=document.getElementById('angre'); if(el) el.hidden=true; ANGRE_FN=null; clearTimeout(ANGRE_T)}
+/* v1.129.0 (Thor 31.12.2026): flere «Angre» på rad — flytter du mange fort, ligger alle i en stabel. Hvert trykk angrer den siste og viser den forrige. */
+var ANGRE_T=null, ANGRE_ST=[];
+function angreVis(tekst,fn,ms){ANGRE_ST.push({t:tekst,f:fn}); if(ANGRE_ST.length>50) ANGRE_ST.shift(); angreTegn(ms)}
+function angreTegn(ms){var el=iToppen(document.getElementById('angre')), n=ANGRE_ST.length; if(!el||!n){angreSkjul();return}
+  document.getElementById('angre-tx').textContent=ANGRE_ST[n-1].t; el.hidden=false;
+  clearTimeout(ANGRE_T); ANGRE_T=setTimeout(angreSkjul,n>1?15000:(ms||10000));
+  var b=document.getElementById('angre-btn'); b.textContent=n>1?'Angre ('+n+')':'Angre';
+  b.onclick=function(){var a=ANGRE_ST.pop(); if(a&&a.f) a.f(); angreTegn()}}
+function angreSkjul(){var el=document.getElementById('angre'); if(el) el.hidden=true; ANGRE_ST=[]; clearTimeout(ANGRE_T)}
+/* Alle flyttinger går gjennom denne: husker hvor oppgaven sto (dato, flytt og utsett i alle uker) og legger den nøyaktig tilbake. */
+function flyttSnap(id){var r={}; Object.keys(UKER).forEach(function(k){['flytt','utsett'].forEach(function(t){var m=(UKER[k]||{})[t]||{}; Object.keys(m).forEach(function(q){if(q.indexOf(id+'|')===0) r[k+'/'+t+'/'+q]=m[q]})})}); return r}
+function flyttMedAngre(o,dato,gjor){var id=o.id, d0=o.dato, foer=flyttSnap(id); gjor(); var etter=flyttSnap(id), d1=o.dato, endr={}, dt=new Date(ikkeFortid(dato)+'T12:00:00');
+  Object.keys(Object.assign({},foer,etter)).forEach(function(q){if(foer[q]!==etter[q]) endr[q]=foer[q]===undefined?null:foer[q]});
+  if(d0===d1&&!Object.keys(endr).length) return;
+  angreVis('\u2192 '+DAGK[(dt.getDay()+6)%7]+' '+datoNorsk(dt)+' \u00b7 '+o.navn,function(){
+    var n=Object.keys(endr), upd={}; n.forEach(function(q){var a=q.split('/'), u=ukeDoc(a[0]); if(!u[a[1]])u[a[1]]={}; if(endr[q]===null) delete u[a[1]][a[2]]; else u[a[1]][a[2]]=endr[q]; upd['uker/'+q]=endr[q]; upd['uker/'+a[0]+'/ts']=new Date().toISOString()});
+    if(n.length){lagreLokalt(); if(db) db.update(upd).catch(function(){status('Kunne ikke lagre angringen delt.')})}
+    if(d0!==d1){var x=OPPG.filter(function(y){return y.id===id})[0]||o; if(d0===undefined) delete x.dato; else x.dato=d0; lagreOppg(x)}
+    tegn(); });
+}
 /* ===== v1.61: diktering og handleliste (Thor 27.10.2026) ===== */
 /* Diktering: nettleserens talegjenkjenning på norsk bokmål. iPhone stopper etter en pause — vi starter igjen til knappen trykkes på nytt. */
 function kobleMik(knapp, felt){
@@ -2065,14 +2052,14 @@ function tegnIdag(){ try{pkKort()}catch(e){}
     var tile=b.parentNode; var eks=tile.querySelector('.velg'); if(eks){eks.remove();return}
     document.querySelectorAll('.velg').forEach(function(v){v.remove()});
     var o=OPPG.filter(function(x){return x.id===b.dataset.o})[0]; if(!o)return;
-    var v=document.createElement('div'); v.className='velg';
+    var v=document.createElement('div'), pkC={}; v.className='velg';
     if(b.dataset.felles){ /* felles oppgave: utsett for alle sammen */
       var pers=b.dataset.felles.split(','), lf=document.createElement('div'); lf.className='vl'; lf.textContent='Utsett for alle til'; v.appendChild(lf);
       var basisF=addDays(ukeFraKey(b.dataset.k),+b.dataset.dag0);
       [[1,'i morgen'],[2,'+2 dager'],[7,'neste uke']].forEach(function(x){var k=document.createElement('button');k.style.setProperty('--pc','var(--warn)');k.textContent='⏭ '+x[1];
-        k.onclick=function(e){e.stopPropagation();pers.forEach(function(pp){utsett(b.dataset.k,o,+b.dataset.dag0,pp,ymd(addDays(basisF,x[0])))})};v.appendChild(k)});
+        k.onclick=function(e){e.stopPropagation();var y=ymd(addDays(basisF,x[0]));flyttMedAngre(o,y,function(){pers.forEach(function(pp){utsett(b.dataset.k,o,+b.dataset.dag0,pp,y)})})};v.appendChild(k)});
       var dif=document.createElement('input'); dif.type='date'; dif.className='vdato'; dif.min=ymd(addDays(basisF,1));
-      dif.onclick=function(e){e.stopPropagation()}; dif.onchange=function(e){e.stopPropagation();if(dif.value)pers.forEach(function(pp){utsett(b.dataset.k,o,+b.dataset.dag0,pp,dif.value)})}; v.appendChild(dif);
+      dif.onclick=function(e){e.stopPropagation()}; dif.onchange=function(e){e.stopPropagation();var y=dif.value;if(y)flyttMedAngre(o,y,function(){pers.forEach(function(pp){utsett(b.dataset.k,o,+b.dataset.dag0,pp,y)})})}; v.appendChild(dif);
       tile.appendChild(v); return;
     }
     if(b.dataset.uts){ /* en utsatt oppgave: bare angre */
@@ -2088,15 +2075,15 @@ function tegnIdag(){ try{pkKort()}catch(e){}
     if(o.int!=='dato'){
       var l2=document.createElement('div'); l2.className='vl'; l2.textContent='…eller flytt til en annen dag denne uka'; v.appendChild(l2);
       for(var d=0;d<7;d++){(function(d){var k=document.createElement('button'); k.style.setProperty('--pc','var(--ink2)'); k.textContent=(d===+b.dataset.dag0?'↩ ':'')+DAGK[d]; if(d===+b.dataset.d)k.className='naa';
-        k.onclick=function(e){e.stopPropagation();fridagSjekk(ymd(addDays(ukeFraKey(b.dataset.k),d)),function(y){var d2=Math.round((new Date(y+'T00:00:00')-ukeFraKey(b.dataset.k))/86400000);flytt(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,d2===+b.dataset.dag0?null:d2)},o)}; v.appendChild(k)})(d)}
+        k.onclick=function(e){e.stopPropagation();var y=ymd(addDays(ukeFraKey(b.dataset.k),d));flyttMedAngre(o,y,function(){flytt(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,d===+b.dataset.dag0?null:d)})}; fdPrikk(k,ymd(addDays(ukeFraKey(b.dataset.k),d)),b.dataset.fra,pkC); v.appendChild(k)})(d)}
     }
     { /* utsett til en dato — i morgen, +2, neste uke, eller velg selv (gjelder alle typer) */
       var l3=document.createElement('div'); l3.className='vl'; l3.textContent='…eller utsett til'; v.appendChild(l3);
       var basis=addDays(ukeFraKey(b.dataset.k),+b.dataset.dag0);
       [[1,'i morgen'],[2,'+2 dager'],[7,'neste uke']].forEach(function(x){var k=document.createElement('button');k.style.setProperty('--pc','var(--warn)');k.textContent='⏭ '+x[1];
-        k.onclick=function(e){e.stopPropagation();fridagSjekk(ymd(addDays(basis,x[0])),function(y){utsett(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,y)},o)};v.appendChild(k)});
+        var y=ymd(addDays(basis,x[0])); k.onclick=function(e){e.stopPropagation();flyttMedAngre(o,y,function(){utsett(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,y)})};fdPrikk(k,y,b.dataset.fra,pkC);v.appendChild(k)});
       var di=document.createElement('input'); di.type='date'; di.className='vdato'; di.min=ymd(addDays(basis,1)); di.setAttribute('aria-label','Velg dato');
-      di.onclick=function(e){e.stopPropagation()}; di.onchange=function(e){e.stopPropagation();if(di.value)fridagSjekk(di.value,function(y){utsett(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,y)},o)}; v.appendChild(di); fdKal(di,function(){return b.dataset.fra});
+      di.onclick=function(e){e.stopPropagation()}; di.onchange=function(e){e.stopPropagation();var y=di.value;if(y)flyttMedAngre(o,y,function(){utsett(b.dataset.k,o,+b.dataset.dag0,b.dataset.fra,y)})}; v.appendChild(di); fdKal(di,function(){return b.dataset.fra});
     }
     tile.appendChild(v);
   }});
