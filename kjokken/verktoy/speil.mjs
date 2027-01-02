@@ -133,7 +133,7 @@ fs.writeFileSync(path.join(mappe, 'tilbake.json'), JSON.stringify(tilbake, null,
 console.log('Fra appen tilbake til Ukesmenyen: ' + (tilbake.map(t => t.path + ' (' + Object.keys(t.data).join(', ') + ')').join(' · ') || 'ingenting nytt') + (tilbake.length ? ' — SKRIV tilbake.json MED db_write (merge)!' : ''));
 
 /* ---- ta med det appen trenger, ikke mer ---- */
-const REC = ['mal', 'temp', 'utstyr', 'deler', 'flyt', 'frem', 'husk', 'fordeling', 'utenDelnr', 'porsj', 'tid_to'];
+const REC = ['mal', 'temp', 'utstyr', 'deler', 'flyt', 'frem', 'husk', 'fordeling', 'utenDelnr', 'porsj', 'tid_to', 'ute'];
 const fraDato = new Date(Date.parse(iDag) - 7 * 864e5).toISOString().slice(0, 10);
 const med = menyer.filter(u => u.slutt >= fraDato);
 for (const u of med) { if (!u.skap) { delete u.skap; delete u.gn; delete u.soner; } if (brukes && brukes.u === u.id) u.brukes = brukes.h; }
