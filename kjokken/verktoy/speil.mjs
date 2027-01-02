@@ -5,6 +5,8 @@
      ukesmeny.html          siden selv (regnereglene for handlelista hentes herfra, så tallene alltid er like)
      *.txt                  db-samlingene menyuker, uker, menyvarer og fotobank (én JSON-linje per dokument),
                             med samlingens navn først i filnavnet: menyuker.txt, uker.txt, menyvarer.txt, fotobank*.txt
+     kortbank.txt           valgfri: retter med fast:true og rec.ute blir oversikten «Fristet til å kjøpe ute?» (kjokken/fast).
+                            Mangler fila, står den forrige oversikten urørt.
    Uten --skriv vises bare hva som ville blitt endret. Mangler det bilder, skrives «MANGLER BILDER: …» —
    hent dem fra fotobank/<nøkkel>, legg dem i fotobank-ekstra.txt og kjør på nytt.
    Familiekoden står aldri i repoet: den kommer inn med KJOKKEN_BASE. Skriver bare til kjokken/meny, kjokken/bilder,
@@ -30,7 +32,7 @@ const samling = navn => {
     }
   return ut;
 };
-const menyuker = samling('menyuker'), uker = samling('uker'), menyvarer = samling('menyvarer'), foto = samling('fotobank'), vurdering = samling('vurdering');
+const menyuker = samling('menyuker'), uker = samling('uker'), menyvarer = samling('menyvarer'), foto = samling('fotobank'), vurdering = samling('vurdering'), kortbank = samling('kortbank');
 if (!Object.keys(menyuker).length) { console.error('Fant ingen menyuker — stopper uten å skrive'); process.exit(2); }
 if (!foto._kart) { console.error('Fant ikke fotobank/_kart — stopper uten å skrive'); process.exit(2); }
 
@@ -168,6 +170,20 @@ for (const u of med) for (const d of u.dager) {
     const gml = finnes.find(x => x.startsWith(n + '~')); if (gml) { d.bilde = gml; brukt.add(gml); } else mangler.add(n);
   }
 }
+/* Thor 2.1.2027: hurtigmat hjemme, til når de er fristet til å kjøpe ute */
+const gmlFast = await hent('fast');
+let fast = null;
+const gjenbruk = n => { const g = finnes.find(x => x.startsWith(n + '~')); if (g) brukt.add(g); return g; };
+if (Object.keys(kortbank).length) {
+  fast = Object.values(kortbank).filter(k => k.fast && k.rec && k.rec.ute && (k.rec.deler || []).length).map(k => {
+    const r = {}; for (const x of REC) if (k.rec[x] != null && k.rec[x] !== '' && !(Array.isArray(k.rec[x]) && !k.rec[x].length)) r[x] = k.rec[x];
+    const v = k.vekt || {}, d = { slug: k.slug, navn: k.rec.kort || k.rett, ikon: k.rec.ikon || '🍽️', tid: k.rec.tid_alene || k.tid || '', til: k.til || 5, type: k.type || 'varm', kjop: k.kjop || [], rec: r };
+    if (v.thor && v.ann) d.tp = { t: v.thor, a: v.ann, tg: (k.thor || [])[0], ag: (k.ann || [])[0] };
+    const n = k.foto;
+    if (n && foto[n] && /^data:image\//.test(foto[n].d || '')) { const id = n.replace(/[.$#[\]/]/g, '-') + '~' + createHash('md5').update(foto[n].d).digest('hex').slice(0, 8); d.bilde = id; bilder[id] = foto[n].d; brukt.add(id); }
+    else if (n) { const g = gjenbruk(n); if (g) d.bilde = g; else mangler.add(n); }
+    return d; }).sort((a, b) => a.slug < b.slug ? -1 : 1);
+} else { try { for (const d of JSON.parse(gmlFast.j || '[]')) if (d.bilde) brukt.add(d.bilde); } catch { /* ingen oversikt ennå */ } }
 if (mangler.size) console.log('MANGLER BILDER: ' + [...mangler].join(', '));
 if (!med.some(u => u.start <= iDag && u.slutt >= iDag)) console.log('OBS: ingen meny dekker dagen i dag (' + iDag + ')');
 
@@ -177,12 +193,19 @@ const meny = {}; let endret = [];
 for (const u of med) { const j = JSON.stringify(u); meny[u.id] = { start: u.start, j }; if (!gml[u.id] || gml[u.id].j !== j) endret.push(u.id); }
 const bort = Object.keys(gml).filter(k => !meny[k]), nyeB = Object.keys(bilder).filter(k => !finnes.includes(k)), bortB = finnes.filter(k => !brukt.has(k));
 console.log(`Perioder: ${med.map(u => u.id).join(' ')} · endret: ${endret.join(' ') || 'ingen'} · ut: ${bort.join(' ') || 'ingen'} · nye bilder: ${nyeB.length} · bilder ut: ${bortB.length}`);
+const fastJ = fast && JSON.stringify(fast), fastNy = fast && fast.length && fastJ !== gmlFast.j;
+if (fast) console.log('Hurtigmat: ' + (fast.map(d => d.slug).join(', ') || 'ingen') + (fastNy ? ' · endret' : ' · lik'));
+const valgt = await hent('valgt'), gamle = Object.keys(valgt).filter(k => (valgt[k] || {}).dt < fraDato);
+const nye = Object.values(valgt).filter(v => v && v.dt >= iDag).map(v => `${v.dt} ${v.m}: ${v.slug}`);
+if (nye.length) console.log('Valgt av familien i appen (går foran menyen): ' + nye.join(' · '));
 if (!SKRIV) { console.log('Tørrkjøring — ingenting skrevet'); process.exit(0); }
 const send = async (sti, metode, body) => { const r = await fetch(BASE + '/kjokken/' + sti + '.json?print=silent', { method: metode, body: JSON.stringify(body) }); if (!r.ok) throw new Error(sti + ' → ' + r.status); };
 for (const k of nyeB) await send('bilder/' + encodeURIComponent(k), 'PUT', bilder[k]);
 const p = {}; endret.forEach(k => { p[k] = meny[k]; }); bort.forEach(k => { p[k] = null; });
 if (Object.keys(p).length) await send('meny', 'PATCH', p);
 if (bort.length) for (const g of ['haker', 'skap', 'egne', 'steg']) await send(g, 'PATCH', Object.fromEntries(bort.map(k => [k, null])));
+if (gamle.length) await send('valgt', 'PATCH', Object.fromEntries(gamle.map(k => [k, null])));
+if (fastNy) await send('fast', 'PUT', { ts: new Date().toISOString(), j: fastJ });
 for (const k of bortB) await send('bilder/' + encodeURIComponent(k), 'DELETE');
 await send('tallerken', 'PUT', tallerken);
 await send('status', 'PUT', { ts: new Date().toISOString() });

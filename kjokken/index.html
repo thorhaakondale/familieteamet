@@ -66,7 +66,7 @@ main{max-width:1080px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)
 .dag small{font-size:.9375rem;color:var(--mut)}
 .dag .merk{color:var(--mut)}
 .nb{color:#b3261e;background:#fdecea;border:1px solid #f3c1bc;border-radius:12px;padding:8px 12px;margin:4px 0 12px;font-size:.875rem;line-height:1.35}.lag{display:inline-block;margin:4px 0 0;padding:3px 9px;border-radius:10px;background:var(--agbg);color:var(--agm);font-size:.8125rem;font-weight:700}.kort .lag{display:table;margin-top:6px}.nyver{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:14px;padding:14px;background:var(--ag);color:#fff;font-weight:700;font-size:1rem}.anslag{margin:0 2px 12px;color:var(--tx2)}.anslag .ok{color:#2e7d32;font-weight:700}.anslag .over{color:#b3261e;font-weight:700}.egf{display:flex;gap:8px;margin-top:10px}.egf input,.sumf input{flex:1;min-width:0;min-height:48px;border:1px solid var(--kant);border-radius:12px;padding:0 12px;font-size:16px;background:var(--kort);color:var(--tx)}.egf .knapp,.sumf .knapp{margin:0;min-height:48px;padding:0 16px}.egfs{display:flex;flex-wrap:wrap;gap:6px}.sumf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.sumf label{flex-basis:100%;font-weight:700}.vrad{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.vrad span{min-width:70px;font-weight:700}.brukes .bt{font-weight:800;margin-bottom:6px}.brukes .bt small{display:block;font-weight:500;color:var(--tx2)}.brukes .br{display:flex;gap:8px;margin:4px 0}.perh{margin:26px 4px 10px;font-size:1.05rem;display:flex;align-items:center;gap:10px;padding-top:14px;border-top:2px solid var(--kant)}.perh.forst{margin-top:6px;border-top:0;padding-top:0}.perh span{background:var(--agbg);color:var(--agm);border-radius:10px;padding:3px 9px;font-size:.85rem}.knapp.videre{display:block;text-align:center;margin:16px 0 4px;text-decoration:none}.dag.idag{border:2px solid var(--ag)}.dag.idag .merk{color:var(--ag)}
-.dag.forbi{opacity:.62}
+.dag.forbi,.hero.forbi{opacity:.62}
 .dag.fri{box-shadow:none;background:transparent;border-style:dashed}
 .dag.fri .bi{background:transparent}
 .dag.fri b{font-weight:500;color:var(--tx2)}
@@ -170,6 +170,11 @@ details.sone>summary small{float:right;color:var(--mut);font-weight:600;font-siz
 .ute{padding:16px 18px;margin:0 0 14px}.ute h2{font:700 1.25rem/1.2 var(--serif);margin:0 0 12px}
 .bob{display:flex;justify-content:center;gap:18px;margin:0 0 12px}.bob>div{width:8.25rem;height:8.25rem;border-radius:50%;background:var(--okbg);color:#1d5c37;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;font-size:.9375rem;font-weight:600}.bob>div.mer{background:var(--agbg);color:var(--agm)}.bob b{font-size:1.5rem;line-height:1.15}
 .ute table{width:100%;border-collapse:collapse}.ute th,.ute td{padding:7px 0;text-align:right;border-top:1px solid var(--kant)}.ute th:first-child{text-align:left}.ute thead th{border-top:0;color:var(--tx2);font-size:.9375rem}.ute p{margin:8px 0 0;color:var(--tx2);font-size:.9375rem}
+/* bobla på bildet og oversikten «fristet til å kjøpe ute» (v1.8.0) */
+.hero,.dag,.rh,.lenke{position:relative}.bub{position:absolute;z-index:1;width:3.9rem;height:3.9rem;border-radius:50%;background:#1d5c37;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:.75rem;font-weight:600;line-height:1.1;box-shadow:0 2px 8px rgba(0,0,0,.25)}.bub b,.dag .bub b{font:700 .9375rem/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;margin:0;color:#fff}
+.hero .bub,.rh .bub{right:12px;top:12px;width:5rem;height:5rem;font-size:.875rem}.hero .bub b,.rh .bub b{font-size:1.1875rem}.dag .bub{left:6px;top:6px}.bob>div.likt{background:var(--soft);color:var(--tx2)}
+.fl .dag{min-height:128px}.fl .dag small{display:block}.fl .dag small+small{margin-top:2px}
+.vrett{position:relative}.vrett .fjern{position:absolute;right:8px;top:8px;z-index:2;min-height:44px;padding:6px 14px;border:1px solid var(--kant);border-radius:12px;background:var(--kort);font-weight:700;font-size:.9375rem}.vrett .merk{color:var(--ag);padding-right:84px}.legg{padding:16px 18px;margin:0 0 14px}.legg h2{font:700 1.25rem/1.2 var(--serif);margin:0 0 10px}.legg .und{margin:10px 0 6px;font-weight:700}.legg .egfs{display:flex;flex-wrap:wrap;gap:8px}.legg .knapp{width:100%}.legg .vare{margin-top:10px}.legg .vare[aria-pressed=true] .n{color:var(--tx);text-decoration:none}.to>.vrett{margin:0 0 12px}.forbi .bub{display:none}
 /* på tallerkenen */
 .tp{padding:16px 18px;margin:0 0 14px}.tp h2{font:700 1.25rem/1.2 var(--serif);margin:0 0 10px}
 .tpk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tpk>div{border-radius:15px;padding:12px 13px;background:var(--f3bg);min-width:0}.tpk>div.a{background:var(--f2bg)}.tpk>div:only-child{grid-column:1/-1}
@@ -211,7 +216,7 @@ nav.tab button.on{color:var(--agm);background:var(--agbg)}
 /* Kjøkken v1.1.0 (20.12.2026: skapsjekk i appen, ingen utilsiktet zoom) — middager, oppskrifter og handleliste på kjøkkenet. Ukesmenyen på claude.ai er originalen;
    verktoy/speil.mjs speiler den til fam/<kode>/kjokken/{meny,bilder}. Familiens kryss ligger i kjokken/haker (handlelista) og kjokken/skap (skapsjekken).
    Familiekoden (ft-kode) deles med Familieteamet og Livskraft, og står aldri i repoet. */
-var VERSJON='1.7.0';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
+var VERSJON='1.8.0';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false}); /* Thor 20.12.2026: ingen knipezoom i appene, så bildet aldri kommer ut av kurs. Tekststørrelsen følger fortsatt telefonens innstilling */
 var URLDB='https://familieteamet-edf81-default-rtdb.europe-west1.firebasedatabase.app';
 var FE={},FS={},FV={},KODE=null,M=[],H={},VENT={},SK={},valgtVis={},STATUS='',db=null,valgtTur=null,valgtPer=null,LAAS=null;
 var $=function(id){return document.getElementById(id)};
@@ -273,7 +278,7 @@ function send(){if(!db)return;Object.keys(VENT).forEach(function(s){var v=VENT[s
 var BI={};
 function bi(d,kl){var b=d.bilde;return '<div class="bi '+(kl||'')+'"'+(b?' data-b="'+esc(b)+'"':'')+'>'+(b&&BI[b]?'<img alt="" src="'+BI[b]+'">':esc(Array.from(d.ikon||'🍽️').slice(0,2).join('')))+'</div>'}
 function visBilde(b){Array.prototype.forEach.call(document.querySelectorAll('[data-b]'),function(e){if(e.getAttribute('data-b')===b&&!e.querySelector('img'))e.innerHTML='<img alt="" src="'+BI[b]+'">'})}
-function hentBilder(){if(!window.caches||!KODE)return;var alle=[];M.forEach(function(u){u.dager.forEach(function(d){if(d.bilde&&alle.indexOf(d.bilde)<0)alle.push(d.bilde)})});if(!alle.length)return;
+function hentBilder(){if(!window.caches||!KODE)return;var alle=[];M.concat([{dager:FAST}]).forEach(function(u){u.dager.forEach(function(d){if(d.bilde&&alle.indexOf(d.bilde)<0)alle.push(d.bilde)})});if(!alle.length)return;
   caches.open('kj-bilder').then(function(c){
     var adr=function(b){return new Request(location.origin+location.pathname.replace(/[^/]*$/,'')+'bilde/'+encodeURIComponent(b))};
     alle.forEach(function(b){if(BI[b])return;c.match(adr(b)).then(function(h){if(h)return h.blob();
@@ -292,36 +297,63 @@ function tidKort(d){return String(d.tid||'').split(' · ')[0]}
 /* Thor 22.12.2026: dager vi er borte, med noe som skal lages hjemme (f.eks. deig julaften) — vises som merke til høyre */
 function lagChip(d){return d.lag?'<span class="lag">'+esc(d.lag)+'</span>':''}
 function lenkeDag(x,merk){if(!x)return '';var t=x.d.rec?'button':'div';return '<'+t+' class="kort lenke"'+rute(x.u,x.d)+'>'+bi(x.d)+'<span class="t"><span class="merk">'+merk+'</span><b>'+esc(x.d.navn)+'</b>'+(x.d.tid?'<small>'+esc(tidKort(x.d))+'</small>':'')+lagChip(x.d)+'</span>'+(x.d.rec?IK.pil:'')+'</'+t+'>'}
-/* v1.7.0 (Thor 2.1.2027): burger, kebab, løvstek o.l. vises mot å kjøpe det samme ute, per stykk. Kommer fra rec.ute {hva, kr:[hjemme,ute], kcal:[hjemme,ute]} */
-function uteKort(r){var x=r.ute;if(!x||!x.kr||!x.kcal||[x.kr[0],x.kr[1],x.kcal[0],x.kcal[1]].some(function(n){return typeof n!=='number'}))return '';
-  var B=function(a,e,u,o){var n=a[1]-a[0];return '<div'+(n<0?' class="mer"':'')+'><b>'+Math.abs(n)+' '+e+'</b>'+(n<0?o:u)+'</div>'};
-  return '<section class="kort ute"><h2>Mot å kjøpe ute</h2><div class="bob">'+B(x.kr,'kr','billigere','dyrere')+B(x.kcal,'kcal','mindre','mer')+'</div><table><thead><tr><th>Per stykk</th><th>Pris</th><th>Kalorier</th></tr></thead><tbody><tr><th>Hjemme</th><td>'+x.kr[0]+' kr</td><td>'+x.kcal[0]+' kcal</td></tr><tr><th>Ute</th><td>'+x.kr[1]+' kr</td><td>'+x.kcal[1]+' kcal</td></tr></tbody></table><p>Omtrentlige tall'+(x.hva?' for '+esc(x.hva):'')+'.</p></section>'}
+/* v1.8.0 (Thor 2.1.2027): burger, kebab o.l. mot å kjøpe det samme ute. rec.ute {hva, n: antall som spiser, kr:[hjemme,ute] per person, kcal:[hjemme,ute] per voksen} */
+function uteOk(r){var x=r&&r.ute;return x&&x.kr&&x.kcal&&![x.n,x.kr[0],x.kr[1],x.kcal[0],x.kcal[1]].some(function(n){return typeof n!=='number'})?x:null}
+function uteBub(r){var x=uteOk(r),n=x?(x.kr[1]-x.kr[0])*x.n:0;return n>0?'<span class="bub"><b>'+kr(n)+' kr</b>spart</span>':''}
+function uteKort(r){var x=uteOk(r);if(!x)return '';var k=x.kr[1]-x.kr[0],c=x.kcal[1]-x.kcal[0],L=Math.abs(c)<=50;
+  return '<section class="kort ute"><h2>Mot å kjøpe ute</h2><div class="bob"><div'+(k<0?' class="mer"':'')+'><b>'+kr(Math.abs(k)*x.n)+' kr</b>'+(k<0?'dyrere':'spart')+(x.n>1?'<span>'+Math.abs(k)+' × '+x.n+'</span>':'')+'</div><div'+(L?' class="likt"':c<0?' class="mer"':'')+'><b>'+(L?'Likt':Math.abs(c)+' kcal')+'</b>'+(L?'i kalorier':(c<0?'mer':'mindre')+'<span>per voksen</span>')+'</div></div><table><thead><tr><th>Per person</th><th>Pris</th><th>Kalorier</th></tr></thead><tbody><tr><th>Hjemme</th><td>'+x.kr[0]+' kr</td><td>'+x.kcal[0]+' kcal</td></tr><tr><th>Ute</th><td>'+x.kr[1]+' kr</td><td>'+x.kcal[1]+' kcal</td></tr></tbody></table><p>Omtrentlige tall, uten drikke.'+(x.hva?' Ute: '+esc(x.hva)+'.':'')+'</p></section>'}
+/* «Fristet til å kjøpe ute?»: egne retter fra kortbanken, uavhengig av ukas meny (kjokken/fast, speil.mjs) */
+var FAST=[],FSORT='kr';
+function fastUt(v){try{FAST=JSON.parse(v.j)||[]}catch(e){FAST=[]}}
+function fastKort(){var L=FAST.filter(function(d){return uteOk(d.rec)});return L.length?'<button class="kort lenke handel" data-gaa="#fast"><span class="bi">🍔</span><span class="t"><b>Fristet til å kjøpe ute?</b><small>'+L.length+' raske varianter hjemme</small></span>'+IK.pil+'</button>':''}
+/* Thor 2.1.2027: en rett herfra kan legges på en dag til lunsj, middag eller niste. Ligger i kjokken/valgt; ukas meny røres ikke, så den kommer tilbake når valget fjernes. */
+var VA={},VS={d:'',m:'middag',h:true},MAAL={lunsj:'Lunsj',middag:'Middag',niste:'Niste til turen'};
+function dagNavn(dt){var t=idag();return dt===t?'I dag':dt===pluss(t,1)?'I morgen':stor(ukedag(dt)).slice(0,3)+' '+kort(dt)}
+function valgte(dt){return Object.keys(VA).map(function(k){var v=VA[k],d=v&&FAST.filter(function(x){return x.slug===v.slug})[0];return d&&v.dt===dt?{id:k,v:v,d:d}:null}).filter(Boolean).sort(function(a,b){var o=['lunsj','niste','middag'];return o.indexOf(a.v.m)-o.indexOf(b.v.m)})}
+function nyMiddag(dt){return valgte(dt).some(function(x){return x.v.m==='middag'})}
+function valgtKort(dt,medDag){return valgte(dt).map(function(x){return '<div class="vrett"><button class="kort dag" data-gaa="#r/fast/'+esc(x.d.slug)+'">'+bi(x.d)+uteBub(x.d.rec)+'<span class="in"><span class="merk">'+(medDag?esc(dagNavn(dt))+' · ':'')+esc(MAAL[x.v.m]||'')+'</span><b>'+esc(x.d.navn)+'</b><small>'+esc(tidKort(x.d))+'</small></span></button><button class="fjern" data-vx="'+esc(x.id)+'" aria-label="Fjern '+esc(x.d.navn)+'">Fjern</button></div>'}).join('')}
+function valgTur(dt){var t=idag(),L=turer().filter(function(x){return x.dt<=dt||x.u.start<=dt}).sort(function(a,b){return a.dt<b.dt?-1:1}),f=L.filter(function(x){return x.dt>=t});return f[f.length-1]||L[L.length-1]||null}
+function leggKort(d){var t=idag();if(!VS.d||VS.d<t)VS.d=t;var D='';for(var i=0;i<8;i++){var x=pluss(t,i);D+='<button class="chip'+(x===VS.d?' on':'')+'" data-vd="'+x+'" aria-pressed="'+(x===VS.d)+'">'+esc(dagNavn(x))+'</button>'}
+  var y=VS.m==='middag'&&finnDag(VS.d);
+  return '<section class="kort legg"><h2>Legg inn i planen</h2><p class="und">Dag</p><div class="egfs">'+D+'</div><p class="und">Måltid</p><div class="egfs">'+Object.keys(MAAL).map(function(k){return '<button class="chip'+(k===VS.m?' on':'')+'" data-vm="'+k+'" aria-pressed="'+(k===VS.m)+'">'+MAAL[k]+'</button>'}).join('')+'</div>'+
+    ((d.kjop||[]).length?'<button class="vare" data-vh="1" aria-pressed="'+VS.h+'"><span class="boks">'+IK.hake+'</span><span class="n">Legg varene til to i handlelista</span></button>':'')+
+    (y&&y.d.rec?'<p style="color:var(--tx2);margin-top:8px">Går foran: '+esc(y.d.navn)+'.</p>':'')+'<button class="knapp" data-vl="'+esc(d.slug)+'">Legg inn</button></section>'}
+function valgNy(slug){var d=FAST.filter(function(x){return x.slug===slug})[0];if(!d)return;if(!db){beskjed('Ingen kontakt med nettet. Prøv igjen om litt.');return}
+  var id='v'+Date.now()+Math.random().toString(36).slice(2,5),eg=[],tur=VS.h&&(d.kjop||[]).length?valgTur(VS.d):null;
+  if(tur){var har=egneAlle(tur.u).map(function(e){return e.t.toLowerCase()});d.kjop.forEach(function(k,i){var t=k.replace(' — ',', ');if(har.indexOf(t.toLowerCase())>=0)return;var e='x'+Date.now()+i+Math.random().toString(36).slice(2,5),o={t:t.slice(0,80),tur:tur.l.k||'',k:'trenger',off:false,av:'app',ts:Date.now()};
+    FE[tur.u.id]=FE[tur.u.id]||{};FE[tur.u.id][e]=o;db.child('egne/'+tur.u.id+'/'+e).update(o).catch(function(){});eg.push(tur.u.id+'/'+e)})}
+  var v={slug:slug,dt:VS.d,m:VS.m,eg:eg.join(','),ts:Date.now()};VA[id]=v;db.child('valgt/'+id).set(v).catch(function(){beskjed('Kunne ikke lagre. Prøv igjen.')});tegn();
+  beskjed(d.navn+' er lagt inn: '+dagNavn(v.dt).toLowerCase()+', '+MAAL[v.m].toLowerCase()+'.'+(eg.length?' '+eg.length+' varer ligger under «Egne varer» i Handle.':VS.h&&!tur?' Ingen handleliste å legge varene i.':''))}
+function valgBort(id){var v=VA[id];if(!v||!db)return;var n=0;String(v.eg||'').split(',').filter(Boolean).forEach(function(p){var q=p.split('/'),e=(FE[q[0]]||{})[q[1]];if(e&&!e.off&&e.k!=='kurv'){e.off=true;n++;db.child('egne/'+p).update({off:true}).catch(function(){})}});
+  delete VA[id];db.child('valgt/'+id).remove().catch(function(){});tegn();beskjed('Fjernet fra planen.'+(n?' '+n+' varer som ikke var kjøpt, er tatt ut av handlelista.':''))}
+function visFast(){var S={kr:['Sparer mest',function(d){return -(d.rec.ute.kr[1]-d.rec.ute.kr[0])}],kcal:['Færrest kalorier',function(d){return d.rec.ute.kcal[0]}],tid:['Raskest',function(d){return parseInt(d.tid,10)||99}]},L=FAST.filter(function(d){return uteOk(d.rec)}).sort(function(a,b){return S[FSORT][1](a)-S[FSORT][1](b)||(a.navn<b.navn?-1:1)});
+  return '<div class="tb"><button data-bak>'+IK.bak+'Tilbake</button></div>'+hode('Fristet til å kjøpe ute?','')+(L.length?'<p style="color:var(--tx2);margin:-4px 0 12px">Tallene gjelder for dere to, uten drikke.</p><div class="chips" role="group" aria-label="Sorter">'+Object.keys(S).map(function(k){return '<button class="chip'+(k===FSORT?' on':'')+'" data-fs="'+k+'" aria-pressed="'+(k===FSORT)+'">'+S[k][0]+'</button>'}).join('')+'</div>'+[['varm','🔥 Lag hjemme'],['kald','❄️ Kaldt til kjøreturen']].map(function(g){var G=L.filter(function(d){return (d.type||'varm')===g[0]});return G.length?'<h2 class="perh">'+g[1]+'</h2><div class="uke fl">'+G.map(function(d){var x=d.rec.ute,c=x.kcal[1]-x.kcal[0];return '<button class="kort dag" data-gaa="#r/fast/'+esc(d.slug)+'">'+bi(d)+uteBub(d.rec)+'<span class="in"><b>'+esc(d.navn)+'</b><small>'+esc(tidKort(d))+' · '+x.kr[0]+' kr · '+x.kcal[0]+' kcal per person</small><small>Ute: '+x.kr[1]+' kr · '+x.kcal[1]+' kcal</small></span></button>'}).join('')+'</div>':''}).join(''):tomKort('Ingen varianter ennå','De kommer når menyen oppdateres.'))+fot()}
 /* v1.5.0 (Thor 23.12.2026): hva Thor og Anniken skal legge på tallerkenen, to kolonner. Kommer fra dager[].tp (speil.mjs) */
 function tpDel(s){return '<li>'+esc(String(s).trim()).replace(/^((?:ca\. )?[\d½¼¾⅓⅔,.–-]+\s*(?:kg|g|dl|l|ss|ts)?)(?=\s|$)/,'<b>$1</b>')+'</li>'}
 function tpKort(d){var p=d.tp;if(!p)return '';var K=function(n,s,g,c){return s?'<div class="'+c+'"><h3>'+n+'</h3><ul>'+s.split(' + ').map(tpDel).join('')+'</ul>'+(g?'<small>ca. '+(+g)+' g protein</small>':'')+'</div>':''};
   return '<section class="kort tp"><h2>På tallerkenen</h2><div class="tpk">'+K('Thor',p.t,p.tg,'t')+K('Anniken',p.a,p.ag,'a')+'</div>'+(p.f?'<p>🥕 Fritt: '+esc(p.f)+'</p>':'')+'</section>'}
-function visIdag(){var t=idag(),x=finnDag(t),h=hode('I dag',stor(ukedag(t))+' '+kort(t));
+function visIdag(){var t=idag(),x=finnDag(t),h=hode('I dag',stor(ukedag(t))+' '+kort(t))+(valgte(t).length?'<div class="uke" style="margin-bottom:14px">'+valgtKort(t)+'</div>':'');
   if(x){var d=x.d,f='';if(d.start)f+='<span>'+IK.start+esc(d.start)+'</span>';if(d.tid)f+='<span>'+IK.ur+esc(d.tid)+'</span>';
     var T=d.rec?'button':'div',rett=String(d.rett||'').replace(/^(Fredagskos|Lørdagskos):\s*/i,'');
-    h+='<'+T+' class="kort hero"'+rute(x.u,d)+'>'+bi(d)+'<div class="in"><h2>'+esc(d.navn)+'</h2><p>'+esc(stor(rett))+'</p>'+(f?'<div class="fakta">'+f+'</div>':'')+
+    h+='<'+T+' class="kort hero'+(nyMiddag(t)?' forbi':'')+'"'+rute(x.u,d)+'>'+bi(d)+uteBub(d.rec)+'<div class="in">'+(nyMiddag(t)?'<span class="merk">Byttet ut</span>':'')+'<h2>'+esc(d.navn)+'</h2><p>'+esc(stor(rett))+'</p>'+(f?'<div class="fakta">'+f+'</div>':'')+
       (x.u.dessert&&x.u.dessert.navn&&new Date(t+'T12:00:00').getDay()===0?'<div class="fakta"><span>🍨 Dessert: '+esc(x.u.dessert.navn)+'</span></div>':'')+(d.rec?'<span class="knapp">Åpne oppskriften</span>':'')+'</div></'+T+'>'+tpKort(d)}
   else h+=tomKort('Ingen middag planlagt i dag',M.length?'Se «Meny» for det som kommer.':'Menyen hentes …');
   h+='<div class="to">';
   turer().filter(function(x){return x.dt===t}).forEach(function(tur){var a=[].concat.apply([],varer(tur).map(function(s){return s.varer})).filter(function(x){return !x.v.skap}),n=a.filter(function(x){return !x.on}).length;
     h+='<button class="kort lenke handel" data-tur="'+esc(tur.id)+'"><div class="bi">'+IK.handle+'</div><span class="t"><span class="merk">Handletur i dag</span><b>'+esc(turNavn(tur).lang)+'</b><small>'+(n?n+' av '+a.length+' varer igjen':'Alt er kjøpt')+'</small></span>'+IK.pil+'</button>'});
   /* Thor 22.12.2026: de neste ti dagene med ukeskille, så man ser hva som kommer */
-  h+='</div>';var uk=ukeNr(t),L='';for(var i=1;i<=10;i++){var dt=pluss(t,i),y=finnDag(dt);if(!y)continue;var n=ukeNr(dt);if(n!==uk){uk=n;L+='<h2 class="perh"><span>Uke '+n+'</span>'+kort(dt)+'</h2>'}
-    L+=lenkeDag(y,i===1?'I morgen':stor(ukedag(dt))+' '+kort(dt))}
+  h+='</div>';var uk=ukeNr(t),L='';for(var i=1;i<=10;i++){var dt=pluss(t,i),y=finnDag(dt),vk=valgtKort(dt,true);if(!y&&!vk)continue;var n=ukeNr(dt);if(n!==uk){uk=n;L+='<h2 class="perh"><span>Uke '+n+'</span>'+kort(dt)+'</h2>'}
+    L+=vk+lenkeDag(y,(i===1?'I morgen':stor(ukedag(dt))+' '+kort(dt))+(nyMiddag(dt)?' · byttet ut':''))}
   if(L)h+='<h2 class="perh forst"><span>Framover</span></h2><div class="to">'+L+'</div>';
   return h+fot()}
 function ukeKort(u){var t=idag();return '<div class="uke">'+u.dager.map(function(d){var T=d.rec?'button':'div';
-  return '<'+T+' class="kort dag'+(d.dt===t?' idag':'')+(d.dt<t?' forbi':'')+(d.rec?'':' fri')+'"'+rute(u,d)+'>'+bi(d)+'<span class="in"><span class="merk">'+(d.dt===t?'I dag · ':'')+esc(d.d)+' '+kort(d.dt)+'</span><b>'+esc(d.navn)+'</b>'+lagChip(d)+(d.tid||d.hytte?'<small>'+esc(tidKort(d))+(d.hytte?(d.tid?' · ':'')+'på hytta':'')+'</small>':'')+'</span></'+T+'>'}).join('')+'</div>'}
+  var ny=nyMiddag(d.dt);return valgtKort(d.dt,true)+'<'+T+' class="kort dag'+(d.dt===t?' idag':'')+(d.dt<t||ny?' forbi':'')+(d.rec?'':' fri')+'"'+rute(u,d)+'>'+bi(d)+uteBub(d.rec)+'<span class="in"><span class="merk">'+(d.dt===t?'I dag · ':'')+esc(d.d)+' '+kort(d.dt)+(ny?' · byttet ut':'')+'</span><b>'+esc(d.navn)+'</b>'+lagChip(d)+(d.tid||d.hytte?'<small>'+esc(tidKort(d))+(d.hytte?(d.tid?' · ':'')+'på hytta':'')+'</small>':'')+'</span></'+T+'>'}).join('')+'</div>'}
 function ikon(u){var m=/^(\S+)\s/.exec(u.tittel||'');return u.type&&m?m[1]+' ':''}
 function perTittel(u){return u.type?ikon(u)+spenn(u.start,u.slutt):esc(u.tittel)}
 function ukeNr(d){var t=new Date(d+'T12:00:00'),x=new Date(t);x.setDate(t.getDate()+3-(t.getDay()+6)%7);var j=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-j)/864e5-3+(j.getDay()+6)%7)/7)}
 /* Thor 22.12.2026: én meny som rulles nedover, med et skille per uke/periode, i stedet for egen knapp for neste uke */
 function visUka(){var t=idag(),L=M.filter(function(u){return u.slutt>=t});if(!L.length)return hode('Meny','')+tomKort('Ingen meny ennå','Den legges inn i Ukesmenyen.')+fot();
-  return hode('Meny','')+L.map(function(u,i){return '<h2 class="perh'+(i?'':' forst')+'"><span>Uke '+ukeNr(u.start)+'</span>'+(u.type?ikon(u):'')+spenn(u.start,u.slutt)+'</h2>'+ukeKort(u)}).join('')+fot()}
+  return hode('Meny','')+fastKort()+L.map(function(u,i){return '<h2 class="perh'+(i?'':' forst')+'"><span>Uke '+ukeNr(u.start)+'</span>'+(u.type?ikon(u):'')+spenn(u.start,u.slutt)+'</h2>'+ukeKort(u)}).join('')+fot()}
 function visNeste(){var L=perNeste();if(!L.length)return hode('Neste uke','')+tomKort('Neste ukes meny er ikke klar ennå','Den kommer av seg selv søndag ettermiddag.')+fot();
   var u=L.filter(function(x){return x.id===valgtPer})[0]||L[0];
   return hode('Neste uke',L.length<2?(u.type?'':esc(u.tittel)+' · ')+spenn(u.start,u.slutt):'')+(L.length>1?'<div class="chips" role="group" aria-label="Velg periode">'+L.map(function(x){return '<button class="chip'+(x===u?' on':'')+'" data-per="'+esc(x.id)+'" aria-pressed="'+(x===u)+'">'+perTittel(x)+'</button>'}).join('')+'</div>':'')+ukeKort(u)+fot()}
@@ -403,7 +435,7 @@ function steg(id,L,H0){return '<ol class="steg">'+L.map(function(x,i){var k=id+'
 function liste(L){return '<ul class="sub" style="list-style:disc">'+L.map(function(x){return '<li>'+fet(x)+'</li>'}).join('')+'</ul>'}
 function vurdKort(d){if(!d.vk)return '';var av=Object.assign({},d.vu||{},(FV[d.vk]||{}).av||{}),O=[['👍','Igjen',3],['😐','Ok',2],['👎','Nei',1]];
   return '<section class="kort blokk vurd"><h2>Hva syntes dere?</h2>'+[['thor','Thor'],['anniken','Anniken']].map(function(h){return '<div class="vrad"><span>'+h[1]+'</span>'+O.map(function(o){var on=av[h[0]]===o[2];return '<button class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" aria-label="'+h[1]+': '+o[1]+'" data-vu="'+esc(d.vk)+'|'+h[0]+'|'+o[2]+'">'+o[0]+' '+o[1]+'</button>'}).join('')+'</div>'}).join('')+'</section>'}
-function visOppskrift(uid,dt){var u=M.filter(function(x){return x.id===uid})[0],d=u&&u.dager.filter(function(x){return x.dt===dt})[0];
+function visOppskrift(uid,dt){var fa=uid==='fast',u=M.filter(function(x){return x.id===uid})[0],d=fa?FAST.filter(function(x){return x.slug===dt})[0]:u&&u.dager.filter(function(x){return x.dt===dt})[0];
   if(!d||!d.rec)return '<div class="tb"><button data-bak>'+IK.bak+'Tilbake</button></div>'+tomKort('Fant ikke oppskriften','Menyen kan være endret.');
   var r=d.rec,id=uid+'-'+dt,H0=huk(id),ut='';
   var I=function(p,k){return '<section class="kort blokk ingb"><h2>'+esc(/^ingredienser$/i.test(p.navn||'')?'Ingredienser':p.navn||'Ingredienser')+'</h2>'+ingr('d'+k,p,H0)+'</section>'};
@@ -416,7 +448,7 @@ function visOppskrift(uid,dt){var u=M.filter(function(x){return x.id===uid})[0],
     else ut+=harI(p)?I(p,k):F(p,k)}}
   else ut='<div class="opp par">'+I({navn:'Ingredienser',ingr:r.ingr||[]},0)+'<div class="opp">'+((r.forb||[]).length?'<section class="kort blokk"><h2>Før dere starter</h2>'+liste(r.forb)+'</section>':'')+((r.steg||[]).length?F({navn:'Tilberedning',steg:r.steg},0):'')+'</div></div>';
   var f='';if(d.start)f+='<span>'+IK.start+esc(d.start)+'</span>';if(d.tid)f+='<span>'+IK.ur+esc(d.tid)+'</span>';
-  return '<div class="tb"><button data-bak>'+IK.bak+'Tilbake</button></div><div class="rh">'+bi(d)+'<div><span class="merk">'+esc(d.d)+' '+kort(d.dt)+'</span><h1>'+esc(d.navn)+'</h1><div class="fakta">'+f+'</div></div></div>'+tpKort(d)+uteKort(r)+
+  return '<div class="tb"><button data-bak>'+IK.bak+'Tilbake</button></div><div class="rh">'+bi(d)+uteBub(r)+'<div>'+(fa?'':'<span class="merk">'+esc(d.d)+' '+kort(d.dt)+'</span>')+'<h1>'+esc(d.navn)+'</h1><div class="fakta">'+f+'</div></div></div>'+(fa&&d.til?'<div class="husk">Mengdene er til '+(d.til===5?'alle fem. Er dere to, bruk litt over halvparten':'to')+'.</div>':'')+tpKort(d)+uteKort(r)+(fa?leggKort(d):'')+
     ((r.husk||[]).length?'<div class="husk">'+r.husk.map(fet).join('<br>')+'</div>':'')+(r.fordeling?'<div class="husk"><b>To voksne?</b> '+esc(r.fordeling)+'</div>':'')+ut+
     vurdKort(d)+(r.porsj?'<details class="kort porsj"><summary>Porsjoner og mengder</summary><p>'+esc(r.porsj)+'</p></details>':'')+'<p class="vaken" id="vaken"></p>'}
 
@@ -427,16 +459,16 @@ function tegn(){var r=ruten(),f=r.split('/')[0],ny=r!==SISTE;if(ny&&SISTE)RULL[S
   if(!KODE){$('tab').hidden=true;$('tab').style.display='none';$('app').innerHTML=hode('Kjøkken','')+'<form class="kort tom kode" id="kodef"><b>Skriv inn familiekoden</b>Den samme som i Familieteamet. Trengs bare én gang.<input id="kodei" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Familiekode"><button class="knapp">Åpne</button></form>';return}
   $('tab').style.display='';
   var aapne=Array.prototype.map.call(document.querySelectorAll('#app details'),function(e){return e.open});
-  $('app').innerHTML=f==='r'?visOppskrift(r.split('/')[1],r.split('/')[2]):f==='uka'||f==='neste'?visUka():f==='skap'?visSkapFane():f==='handle'?visHandle():visIdag();
+  $('app').innerHTML=f==='r'?visOppskrift(r.split('/')[1],r.split('/')[2]):f==='uka'||f==='neste'?visUka():f==='fast'?visFast():f==='skap'?visSkapFane():f==='handle'?visHandle():visIdag();
   if(!ny)Array.prototype.forEach.call(document.querySelectorAll('#app details'),function(e,i){e.open=!!aapne[i]});
-  var akt=f==='r'?FRA:f==='neste'?'uka':(f||'idag');
+  var akt=f==='r'?FRA:(f||'idag');if(akt==='neste'||akt==='fast')akt='uka';
   $('tab').innerHTML=FANER.map(function(x){return '<button data-gaa="#'+x[0]+'"'+(x[0]===akt?' class="on" aria-current="page"':'')+'>'+IK[x[0]]+x[1]+'</button>'}).join('');
-  if(f!=='r')FRA=f;if(ny){var dI=f==='uka'&&!RULL[r]&&document.querySelector('.dag.idag');window.scrollTo(0,f==='r'?0:dI?Math.max(0,dI.getBoundingClientRect().top+window.scrollY-90):(RULL[r]||0));var c=document.querySelector('.chip.on');if(c)c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-60)}SISTE=r;vaak(f==='r')}
+  if(f!=='r')FRA=f;if(ny){var dI=f==='uka'&&!RULL[r]&&document.querySelector('.dag.idag');var dT=dI?dI.getBoundingClientRect().top+window.scrollY-90:0;window.scrollTo(0,f==='r'?0:dI?(dT>420?dT:0):(RULL[r]||0));var c=document.querySelector('.chip.on');if(c)c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-60)}SISTE=r;vaak(f==='r')}
 var FRA='idag';
 function vaak(on){if(!on){if(LAAS){LAAS.release().catch(function(){});LAAS=null}return}
   var vis=function(){var e=$('vaken');if(e&&LAAS)e.textContent='Skjermen holder seg på mens oppskriften er åpen.'};if(LAAS){vis();return}
   if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(l){LAAS=l;l.addEventListener('release',function(){if(LAAS===l)LAAS=null});if(ruten().charAt(0)!=='r'||ruten().charAt(1)!=='/')vaak(false);else vis()}).catch(function(){})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-eg],[data-ftdel],[data-egdel],[data-egfs],[data-best],[data-vu],[data-ft],[data-gaa],[data-tur],[data-per],[data-v],[data-h],[data-s],[data-bak],[data-vis],[data-har],[data-n]');if(!b)return;var a=function(n){return b.getAttribute(n)};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-eg],[data-ftdel],[data-egdel],[data-egfs],[data-best],[data-vu],[data-ft],[data-gaa],[data-tur],[data-per],[data-vd],[data-vm],[data-vh],[data-vl],[data-vx],[data-fs],[data-v],[data-h],[data-s],[data-bak],[data-vis],[data-har],[data-n]');if(!b)return;var a=function(n){return b.getAttribute(n)};
   if(b.hasAttribute('data-bak')){if(history.state&&history.state.inne)history.back();else location.hash='#'+FRA;return}
   if(a('data-gaa')){if(a('data-gaa')==='#'+ruten()){window.scrollTo({top:0,behavior:'smooth'});return}history.pushState({inne:1},'',location.pathname+location.search+a('data-gaa'));tegn();return}
   if(a('data-vis')){valgtVis[a('data-t')]=a('data-vis');tegn();window.scrollTo(0,0);return}
@@ -453,6 +485,12 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     var o={av:av,navn:(d0&&d0.rett)||'',ikon:(d0&&d0.ikon)||'🍽️',uke:d0?ukeNr(d0.dt):0,ts:Date.now()};FV[vk]=o;if(db)db.child('vurd/'+vk).set(o).catch(function(){});tegn();return}
   if(a('data-ftdel')){var fd=a('data-ftdel');if(ftDb&&FT[fd]){ftDb.child(fd).remove().catch(function(){beskjed('Kunne ikke slette. Prøv igjen når dere har nett.')})}return}
   if(a('data-ft')){var x=FT[a('data-ft')];if(x&&ftDb){var on=!x.ok;ftDb.child(x.id).update(on?{ok:new Date().toISOString(),okAv:'kjokken'}:{ok:null,okAv:null}).catch(function(){})}return}
+  if(a('data-vd')){VS.d=a('data-vd');tegn();return}
+  if(a('data-vm')){VS.m=a('data-vm');tegn();return}
+  if(a('data-vh')){VS.h=!VS.h;tegn();return}
+  if(a('data-vl')){valgNy(a('data-vl'));return}
+  if(a('data-vx')){valgBort(a('data-vx'));return}
+  if(a('data-fs')){FSORT=a('data-fs');tegn();return}
   if(a('data-per')){valgtPer=a('data-per');tegn();return}
   if(a('data-v')){kryss(a('data-u'),a('data-v'),a('aria-pressed')!=='true');tegn();var n=document.querySelector('[data-v="'+a('data-v')+'"]');if(n)n.focus({preventScroll:true});return}
   var k=a('data-h')||a('data-s'),r=ruten().split('/'),id=r[1]+'-'+r[2],v=huk(id),paa=a('aria-pressed')!=='true';if(paa)v[k]=1;else delete v[k];skriv('kj-h-'+id,{t:Date.now(),v:v});b.setAttribute('aria-pressed',paa);if(a('data-s'))b.parentNode.classList.toggle('ok',paa)});
@@ -485,12 +523,14 @@ function koble(){if(!KODE||KODE.length<12||db||!(window.firebase&&firebase.initi
   db.child('steg').on('value',function(s){FS=s.val()||{};if(ruten().indexOf('r/')!==0)tegn()});
   db.child('vurd').on('value',function(s){FV=s.val()||{};tegn()});
   db.child('meny').on('value',function(s){var v=s.val();if(!v)return;skriv('kj-meny',v);pakkUt(v);tegn();hentBilder()});
+  db.child('valgt').on('value',function(s){VA=s.val()||{};skriv('kj-valgt',VA);if(ruten().indexOf('r/')!==0)tegn()});
+  db.child('fast').on('value',function(s){var v=s.val();if(!v)return;skriv('kj-fast',v);fastUt(v);if(ruten().indexOf('r/')!==0||!document.querySelector('.rh'))tegn();hentBilder()});
   db.child('haker').on('value',function(s){H=s.val()||{};skriv('kj-haker',H);if(ruten().indexOf('r/')!==0)tegn()});
   db.child('skap').on('value',function(s){SK=s.val()||{};skriv('kj-skap',SK);if(ruten().indexOf('r/')!==0)tegn()});
   db.child('status/ts').on('value',function(s){STATUS=s.val()||'';skriv('kj-status',STATUS);if(ruten().indexOf('r/')!==0)tegn()});
   firebase.database().ref('.info/connected').on('value',function(s){if(s.val()===true)send()})}
 (function(){try{var q=new URLSearchParams(location.search).get('k');if(q)localStorage.setItem('ft-kode',q);KODE=q||localStorage.getItem('ft-kode')}catch(e){}
-  pakkUt(les('kj-meny',null));H=les('kj-haker',{});SK=les('kj-skap',{});VENT=les('kj-vent',{});STATUS=les('kj-status','');tegn();hentBilder();
+  pakkUt(les('kj-meny',null));fastUt(les('kj-fast',{}));VA=les('kj-valgt',{});H=les('kj-haker',{});SK=les('kj-skap',{});VENT=les('kj-vent',{});STATUS=les('kj-status','');tegn();hentBilder();
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('kj-h-')===0&&Date.now()-(les(k,{}).t||0)>2*864e5)localStorage.removeItem(k)})}catch(e){}
   var a=document.createElement('script'),u='https://www.gstatic.com/firebasejs/10.14.1/firebase-';a.src=u+'app-compat.js';a.onload=function(){var b=document.createElement('script');b.src=u+'database-compat.js';b.onload=koble;document.head.appendChild(b)};document.head.appendChild(a);
   if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='ny-versjon'){if(performance.now()<6000)location.reload();else{var x=document.createElement('button');x.className='nyver';x.textContent='Ny versjon av appen — trykk for å oppdatere';x.onclick=function(){location.reload()};document.body.appendChild(x)}}})})})();
